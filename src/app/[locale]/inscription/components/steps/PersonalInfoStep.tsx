@@ -117,9 +117,13 @@ export function PersonalInfoStep({
               ? phoneError || undefined
               : undefined
           }
-          label="Téléphone"
-          required
+          label="Téléphone *"
           id="phone"
+          dialCodeOnly
+          className="space-y-1.5"
+          labelClassName="text-sm font-medium text-gray-800"
+          selectClassName="h-12 min-w-[6.5rem] rounded-xl border border-gray-200 bg-white pl-3 text-base focus:outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:bg-gray-100"
+          inputClassName="h-12 rounded-xl border-gray-200 bg-white text-base shadow-none placeholder:text-gray-400 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
         />
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
