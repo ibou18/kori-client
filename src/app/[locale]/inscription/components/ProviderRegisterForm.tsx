@@ -4,6 +4,7 @@ import { useGetSalonTypes, useRegisterSalon } from "@/app/data/hooks";
 import { uploadSalonImagesApi } from "@/app/data/services";
 import { trackMetaConversion } from "@/components/MetaPixel";
 import { trackTikTokConversion } from "@/components/TikTokPixel";
+import { getAttribution } from "@/utils/attribution";
 import icon from "@/assets/icon.png";
 import logo from "@/assets/logo-black.png";
 import {
@@ -252,7 +253,11 @@ export function ProviderRegisterForm() {
     setSubmissionStep("Création du salon...");
 
     try {
-      const salonPayload = transformFormDataToSalonPayload(formData);
+      const salonPayload = {
+        ...transformFormDataToSalonPayload(formData),
+        // Provenance marketing (UTM) : enregistrée côté serveur, jamais bloquante.
+        acquisition: getAttribution(),
+      };
 
       registerSalon(salonPayload, {
         onSuccess: async (data) => {
