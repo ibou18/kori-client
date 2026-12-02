@@ -19,6 +19,7 @@ import { motion } from "framer-motion";
 import { Check, CheckCircle, Loader2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { trackMetaEvent } from "@/components/MetaPixel";
 import { useState } from "react";
 import { toast } from "sonner";
 import { TestimonialsCarousel } from "./TestimonialsCarousel";
@@ -109,6 +110,8 @@ export function QuickRegisterForm() {
 
       if (response?.success) {
         setIsSuccess(true);
+        // Prospect laissé (rappel par l'équipe) : événement standard « Lead ».
+        trackMetaEvent("Lead", { content_type: "prestataire_beaute" });
         toast.success("Inscription réussie !", {
           description: "Nous vous contacterons très bientôt.",
         });
