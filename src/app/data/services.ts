@@ -149,6 +149,104 @@ export const getAdminShortLinksApi = async (params?: {
   }
 };
 
+// --- Provenance marketing des inscriptions (admin) ---------------------------
+// Voir kori-server/docs/MARKETING_ATTRIBUTION.md
+
+/** Valeur de filtre « champ non renseigné » côté serveur. */
+export const ACQUISITION_NONE = "__none__";
+
+export interface AcquisitionPeriodParams {
+  /** ISO 8601, inclus. */
+  from?: string;
+  /** ISO 8601, exclus. */
+  to?: string;
+}
+
+export interface AcquisitionAdSummary {
+  utmContent: string | null;
+  signups: number;
+  chargesEnabled: number;
+}
+
+export interface AcquisitionCampaignSummary {
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+  signups: number;
+  chargesEnabled: number;
+  firstAt: string;
+  lastAt: string;
+  ads: AcquisitionAdSummary[];
+}
+
+export interface AcquisitionSummary {
+  totals: { salons: number; attributed: number; unattributed: number };
+  campaigns: AcquisitionCampaignSummary[];
+}
+
+export interface AcquisitionSalonRow {
+  id: string;
+  salonId: string;
+  salonName: string;
+  salonEmail: string;
+  salonPhone: string;
+  salonCity: string | null;
+  chargesEnabled: boolean;
+  utmSource: string | null;
+  utmMedium: string | null;
+  utmCampaign: string | null;
+  utmContent: string | null;
+  landingPath: string | null;
+  createdAt: string;
+}
+
+export const getAdminAcquisitionSummaryApi = async (
+  params: AcquisitionPeriodParams,
+) => {
+  try {
+    const response = await requestWrapper.get("/acquisitions/admin/summary", {
+      params: { from: params.from, to: params.to },
+    });
+    return response.data as { success?: boolean; data?: AcquisitionSummary };
+  } catch (error) {
+    handleError(error, "Erreur lors de la récupération des campagnes");
+    return null;
+  }
+};
+
+export const getAdminAcquisitionSalonsApi = async (
+  params: AcquisitionPeriodParams & {
+    /** `null` = sans valeur (envoyé comme ACQUISITION_NONE). */
+    source?: string | null;
+    campaign?: string | null;
+    limit?: number;
+    offset?: number;
+  },
+) => {
+  const filter = (value: string | null | undefined) =>
+    value === undefined ? undefined : (value ?? ACQUISITION_NONE);
+  try {
+    const response = await requestWrapper.get("/acquisitions/admin/salons", {
+      params: {
+        from: params.from,
+        to: params.to,
+        source: filter(params.source),
+        campaign: filter(params.campaign),
+        limit: params.limit,
+        offset: params.offset,
+      },
+    });
+    return response.data as {
+      success?: boolean;
+      data?: AcquisitionSalonRow[];
+      pagination?: { total: number; limit: number; offset: number; hasMore?: boolean };
+    };
+  } catch (error) {
+    handleError(error, "Erreur lors de la récupération des salons");
+    return null;
+  }
+};
+
 export const updateProspectStatusApi = async (data: {
   id: string;
   status: string;

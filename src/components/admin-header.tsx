@@ -50,6 +50,7 @@ const PAGE_TITLES: [prefix: string, title: string][] = [
   ["/admin/config", "Configuration"],
   ["/admin/maps", "Cartes"],
   ["/admin/shortlinks", "Liens courts"],
+  ["/admin/campagnes", "Campagnes"],
   ["/admin/account", "Mon compte"],
   ["/admin/support", "Support"],
 ];

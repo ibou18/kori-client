@@ -6,6 +6,7 @@ import {
   DollarSign,
   LayoutDashboard,
   Link2,
+  Megaphone,
   ClipboardList,
   MapIcon,
   Scissors,
@@ -97,6 +98,11 @@ const adminNavMain = [
     title: "Liens courts",
     url: "/admin/shortlinks",
     icon: Link2,
+  },
+  {
+    title: "Campagnes",
+    url: "/admin/campagnes",
+    icon: Megaphone,
   },
 ];
 

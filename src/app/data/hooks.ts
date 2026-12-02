@@ -6,6 +6,8 @@ import {
   GET_MY_SALON,
   GET_PAYOUTS,
   GET_PLATFORM_CONFIG,
+  GET_ADMIN_ACQUISITION_SALONS,
+  GET_ADMIN_ACQUISITION_SUMMARY,
   GET_ADMIN_SHORT_LINKS,
   GET_PROSPECTS,
   GET_CRM_NOTES,
@@ -67,6 +69,8 @@ import {
   deleteUserApi,
   forgotPasswordApi,
   // Stats
+  getAdminAcquisitionSalonsApi,
+  getAdminAcquisitionSummaryApi,
   getAdminShortLinksApi,
   getAdminStatsApi,
   getBookingApi,
@@ -1729,6 +1733,42 @@ export const useGetAdminShortLinks = (params?: {
   return useQuery({
     queryKey: [GET_ADMIN_SHORT_LINKS, queryParams],
     queryFn: () => getAdminShortLinksApi(queryParams),
+    staleTime: 1000 * 60,
+    enabled,
+  });
+};
+
+// ============================================================================
+// PROVENANCE MARKETING (ADMIN)
+// ============================================================================
+
+export const useGetAdminAcquisitionSummary = (params: {
+  from?: string;
+  to?: string;
+  enabled?: boolean;
+}) => {
+  const { enabled = true, ...queryParams } = params;
+  return useQuery({
+    queryKey: [GET_ADMIN_ACQUISITION_SUMMARY, queryParams],
+    queryFn: () => getAdminAcquisitionSummaryApi(queryParams),
+    staleTime: 1000 * 60,
+    enabled,
+  });
+};
+
+export const useGetAdminAcquisitionSalons = (params: {
+  from?: string;
+  to?: string;
+  source?: string | null;
+  campaign?: string | null;
+  limit?: number;
+  offset?: number;
+  enabled?: boolean;
+}) => {
+  const { enabled = true, ...queryParams } = params;
+  return useQuery({
+    queryKey: [GET_ADMIN_ACQUISITION_SALONS, queryParams],
+    queryFn: () => getAdminAcquisitionSalonsApi(queryParams),
     staleTime: 1000 * 60,
     enabled,
   });
