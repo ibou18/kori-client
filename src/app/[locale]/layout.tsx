@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { Suspense } from "react";
 
 import { AttributionCapture } from "@/components/AttributionCapture";
+import { MetaPixel } from "@/components/MetaPixel";
 import { usesAdminShellRole } from "@/utils/authRedirects";
 import { AppShellGate } from "./AppShellGate";
 
@@ -17,6 +18,8 @@ export default async function LocaleLayout({
   return (
     <div className="flex flex-col py-2 bg-[#FEFCF9] min-h-screen">
       <AttributionCapture />
+      {/* Pixel Meta sur toutes les pages publiques (pas le back-office). */}
+      <MetaPixel />
       {/* Suspense : AppShellGate lit les paramètres d'URL (aperçu du mini-site). */}
       <Suspense fallback={null}>
         <AppShellGate useAdminShell={useAdminShell}>{children}</AppShellGate>
