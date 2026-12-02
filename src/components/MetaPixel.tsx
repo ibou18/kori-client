@@ -5,12 +5,12 @@ import Script from "next/script";
 import { useEffect, useRef } from "react";
 
 /**
- * Pixels Meta (Facebook / Instagram) actifs.
- * - 2063602337538405 : pixel du compte publicitaire Kori Beauty (déc. 2026).
- * - 1791816544825246 : pixel historique, gardé tant que d'anciennes campagnes s'y réfèrent.
- * Chaque `fbq("track", …)` est envoyé à tous les pixels initialisés.
+ * Pixel Meta (Facebook / Instagram) du compte publicitaire Kori Beauty.
+ * L'ancien pixel 1791816544825246 a été retiré le 2026-12-02.
+ * Tableau : chaque `fbq("track", …)` part vers tous les pixels initialisés,
+ * pour pouvoir en ajouter un sans toucher au reste.
  */
-const META_PIXEL_IDS = ["2063602337538405", "1791816544825246"];
+const META_PIXEL_IDS = ["2063602337538405"];
 
 /** Le back-office n'est pas suivi : on n'y mesure pas d'audience publicitaire. */
 const isTrackedPath = (pathname: string) => !/^\/(fr|en)\/admin(\/|$)/.test(pathname);

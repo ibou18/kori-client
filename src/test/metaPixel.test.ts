@@ -19,7 +19,7 @@ describe("pixel Meta", () => {
     trackMetaConversion(" Owner@Salon.COM ", "+1(514) 555-1234");
 
     const inits = fbq.mock.calls.filter((c) => c[0] === "init");
-    expect(inits.map((c) => c[1])).toEqual(["2063602337538405", "1791816544825246"]);
+    expect(inits.map((c) => c[1])).toEqual(["2063602337538405"]);
     for (const call of inits) {
       expect(call[2]).toEqual({ em: "owner@salon.com", ph: "15145551234" });
     }
