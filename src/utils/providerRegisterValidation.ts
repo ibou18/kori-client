@@ -14,9 +14,21 @@ export type ProviderPersonalInfoInput = {
   phone: string;
   countryCode: string;
   password: string;
-  confirmPassword: string;
   acceptTerms: boolean;
 };
+
+export type ProviderPersonalInfoField = Exclude<
+  keyof ProviderPersonalInfoInput,
+  "countryCode"
+>;
+
+export type ProviderPersonalInfoErrors = Partial<
+  Record<ProviderPersonalInfoField, string>
+>;
+
+export const PASSWORD_MIN_LENGTH = 6;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export type ProviderSalonAddressInput = {
   street: string;
@@ -66,41 +78,75 @@ const KNOWN_SALON_TYPES = [
 ];
 
 /**
+ * Valide l'étape informations personnelles, champ par champ, pour afficher
+ * l'erreur sous le champ concerné (plutôt qu'un seul toast).
+ *
+ * Plus de confirmation du mot de passe : le champ propose « afficher le mot de
+ * passe », ce qui évite une saisie supplémentaire sur mobile sans perdre en
+ * sécurité (la personne peut relire ce qu'elle a tapé).
+ * @returns erreurs par champ (objet vide = OK)
+ */
+export function validateProviderPersonalInfoFields(
+  formData: ProviderPersonalInfoInput,
+): ProviderPersonalInfoErrors {
+  const errors: ProviderPersonalInfoErrors = {};
+  const email = formData.email.trim();
+  if (!email) {
+    errors.email = "L'email est requis";
+  } else if (!EMAIL_PATTERN.test(email)) {
+    errors.email = "Format d'email invalide (ex. prenom@exemple.com)";
+  }
+  if (!formData.lastName.trim()) {
+    errors.lastName = "Le nom est requis";
+  }
+  if (!formData.firstName.trim()) {
+    errors.firstName = "Le prénom est requis";
+  }
+  if (!formData.phone.trim()) {
+    errors.phone = "Le numéro de téléphone est requis";
+  } else if (!validatePhoneNumber(formData.phone, formData.countryCode)) {
+    errors.phone = `Format de téléphone invalide. Format attendu: ${getPhonePlaceholder(formData.countryCode)}`;
+  }
+  if (
+    !formData.password.trim() ||
+    formData.password.length < PASSWORD_MIN_LENGTH
+  ) {
+    errors.password = `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères`;
+  }
+  if (!formData.acceptTerms) {
+    errors.acceptTerms = "Vous devez accepter les conditions d'utilisation";
+  }
+  return errors;
+}
+
+/**
  * Valide l'étape informations personnelles.
- * @returns message d'erreur ou null si OK
+ * @returns premier message d'erreur ou null si OK
  */
 export function validateProviderPersonalInfo(
   formData: ProviderPersonalInfoInput,
 ): string | null {
-  if (!formData.email.trim()) {
-    return "L'email est requis";
-  }
-  if (!formData.lastName.trim()) {
-    return "Le nom est requis";
-  }
-  if (!formData.firstName.trim()) {
-    return "Le prénom est requis";
-  }
-  if (!formData.phone.trim()) {
-    return "Le numéro de téléphone est requis";
-  }
-  if (!validatePhoneNumber(formData.phone, formData.countryCode)) {
-    return `Format de téléphone invalide. Format attendu: ${getPhonePlaceholder(formData.countryCode)}`;
-  }
-  if (!formData.password.trim() || formData.password.length < 6) {
-    return "Le mot de passe doit contenir au moins 6 caractères";
-  }
-  if (formData.password !== formData.confirmPassword) {
-    return "Les mots de passe ne correspondent pas";
-  }
-  if (!formData.acceptTerms) {
-    return "Vous devez accepter les conditions d'utilisation";
+  const errors = validateProviderPersonalInfoFields(formData);
+  const order: ProviderPersonalInfoField[] = [
+    "email",
+    "lastName",
+    "firstName",
+    "phone",
+    "password",
+    "acceptTerms",
+  ];
+  for (const field of order) {
+    if (errors[field]) return errors[field] ?? null;
   }
   return null;
 }
 
 /**
  * Valide l'étape informations salon.
+ *
+ * Les photos sont facultatives : les exiger faisait abandonner des personnes
+ * arrivées d'une publicité sur mobile, sans photo sous la main. Elles
+ * s'ajoutent ensuite depuis l'application.
  * @returns message d'erreur ou null si OK
  */
 export function validateSalonInfoStep(
@@ -127,10 +173,48 @@ export function validateSalonInfoStep(
   if (!formData.collectDeposit) {
     return "Veuillez indiquer si vous souhaitez collecter un acompte";
   }
-  if (formData.salonImages.length === 0) {
-    return "Veuillez ajouter au moins une photo de votre salon";
-  }
   return null;
+}
+
+/** Codes d'erreur serveur signifiant « ce compte existe déjà » : proposer la connexion. */
+export const ACCOUNT_EXISTS_ERROR_CODES = [
+  "EMAIL_ALREADY_EXISTS",
+  "PHONE_ALREADY_EXISTS",
+] as const;
+
+/**
+ * L'inscription a échoué parce que l'email ou le téléphone est déjà pris.
+ * Le formulaire renvoie alors à l'étape 1 et propose « Se connecter ».
+ */
+export function isAccountAlreadyExistsError(error: unknown): boolean {
+  const err = error as {
+    response?: {
+      data?: {
+        errorCode?: string;
+        prismaError?: { code?: string; meta?: { target?: string[] } };
+      };
+    };
+    errorCode?: string;
+    code?: string;
+    meta?: { target?: string[] };
+  };
+  const errorCode = err?.response?.data?.errorCode || err?.errorCode;
+  if (
+    errorCode &&
+    (ACCOUNT_EXISTS_ERROR_CODES as readonly string[]).includes(errorCode)
+  ) {
+    return true;
+  }
+  const prismaError =
+    err?.response?.data?.prismaError || (err?.code === "P2002" ? err : null);
+  if (prismaError?.code === "P2002") {
+    const target = prismaError.meta?.target;
+    return (
+      Array.isArray(target) &&
+      (target.includes("email") || target.includes("phone"))
+    );
+  }
+  return false;
 }
 
 /**

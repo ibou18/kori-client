@@ -4,8 +4,11 @@ import { GoogleAddressAutocomplete } from "@/components/ui/GoogleAddressAutocomp
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { validateSalonInfoStep } from "@/utils/providerRegisterValidation";
-import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Camera, Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { ProgressIndicator } from "../ProgressIndicator";
 
 interface FormData {
@@ -49,6 +52,61 @@ interface SalonInfoStepProps {
   totalSteps: number;
 }
 
+/** Choix oui / non compact (une ligne sur mobile au lieu de deux grandes cartes). */
+function YesNoChoice({
+  value,
+  onChange,
+  yesLabel,
+  noLabel,
+  name,
+}: {
+  value: "yes" | "no" | "";
+  onChange: (value: "yes" | "no") => void;
+  yesLabel: string;
+  noLabel: string;
+  name: string;
+}) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label={name}
+      className="grid grid-cols-2 gap-3"
+    >
+      {(
+        [
+          { id: "yes", label: yesLabel },
+          { id: "no", label: noLabel },
+        ] as const
+      ).map((option) => {
+        const selected = value === option.id;
+        return (
+          <button
+            key={option.id}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(option.id)}
+            className={cn(
+              "flex min-h-14 items-center justify-between gap-2 rounded-xl border-2 px-4 py-3 text-left text-sm font-medium transition-all",
+              selected
+                ? "border-primary bg-primary/5 text-gray-900"
+                : "border-gray-200 text-gray-700 hover:border-gray-300",
+            )}
+          >
+            <span>{option.label}</span>
+            {selected && <Check className="size-4 shrink-0 text-primary" />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Étape 2 : le salon. Obligatoires : nom, au moins une prestation, adresse.
+ * Facultatif : photos (ajoutables depuis l'app). Service à domicile et acompte
+ * sont pré-réglés sur « non » : deux clics de moins pour la majorité.
+ */
 export function SalonInfoStep({
   formData,
   updateFormData,
@@ -59,6 +117,18 @@ export function SalonInfoStep({
   currentStep,
   totalSteps,
 }: SalonInfoStepProps) {
+  const [attempted, setAttempted] = useState(false);
+
+  // Aperçus des photos : une URL par fichier, libérée quand la liste change
+  // (l'ancien code recréait une URL à chaque rendu, sans jamais la libérer).
+  const previews = useMemo(
+    () => formData.salonImages.map((file) => URL.createObjectURL(file)),
+    [formData.salonImages],
+  );
+  useEffect(() => {
+    return () => previews.forEach((url) => URL.revokeObjectURL(url));
+  }, [previews]);
+
   const handleServiceSelect = (serviceId: string) => {
     const isCurrentlySelected = formData.services.includes(serviceId);
     if (isCurrentlySelected) {
@@ -73,6 +143,8 @@ export function SalonInfoStep({
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     updateFormData({ salonImages: [...formData.salonImages, ...files] });
+    // Permet de re-sélectionner le même fichier après suppression.
+    e.target.value = "";
   };
 
   const removeImage = (index: number) => {
@@ -81,13 +153,22 @@ export function SalonInfoStep({
   };
 
   const handleValidate = () => {
+    setAttempted(true);
     const error = validateSalonInfoStep(formData);
     if (error) {
-      alert(error);
+      toast.error(error);
       return;
     }
     onNext();
   };
+
+  const missingName = attempted && !formData.salonName?.trim();
+  const missingServices = attempted && formData.services.length === 0;
+  const missingAddress =
+    attempted &&
+    (!formData.salonAddress?.street?.trim() ||
+      !formData.salonAddress?.city?.trim() ||
+      !formData.salonAddress?.postalCode?.trim());
 
   if (isLoading) {
     return (
@@ -110,7 +191,7 @@ export function SalonInfoStep({
       <div className="space-y-4">
         <div>
           <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
-            Nom de votre salon
+            Votre salon
           </h2>
           <p className="text-gray-600">
             Comment souhaitez-vous que votre établissement soit affiché ?
@@ -124,62 +205,91 @@ export function SalonInfoStep({
             placeholder="Ex. Salon Élégance, Coiffure Marie..."
             value={formData.salonName ?? ""}
             onChange={(e) => updateFormData({ salonName: e.target.value })}
-            className="mt-1"
+            className={cn("mt-1", missingName && "border-red-400")}
+            aria-invalid={missingName}
+            autoComplete="organization"
             required
           />
+          {missingName && (
+            <p className="mt-1 text-xs text-red-600">
+              Le nom du salon est requis.
+            </p>
+          )}
+          <p className="mt-1.5 text-xs text-gray-500">
+            Indépendante sans enseigne ? Votre prénom suffit (ex. « Coiffure
+            Marie »). Modifiable plus tard.
+          </p>
         </div>
       </div>
 
       {/* Section Services */}
       <div className="space-y-4">
         <div>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
-            Quelle prestation voulez-vous offrir ?
+          <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-1">
+            Quelle prestation voulez-vous offrir ? *
           </h2>
           <p className="text-gray-600">
             Vous pouvez choisir une ou plusieurs prestations
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {salonTypes.map((service) => (
-            <button
-              key={service.id}
-              onClick={() => handleServiceSelect(service.id)}
-              type="button"
-              className={`p-4 rounded-lg border-2 transition-all text-left ${
-                formData.services.includes(service.id)
-                  ? "border-primary bg-primary/5"
-                  : "border-gray-200 hover:border-gray-300"
-              }`}
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <h3 className="font-semibold text-gray-900 mb-1">
-                    {service.name}
-                  </h3>
-                  {service.description && (
-                    <p className="text-sm text-gray-600">
-                      {service.description}
-                    </p>
+        <div
+          className={cn(
+            "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3",
+            missingServices && "rounded-xl ring-2 ring-red-300 ring-offset-4",
+          )}
+        >
+          {salonTypes.map((service) => {
+            const selected = formData.services.includes(service.id);
+            return (
+              <button
+                key={service.id}
+                onClick={() => handleServiceSelect(service.id)}
+                type="button"
+                aria-pressed={selected}
+                className={cn(
+                  "p-4 rounded-xl border-2 transition-all text-left",
+                  selected
+                    ? "border-primary bg-primary/5"
+                    : "border-gray-200 hover:border-gray-300",
+                )}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-gray-900 mb-1">
+                      {service.name}
+                    </h3>
+                    {service.description && (
+                      <p className="text-sm text-gray-600">
+                        {service.description}
+                      </p>
+                    )}
+                  </div>
+                  {selected && (
+                    <Check className="w-5 h-5 text-primary flex-shrink-0 ml-2" />
                   )}
                 </div>
-                {formData.services.includes(service.id) && (
-                  <Check className="w-5 h-5 text-primary flex-shrink-0 ml-2" />
-                )}
-              </div>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
+        {missingServices && (
+          <p className="text-xs text-red-600">
+            Choisissez au moins une prestation.
+          </p>
+        )}
       </div>
 
       {/* Section Adresse */}
       <div className="space-y-4 border-t pt-6">
         <div>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
-            Adresse du salon
+          <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-1">
+            Adresse du salon *
           </h2>
-          <p className="text-gray-600">Où se trouve votre salon ?</p>
+          <p className="text-gray-600">
+            Pour que les clientes près de chez vous vous trouvent. Vous pourrez
+            n&apos;afficher que la ville si vous recevez à domicile.
+          </p>
         </div>
 
         <GoogleAddressAutocomplete
@@ -210,6 +320,12 @@ export function SalonInfoStep({
           }}
           required
         />
+        {missingAddress && (
+          <p className="text-xs text-red-600">
+            Sélectionnez une adresse dans la liste pour remplir la ville et le
+            code postal.
+          </p>
+        )}
 
         {formData.salonAddress?.street &&
           formData.salonAddress?.city &&
@@ -296,121 +412,39 @@ export function SalonInfoStep({
           )}
       </div>
 
-      {/* Section Offre supplémentaire */}
-      <div className="space-y-4 border-t pt-6">
-        <div>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
-            Offre supplémentaire
-          </h2>
-          <p className="text-gray-600">
-            Proposez-vous des services à domicile ?
-          </p>
+      {/* Options : domicile et acompte, pré-réglées sur « non » */}
+      <div className="space-y-6 border-t pt-6">
+        <div className="space-y-3">
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900">
+              Proposez-vous des services à domicile ?
+            </h3>
+          </div>
+          <YesNoChoice
+            name="Services à domicile"
+            value={formData.extraOffer}
+            onChange={(extraOffer) => updateFormData({ extraOffer })}
+            yesLabel="Oui, je me déplace"
+            noLabel="Non, en salon seulement"
+          />
         </div>
 
-        <div className="space-y-4">
-          <button
-            type="button"
-            onClick={() => updateFormData({ extraOffer: "yes" })}
-            className={`w-full p-6 rounded-lg border-2 text-left transition-all ${
-              formData.extraOffer === "yes"
-                ? "border-primary bg-primary/5"
-                : "border-gray-200 hover:border-gray-300"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-1">Oui</h3>
-                <p className="text-sm text-gray-600">
-                  Je propose des services à domicile
-                </p>
-              </div>
-              {formData.extraOffer === "yes" && (
-                <Check className="w-5 h-5 text-primary" />
-              )}
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => updateFormData({ extraOffer: "no" })}
-            className={`w-full p-6 rounded-lg border-2 text-left transition-all ${
-              formData.extraOffer === "no"
-                ? "border-primary bg-primary/5"
-                : "border-gray-200 hover:border-gray-300"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-1">Non</h3>
-                <p className="text-sm text-gray-600">
-                  Je propose uniquement des services en salon
-                </p>
-              </div>
-              {formData.extraOffer === "no" && (
-                <Check className="w-5 h-5 text-primary" />
-              )}
-            </div>
-          </button>
-        </div>
-      </div>
-
-      {/* Section Collecte d'acompte */}
-      <div className="space-y-4 border-t pt-6">
-        <div>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
-            Collecte d&apos;acompte
-          </h2>
-          <p className="text-gray-600">
-            Souhaitez-vous demander un acompte à vos clientes lors de la
-            réservation ?
-          </p>
-        </div>
-
-        <div className="space-y-4">
-          <button
-            type="button"
-            onClick={() => updateFormData({ collectDeposit: "yes" })}
-            className={`w-full p-6 rounded-lg border-2 text-left transition-all ${
-              formData.collectDeposit === "yes"
-                ? "border-primary bg-primary/5"
-                : "border-gray-200 hover:border-gray-300"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-1">Oui</h3>
-                <p className="text-sm text-gray-600">
-                  Je souhaite collecter un acompte à la réservation
-                </p>
-              </div>
-              {formData.collectDeposit === "yes" && (
-                <Check className="w-5 h-5 text-primary" />
-              )}
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => updateFormData({ collectDeposit: "no" })}
-            className={`w-full p-6 rounded-lg border-2 text-left transition-all ${
-              formData.collectDeposit === "no"
-                ? "border-primary bg-primary/5"
-                : "border-gray-200 hover:border-gray-300"
-            }`}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-1">Non</h3>
-                <p className="text-sm text-gray-600">
-                  Aucun acompte, paiement intégral sur place
-                </p>
-              </div>
-              {formData.collectDeposit === "no" && (
-                <Check className="w-5 h-5 text-primary" />
-              )}
-            </div>
-          </button>
-
+        <div className="space-y-3">
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900">
+              Demander un acompte à la réservation ?
+            </h3>
+            <p className="text-sm text-gray-600">
+              Réduit les absences. Activable à tout moment depuis l&apos;app.
+            </p>
+          </div>
+          <YesNoChoice
+            name="Collecte d'acompte"
+            value={formData.collectDeposit}
+            onChange={(collectDeposit) => updateFormData({ collectDeposit })}
+            yesLabel="Oui, avec acompte"
+            noLabel="Non, paiement sur place"
+          />
           {formData.collectDeposit === "yes" && (
             <div className="rounded-lg bg-amber-50 border border-amber-200 p-4 text-sm text-amber-800">
               Pour encaisser les acomptes, vous devrez finaliser la
@@ -422,52 +456,53 @@ export function SalonInfoStep({
         </div>
       </div>
 
-      {/* Upload des images - juste après offre supplémentaire */}
+      {/* Photos — facultatives */}
       <div className="space-y-4 border-t pt-6">
         <div>
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
-            Photos de votre salon
-          </h2>
-          <p className="text-gray-600">
-            Ajoutez au moins une photo pour présenter votre salon
+          <h3 className="text-lg font-semibold text-gray-900">
+            Photos de votre salon{" "}
+            <span className="text-sm font-normal text-gray-500">
+              (facultatif)
+            </span>
+          </h3>
+          <p className="text-sm text-gray-600">
+            Un profil avec photos reçoit plus de réservations. Vous pourrez
+            aussi les ajouter depuis l&apos;application.
           </p>
         </div>
 
         <div>
-          <Label>Photos *</Label>
-          <div className="mt-2 border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleImageSelect}
-              className="hidden"
-              id="image-upload"
-            />
-            <label
-              htmlFor="image-upload"
-              className="cursor-pointer flex flex-col items-center"
-            >
-              <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-2">
-                <span className="text-2xl">📷</span>
-              </div>
-              <span className="text-sm text-gray-600">
-                Cliquez pour ajouter des photos
-              </span>
-              <span className="text-xs text-gray-500 mt-1">
-                PNG, JPG jusqu&apos;à 10MB
-              </span>
-            </label>
-          </div>
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleImageSelect}
+            className="hidden"
+            id="image-upload"
+          />
+          <label
+            htmlFor="image-upload"
+            className="flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-gray-300 p-5 text-center transition-colors hover:border-primary/60 hover:bg-primary/5"
+          >
+            <div className="mb-2 flex size-11 items-center justify-center rounded-full bg-gray-100">
+              <Camera className="size-5 text-gray-600" />
+            </div>
+            <span className="text-sm font-medium text-gray-700">
+              Ajouter des photos
+            </span>
+            <span className="mt-1 text-xs text-gray-500">
+              PNG, JPG jusqu&apos;à 10 Mo
+            </span>
+          </label>
 
           {formData.salonImages.length > 0 && (
-            <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4">
-              {formData.salonImages.map((image, index) => (
-                <div key={index} className="relative group">
+            <div className="mt-4 grid grid-cols-3 gap-3 md:grid-cols-4">
+              {previews.map((src, index) => (
+                <div key={src} className="relative group">
                   <div className="aspect-square rounded-lg overflow-hidden bg-gray-100 relative">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={URL.createObjectURL(image)}
+                      src={src}
                       alt={`Photo du salon ${index + 1}`}
                       className="w-full h-full object-cover"
                     />
@@ -475,7 +510,8 @@ export function SalonInfoStep({
                   <button
                     type="button"
                     onClick={() => removeImage(index)}
-                    className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                    aria-label={`Retirer la photo ${index + 1}`}
+                    className="absolute right-1.5 top-1.5 rounded-full bg-black/60 p-1 text-white transition-opacity hover:bg-black/80 md:opacity-0 md:group-hover:opacity-100"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -495,14 +531,6 @@ export function SalonInfoStep({
         <Button
           onClick={handleValidate}
           className="h-12 flex-1 rounded-full text-base shadow-[0_12px_30px_-10px_rgba(83,116,93,0.7)]"
-          disabled={
-            !formData.salonName?.trim() ||
-            formData.services.length === 0 ||
-            !formData.salonAddress ||
-            !formData.extraOffer ||
-            !formData.collectDeposit ||
-            formData.salonImages.length === 0
-          }
         >
           Continuer
           <ChevronRight className="w-4 h-4 ml-2" />

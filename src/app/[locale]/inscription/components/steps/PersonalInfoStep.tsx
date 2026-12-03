@@ -7,10 +7,14 @@ import {
   FormattedPhoneInput,
   usePhoneValidation,
 } from "@/components/ui/FormattedPhoneInput";
-import { validateProviderPersonalInfo } from "@/utils/providerRegisterValidation";
-import { ArrowRight, Mail, User } from "lucide-react";
+import {
+  PASSWORD_MIN_LENGTH,
+  validateProviderPersonalInfoFields,
+  type ProviderPersonalInfoErrors,
+} from "@/utils/providerRegisterValidation";
+import { ArrowRight, Lock, Mail, User } from "lucide-react";
 import Link from "next/link";
-import { toast } from "sonner";
+import { useState } from "react";
 import { ProgressIndicator } from "../ProgressIndicator";
 
 interface FormData {
@@ -21,7 +25,6 @@ interface FormData {
   countryCode: string;
   selectedCountryCode?: string;
   password: string;
-  confirmPassword: string;
   acceptTerms: boolean;
 }
 
@@ -33,6 +36,14 @@ interface PersonalInfoStepProps {
   totalSteps: number;
 }
 
+/**
+ * Étape 1 : compte (email, nom, téléphone, mot de passe, conditions).
+ *
+ * Pensée pour une personne arrivée d'une publicité sur mobile : six champs, pas
+ * de confirmation du mot de passe (bascule « afficher »), erreurs affichées
+ * sous le champ concerné et seulement après une tentative, bouton toujours
+ * cliquable (il explique ce qui manque au lieu d'être grisé sans raison).
+ */
 export function PersonalInfoStep({
   formData,
   updateFormData,
@@ -40,20 +51,44 @@ export function PersonalInfoStep({
   currentStep,
   totalSteps,
 }: PersonalInfoStepProps) {
+  const [errors, setErrors] = useState<ProviderPersonalInfoErrors>({});
+  const [attempted, setAttempted] = useState(false);
   const { isValid: isPhoneValid, errorMessage: phoneError } =
     usePhoneValidation(formData.phone, formData.countryCode);
 
-  const handleValidate = () => {
-    const error = validateProviderPersonalInfo(formData);
-    if (error) {
-      toast.error(error);
+  /** Un champ corrigé perd son erreur tout de suite, sans attendre « Continuer ». */
+  const update = (updates: Partial<FormData>) => {
+    updateFormData(updates);
+    if (!attempted) return;
+    const next = { ...errors };
+    for (const key of Object.keys(updates) as (keyof FormData)[]) {
+      if (key in next) delete next[key as keyof ProviderPersonalInfoErrors];
+    }
+    setErrors(next);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setAttempted(true);
+    const nextErrors = validateProviderPersonalInfoFields(formData);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      // Amener le premier champ en erreur à l'écran (le formulaire est long sur mobile).
+      const firstField = Object.keys(nextErrors)[0];
+      document
+        .getElementById(firstField === "acceptTerms" ? "terms" : firstField)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     onNext();
   };
 
+  const livePhoneError =
+    errors.phone ??
+    (formData.phone.trim() && !isPhoneValid ? phoneError || undefined : undefined);
+
   return (
-    <div className="space-y-6">
+    <form onSubmit={handleSubmit} noValidate className="space-y-6">
       <ProgressIndicator
         currentStep={currentStep}
         totalSteps={totalSteps}
@@ -75,10 +110,14 @@ export function PersonalInfoStep({
           label="Email *"
           icon={Mail}
           type="email"
+          inputMode="email"
           autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
           placeholder="votre@email.com"
           value={formData.email}
-          onChange={(e) => updateFormData({ email: e.target.value })}
+          onChange={(e) => update({ email: e.target.value })}
+          error={errors.email}
         />
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -89,7 +128,8 @@ export function PersonalInfoStep({
             autoComplete="given-name"
             placeholder="Votre prénom"
             value={formData.firstName}
-            onChange={(e) => updateFormData({ firstName: e.target.value })}
+            onChange={(e) => update({ firstName: e.target.value })}
+            error={errors.firstName}
           />
           <AuthField
             id="lastName"
@@ -97,7 +137,8 @@ export function PersonalInfoStep({
             autoComplete="family-name"
             placeholder="Votre nom"
             value={formData.lastName}
-            onChange={(e) => updateFormData({ lastName: e.target.value })}
+            onChange={(e) => update({ lastName: e.target.value })}
+            error={errors.lastName}
           />
         </div>
 
@@ -105,18 +146,14 @@ export function PersonalInfoStep({
           value={formData.phone}
           countryCode={formData.countryCode}
           selectedCountryCode={formData.selectedCountryCode || "CA"}
-          onPhoneChange={(phone: string) => updateFormData({ phone })}
+          onPhoneChange={(phone: string) => update({ phone })}
           onCountryCodeChange={(dialCode: string, isoCode: string) =>
-            updateFormData({
+            update({
               countryCode: dialCode,
               selectedCountryCode: isoCode,
             })
           }
-          error={
-            formData.phone.trim() && !isPhoneValid
-              ? phoneError || undefined
-              : undefined
-          }
+          error={livePhoneError}
           label="Téléphone *"
           id="phone"
           dialCodeOnly
@@ -126,88 +163,88 @@ export function PersonalInfoStep({
           inputClassName="h-12 rounded-xl border-gray-200 bg-white text-base shadow-none placeholder:text-gray-400 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
         />
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div>
           <PasswordField
             id="password"
             label="Mot de passe *"
+            icon={Lock}
             autoComplete="new-password"
-            placeholder="Minimum 6 caractères"
+            placeholder={`Minimum ${PASSWORD_MIN_LENGTH} caractères`}
             value={formData.password}
-            onChange={(e) => updateFormData({ password: e.target.value })}
+            onChange={(e) => update({ password: e.target.value })}
+            error={errors.password}
           />
-          <PasswordField
-            id="confirmPassword"
-            label="Confirmer *"
-            autoComplete="new-password"
-            placeholder="Confirmez votre mot de passe"
-            value={formData.confirmPassword}
-            onChange={(e) =>
-              updateFormData({ confirmPassword: e.target.value })
-            }
-          />
+          {!errors.password && (
+            <p className="mt-1.5 text-xs text-gray-500">
+              Utilisez l&apos;icône à droite pour vérifier votre saisie.
+            </p>
+          )}
         </div>
 
-        <div className="flex items-start gap-3 rounded-2xl border border-gray-100 bg-gray-50/60 p-4">
+        <div
+          id="terms"
+          className={`flex items-start gap-3 rounded-2xl border p-4 ${
+            errors.acceptTerms
+              ? "border-red-300 bg-red-50/60"
+              : "border-gray-100 bg-gray-50/60"
+          }`}
+        >
           <Checkbox
             checked={formData.acceptTerms}
-            onChange={(checked: boolean) =>
-              updateFormData({ acceptTerms: checked })
-            }
+            onChange={(checked: boolean) => update({ acceptTerms: checked })}
+            aria-label="Accepter les conditions"
+            aria-invalid={!!errors.acceptTerms}
           />
-          <label
-            htmlFor="terms"
-            className="text-sm text-gray-600 leading-relaxed cursor-pointer"
-            onClick={() =>
-              updateFormData({ acceptTerms: !formData.acceptTerms })
-            }
-          >
-            J&apos;accepte la{" "}
-            <Link
-              href="/terms/privacy-policy"
-              className="text-primary hover:underline"
-              onClick={(e) => e.stopPropagation()}
+          <div className="space-y-1">
+            <label
+              className="cursor-pointer text-sm leading-relaxed text-gray-600"
+              onClick={() => update({ acceptTerms: !formData.acceptTerms })}
             >
-              politique de confidentialité
-            </Link>
-            , les{" "}
-            <Link
-              href="/terms/cgv"
-              className="text-primary hover:underline"
-              onClick={(e) => e.stopPropagation()}
-            >
-              conditions générales
-            </Link>{" "}
-            et les{" "}
-            <Link
-              href="/terms/cgu-pro"
-              className="text-primary hover:underline"
-              onClick={(e) => e.stopPropagation()}
-            >
-              conditions de service
-            </Link>
-            .
-          </label>
+              J&apos;accepte la{" "}
+              <Link
+                href="/terms/privacy-policy"
+                className="text-primary hover:underline"
+                onClick={(e) => e.stopPropagation()}
+              >
+                politique de confidentialité
+              </Link>
+              , les{" "}
+              <Link
+                href="/terms/cgv"
+                className="text-primary hover:underline"
+                onClick={(e) => e.stopPropagation()}
+              >
+                conditions générales
+              </Link>{" "}
+              et les{" "}
+              <Link
+                href="/terms/cgu-pro"
+                className="text-primary hover:underline"
+                onClick={(e) => e.stopPropagation()}
+              >
+                conditions de service
+              </Link>
+              .
+            </label>
+            {errors.acceptTerms && (
+              <p className="text-xs text-red-600">{errors.acceptTerms}</p>
+            )}
+          </div>
         </div>
 
         <Button
-          onClick={handleValidate}
+          type="submit"
           size="lg"
           className="h-12 w-full rounded-full text-base shadow-[0_12px_30px_-10px_rgba(83,116,93,0.7)] transition-transform hover:-translate-y-0.5"
-          disabled={
-            !formData.email.trim() ||
-            !formData.lastName.trim() ||
-            !formData.firstName.trim() ||
-            !formData.phone.trim() ||
-            !formData.password.trim() ||
-            !formData.confirmPassword.trim() ||
-            !formData.acceptTerms
-          }
         >
           Continuer
           <ArrowRight className="size-4" />
         </Button>
+        <p className="text-center text-xs text-gray-500">
+          Étape suivante : votre salon (nom, prestations, adresse). Moins
+          d&apos;une minute.
+        </p>
       </div>
-    </div>
+    </form>
   );
 }
-
