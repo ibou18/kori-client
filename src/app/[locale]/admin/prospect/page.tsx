@@ -43,9 +43,19 @@ interface Prospect {
   notes?: string;
   contactedAt?: string;
   convertedAt?: string;
+  utmSource?: string | null;
+  utmCampaign?: string | null;
+  utmContent?: string | null;
   createdAt: string;
   updatedAt: string;
 }
+
+/** Libellés des origines connues (kori-server/docs/MARKETING_ATTRIBUTION.md). */
+const SOURCE_LABELS: Record<string, string> = {
+  landing_page: "Formulaire rapide",
+  inscription_web: "Inscription (étape 1)",
+};
+const sourceLabel = (source: string) => SOURCE_LABELS[source] ?? source;
 
 function ProspectStatusBadge({ status }: { status: string }) {
   const statusConfig = PROSPECT_STATUSES.find((s) => s.value === status);
@@ -87,7 +97,17 @@ function ProspectDetailsModal({
           </div>
           <div>
             <p className="text-sm text-gray-500">Source</p>
-            <Badge variant="outline">{prospect.source}</Badge>
+            <Badge variant="outline">{sourceLabel(prospect.source)}</Badge>
+            {prospect.utmCampaign && (
+              <p className="mt-1 text-xs text-gray-600">
+                Campagne <span className="font-mono">{prospect.utmCampaign}</span>
+                {prospect.utmContent && (
+                  <>
+                    {" "}· annonce <span className="font-mono">{prospect.utmContent}</span>
+                  </>
+                )}
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -277,9 +297,19 @@ export default function ProspectPage() {
       key: "source",
       header: "Source",
       render: (prospect: Prospect) => (
-        <Badge variant="secondary" className="text-xs">
-          {prospect.source}
-        </Badge>
+        <div className="space-y-1">
+          <Badge variant="secondary" className="text-xs">
+            {sourceLabel(prospect.source)}
+          </Badge>
+          {prospect.utmCampaign && (
+            <p
+              className="max-w-[160px] truncate font-mono text-xs text-gray-500"
+              title={prospect.utmCampaign}
+            >
+              {prospect.utmCampaign}
+            </p>
+          )}
+        </div>
       ),
     },
     {

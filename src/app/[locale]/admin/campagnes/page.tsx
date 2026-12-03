@@ -186,11 +186,16 @@ export default function CampaignsPage() {
         </Select>
       </div>
 
-      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {summaryLoading || !totals ? (
-          [1, 2, 3].map((i) => <Skeleton key={i} className="h-[92px]" />)
+          [1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[92px]" />)
         ) : (
           <>
+            <StatTile
+              label="Prospects (étape 1)"
+              value={totals.prospects ?? 0}
+              hint="Email et téléphone laissés sur /inscription, salon créé ou non"
+            />
             <StatTile
               label="Salons inscrits"
               value={totals.salons}
@@ -230,6 +235,12 @@ export default function CampaignsPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead className="min-w-[240px]">Campagne</TableHead>
+                  <TableHead
+                    className="w-[110px] text-right"
+                    title="Personnes ayant franchi l'étape 1 de /inscription (compté depuis décembre 2026)"
+                  >
+                    Prospects
+                  </TableHead>
                   <TableHead className="w-[110px] text-right">
                     Inscriptions
                   </TableHead>
@@ -282,8 +293,19 @@ export default function CampaignsPage() {
                             </span>
                           </button>
                         </TableCell>
+                        <TableCell className="text-right tabular-nums text-gray-700">
+                          {campaign.prospects ?? 0}
+                        </TableCell>
                         <TableCell className="text-right font-semibold tabular-nums">
-                          {campaign.signups}
+                          {campaign.signups}{" "}
+                          {(campaign.prospects ?? 0) > 0 && (
+                            <span
+                              className="text-xs font-normal text-gray-500"
+                              title="Inscriptions rapportées aux prospects"
+                            >
+                              ({percent(campaign.signups, campaign.prospects)})
+                            </span>
+                          )}
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
                           {campaign.chargesEnabled}{" "}
@@ -325,6 +347,9 @@ export default function CampaignsPage() {
                                   non renseignée
                                 </span>
                               )}
+                            </TableCell>
+                            <TableCell className="text-right text-sm tabular-nums text-gray-700">
+                              {ad.prospects ?? 0}
                             </TableCell>
                             <TableCell className="text-right text-sm tabular-nums">
                               {ad.signups}

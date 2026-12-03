@@ -1,22 +1,36 @@
 "use client";
 
-import { useGetSalonTypes, useRegisterSalon } from "@/app/data/hooks";
-import { uploadSalonImagesApi } from "@/app/data/services";
-import { trackMetaConversion } from "@/components/MetaPixel";
-import { trackTikTokConversion } from "@/components/TikTokPixel";
+import { useGetSalonTypes } from "@/app/data/hooks";
+import {
+  createProspectApi,
+  registerSalonApi,
+  uploadSalonImagesApi,
+} from "@/app/data/services";
+import { trackMetaCustomEvent, trackMetaEvent } from "@/components/MetaPixel";
+import { trackTikTokEvent } from "@/components/TikTokPixel";
 import { getAttribution } from "@/utils/attribution";
 import icon from "@/assets/icon.png";
 import logo from "@/assets/logo-black.png";
 import {
   getProviderRegisterErrorMessage,
+  isAccountAlreadyExistsError,
   transformFormDataToSalonPayload,
 } from "@/utils/providerRegisterValidation";
+import {
+  clearDraft,
+  loadDraft,
+  pickDraftFields,
+  saveDraft,
+} from "@/utils/registerDraft";
+import { useMutation } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
+  ArrowDown,
   ArrowRight,
   BadgeCheck,
   Check,
   Loader2,
+  RotateCcw,
   Sparkles,
   X,
 } from "lucide-react";
@@ -28,7 +42,7 @@ import { toast } from "sonner";
 import { PersonalInfoStep } from "./steps/PersonalInfoStep";
 import { SalonInfoStep } from "./steps/SalonInfoStep";
 import { SalonResumeStep } from "./steps/SalonResumeStep";
-import { SuccessModal } from "./SuccessModal";
+import { SuccessModal, type SuccessUploadState } from "./SuccessModal";
 import { TestimonialsCarousel } from "./TestimonialsCarousel";
 
 // Types pour les données du formulaire
@@ -41,7 +55,6 @@ interface FormData {
   countryCode: string;
   selectedCountryCode?: string;
   password: string;
-  confirmPassword: string;
   acceptTerms: boolean;
 
   // Étape 2: Services
@@ -90,17 +103,43 @@ const STEPS = [
   { id: "salon-resume", title: "Résumé" },
 ];
 
+/** Paramètre commun des événements publicitaires de ce formulaire. */
+const AD_CONTENT = { content_type: "prestataire_beaute" } as const;
+
+/** Source du prospect créé à l'étape 1 (voir kori-server/docs/MARKETING_ATTRIBUTION.md). */
+const PROSPECT_SOURCE = "inscription_web";
+
+const DAYS: FormData["salonHours"] = [
+  { id: "monday", name: "Lundi", enabled: false, openingTime: "", closingTime: "" },
+  { id: "tuesday", name: "Mardi", enabled: false, openingTime: "", closingTime: "" },
+  { id: "wednesday", name: "Mercredi", enabled: false, openingTime: "", closingTime: "" },
+  { id: "thursday", name: "Jeudi", enabled: false, openingTime: "", closingTime: "" },
+  { id: "friday", name: "Vendredi", enabled: false, openingTime: "", closingTime: "" },
+  { id: "saturday", name: "Samedi", enabled: false, openingTime: "", closingTime: "" },
+  { id: "sunday", name: "Dimanche", enabled: false, openingTime: "", closingTime: "" },
+];
+
 export function ProviderRegisterForm() {
   const router = useRouter();
   const [currentStep, setCurrentStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionStep, setSubmissionStep] = useState("");
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const { mutate: registerSalon, isPending } = useRegisterSalon();
+  const [uploadState, setUploadState] = useState<SuccessUploadState>("idle");
+  const [draftRestored, setDraftRestored] = useState(false);
   const { data: salonTypesResponse, isLoading: isLoadingSalonTypes } =
     useGetSalonTypes();
   const formRef = useRef<HTMLElement>(null);
-  const hasScrolledRef = useRef(false);
+  // Le brouillon n'est sauvegardé qu'après la tentative de restauration, pour
+  // ne pas écraser un brouillon existant avec le formulaire vide initial.
+  const hydratedRef = useRef(false);
+  // Email pour lequel un prospect a déjà été enregistré (un envoi par email).
+  const prospectSavedForRef = useRef<string | null>(null);
+
+  // Mutation locale : les toasts sont gérés ici (fenêtre de succès, action « Se connecter »).
+  const { mutate: registerSalon, isPending } = useMutation({
+    mutationFn: registerSalonApi,
+  });
 
   const salonTypes = salonTypesResponse?.data?.salonTypes || [];
   const isDevMode = process.env.NODE_ENV === "development";
@@ -113,7 +152,6 @@ export function ProviderRegisterForm() {
     countryCode: "+1",
     selectedCountryCode: "CA",
     password: isDevMode ? "Test1234!" : "",
-    confirmPassword: isDevMode ? "Test1234!" : "",
     acceptTerms: isDevMode ? true : false,
     services: isDevMode
       ? [
@@ -129,57 +167,7 @@ export function ProviderRegisterForm() {
     collectDeposit: "no",
     salonName: isDevMode ? "Test Salon" : "",
     salonDescription: isDevMode ? "Test Description" : "",
-    salonHours: [
-      {
-        id: "monday",
-        name: "Lundi",
-        enabled: false,
-        openingTime: "",
-        closingTime: "",
-      },
-      {
-        id: "tuesday",
-        name: "Mardi",
-        enabled: false,
-        openingTime: "",
-        closingTime: "",
-      },
-      {
-        id: "wednesday",
-        name: "Mercredi",
-        enabled: false,
-        openingTime: "",
-        closingTime: "",
-      },
-      {
-        id: "thursday",
-        name: "Jeudi",
-        enabled: false,
-        openingTime: "",
-        closingTime: "",
-      },
-      {
-        id: "friday",
-        name: "Vendredi",
-        enabled: false,
-        openingTime: "",
-        closingTime: "",
-      },
-      {
-        id: "saturday",
-        name: "Samedi",
-        enabled: false,
-        openingTime: "",
-        closingTime: "",
-      },
-      {
-        id: "sunday",
-        name: "Dimanche",
-        enabled: false,
-        openingTime: "",
-        closingTime: "",
-      },
-    ],
+    salonHours: DAYS,
     salonImages: [],
     salonAddress: null,
   });
@@ -188,20 +176,26 @@ export function ProviderRegisterForm() {
     setFormData((prev) => ({ ...prev, ...updates }));
   }, []);
 
-  // Défilement automatique vers le formulaire après 5 secondes (une seule fois au chargement, étape 0)
+  // Reprise d'une inscription commencée (rafraîchissement, retour plus tard).
+  // Le mot de passe n'est jamais stocké : on repart de l'étape 1, pré-remplie.
   useEffect(() => {
-    if (currentStep === 0 && !hasScrolledRef.current) {
-      const timer = setTimeout(() => {
-        formRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-        hasScrolledRef.current = true;
-      }, 6000);
-
-      return () => clearTimeout(timer);
+    const draft = loadDraft();
+    if (draft) {
+      setFormData((prev) => ({ ...prev, ...draft.fields, password: "" }));
+      setDraftRestored(true);
     }
-  }, [currentStep]);
+    hydratedRef.current = true;
+  }, []);
+
+  // Sauvegarde du brouillon (sans mot de passe ni photos), légèrement différée.
+  useEffect(() => {
+    if (!hydratedRef.current || showSuccessModal) return;
+    const timer = setTimeout(
+      () => saveDraft(pickDraftFields(formData), currentStep),
+      400,
+    );
+    return () => clearTimeout(timer);
+  }, [formData, currentStep, showSuccessModal]);
 
   // À chaque changement d'étape (1, 2...), remonter en haut du formulaire pour voir le début de l'étape
   useEffect(() => {
@@ -213,8 +207,69 @@ export function ProviderRegisterForm() {
     }
   }, [currentStep]);
 
+  const scrollToForm = () =>
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const restartForm = () => {
+    clearDraft();
+    setDraftRestored(false);
+    setFormData((prev) => ({
+      ...prev,
+      email: "",
+      lastName: "",
+      firstName: "",
+      phone: "",
+      password: "",
+      acceptTerms: false,
+      services: [],
+      extraOffer: "no",
+      collectDeposit: "no",
+      salonName: "",
+      salonDescription: "",
+      salonImages: [],
+      salonAddress: null,
+    }));
+    setCurrentStep(0);
+  };
+
+  /**
+   * Étape 1 franchie : la personne a laissé email et téléphone. On l'enregistre
+   * comme prospect tout de suite, pour pouvoir la rappeler si elle n'achève pas
+   * l'inscription. Jamais bloquant : une erreur réseau ne gêne pas la suite.
+   */
+  const saveProspect = (data: FormData) => {
+    const email = data.email.trim().toLowerCase();
+    if (!email || prospectSavedForRef.current === email) return;
+    prospectSavedForRef.current = email;
+    createProspectApi({
+      email,
+      firstName: data.firstName.trim(),
+      lastName: data.lastName.trim(),
+      phone: data.countryCode + data.phone,
+      indicatif: data.countryCode,
+      source: PROSPECT_SOURCE,
+      acquisition: getAttribution(),
+    }).catch((error) => {
+      // Rejouable à la prochaine tentative (ex. hors ligne au premier essai).
+      prospectSavedForRef.current = null;
+      console.warn("⚠️ Prospect non enregistré (non bloquant):", error);
+    });
+  };
+
   const nextStep = () => {
     if (currentStep < STEPS.length - 1) {
+      const completed = currentStep + 1; // numéro humain de l'étape franchie
+      if (currentStep === 0) {
+        saveProspect(formData);
+        // Contact laissé : événement standard « Lead » (même sens que la landing).
+        trackMetaEvent("Lead", AD_CONTENT);
+        trackTikTokEvent("Lead", AD_CONTENT);
+      }
+      // Entonnoir : visible dans le gestionnaire d'événements Meta, par étape.
+      trackMetaCustomEvent("RegistrationStepCompleted", {
+        ...AD_CONTENT,
+        step: completed,
+      });
       setCurrentStep(currentStep + 1);
     } else {
       handleFinalSubmit();
@@ -240,6 +295,28 @@ export function ProviderRegisterForm() {
     });
   };
 
+  /** Envoi des photos après la création du salon ; l'état s'affiche dans la fenêtre de succès. */
+  const uploadImages = async (salonId: string, files: File[]) => {
+    setUploadState("uploading");
+    try {
+      const images = await Promise.all(
+        files.map(async (file, index) => ({
+          base64: await fileToBase64(file),
+          fileName: file.name,
+          mimeType: file.type,
+          order: index,
+          isMain: index === 0, // La première image est la principale
+        })),
+      );
+      const uploadResponse = await uploadSalonImagesApi({ salonId, images });
+      setUploadState(uploadResponse ? "done" : "failed");
+    } catch (uploadError) {
+      console.error("❌ Erreur lors de l'upload des images:", uploadError);
+      // On continue quand même, l'upload des images n'est pas bloquant
+      setUploadState("failed");
+    }
+  };
+
   const handleFinalSubmit = async () => {
     if (!formData.salonName?.trim()) {
       toast.error("Veuillez indiquer le nom de votre salon", {
@@ -260,63 +337,16 @@ export function ProviderRegisterForm() {
       };
 
       registerSalon(salonPayload, {
-        onSuccess: async (data) => {
-          // Upload des images si elles existent
-          if (formData.salonImages.length > 0 && data?.data?.salon?.id) {
-            try {
-              setSubmissionStep("Upload des images...");
-
-              // Convertir les fichiers en base64
-              const imagesPromises = formData.salonImages.map(
-                async (file, index) => {
-                  const base64 = await fileToBase64(file);
-                  return {
-                    base64,
-                    fileName: file.name,
-                    mimeType: file.type,
-                    order: index,
-                    isMain: index === 0, // La première image est la principale
-                  };
-                },
-              );
-
-              const images = await Promise.all(imagesPromises);
-
-              // Upload des images
-              const uploadResponse = await uploadSalonImagesApi({
-                salonId: data.data.salon.id,
-                images,
-              });
-
-              if (uploadResponse) {
-                toast.success("Images uploadées avec succès");
-              } else {
-                toast.warning("Les images n'ont pas pu être uploadées", {
-                  description:
-                    "Vous pourrez les ajouter plus tard depuis votre espace.",
-                });
-              }
-            } catch (uploadError: any) {
-              console.error(
-                "❌ Erreur lors de l'upload des images:",
-                uploadError,
-              );
-              // On continue quand même, l'upload des images n'est pas bloquant
-              toast.warning("Erreur lors de l'upload des images", {
-                description:
-                  "Vous pourrez les ajouter plus tard depuis votre espace.",
-              });
-            }
-          }
-
+        onSuccess: (data) => {
           setIsSubmitting(false);
-          
-          // Tracker la conversion TikTok et Meta Pixel
-          const phoneNumber = formData.countryCode + formData.phone;
-          trackTikTokConversion(formData.email, phoneNumber);
-          trackMetaConversion(formData.email, phoneNumber);
-          
+          clearDraft();
+          // Salon créé : la fenêtre de succès s'affiche tout de suite (et envoie
+          // la conversion publicitaire) ; les photos partent derrière.
           setShowSuccessModal(true);
+          const salonId: string | undefined = data?.data?.salon?.id;
+          if (formData.salonImages.length > 0 && salonId) {
+            void uploadImages(salonId, formData.salonImages);
+          }
         },
         onError: (error: any) => {
           console.error("❌ Erreur lors de l'inscription:", error);
@@ -324,6 +354,20 @@ export function ProviderRegisterForm() {
 
           // Extraire le message d'erreur de manière intelligente
           const errorMessage = getProviderRegisterErrorMessage(error);
+
+          if (isAccountAlreadyExistsError(error)) {
+            // Compte déjà existant : retour à l'étape 1 pour corriger, ou connexion directe.
+            setCurrentStep(0);
+            toast.error("Ce compte existe déjà", {
+              description: errorMessage,
+              duration: 10000,
+              action: {
+                label: "Se connecter",
+                onClick: () => router.push("/auth/signin"),
+              },
+            });
+            return;
+          }
 
           toast.error("Erreur lors de l'inscription", {
             description: errorMessage,
@@ -386,6 +430,12 @@ export function ProviderRegisterForm() {
     }
   };
 
+  const trustPoints = [
+    "0 $ d'abonnement",
+    "Sans engagement",
+    "Aucune carte bancaire",
+  ];
+
   return (
     <div className="flex min-h-screen flex-col bg-[#F7F1E8] font-[family-name:var(--font-geist-sans)]">
       {/* Header */}
@@ -436,7 +486,8 @@ export function ProviderRegisterForm() {
         </div>
       )}
 
-      {/* Hero - première étape uniquement */}
+      {/* Hero - première étape uniquement, compact sur mobile : le formulaire
+          doit être visible dès le premier défilement pour une arrivée publicitaire. */}
       {currentStep === 0 && (
         <section className="relative overflow-hidden">
           <div
@@ -447,7 +498,7 @@ export function ProviderRegisterForm() {
             aria-hidden
             className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-[#D9A441]/20 blur-3xl"
           />
-          <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+          <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-14 lg:px-8">
             <motion.div
               className="max-w-3xl"
               initial={{ opacity: 0, y: 20 }}
@@ -458,7 +509,7 @@ export function ProviderRegisterForm() {
                 <span className="size-1.5 rounded-full bg-primary" />
                 Inscription gratuite · 2 minutes
               </span>
-              <h1 className="mt-5 text-balance text-4xl font-semibold tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
+              <h1 className="mt-4 text-balance text-3xl font-semibold tracking-tight text-gray-900 sm:mt-5 sm:text-5xl lg:text-6xl">
                 Développez votre activité,{" "}
                 <span className="relative inline-block">
                   rejoignez la communauté{" "}
@@ -472,22 +523,26 @@ export function ProviderRegisterForm() {
                   />
                 </span>
               </h1>
-              <p className="mt-5 max-w-2xl text-pretty text-lg text-gray-600">
+              <p className="mt-4 max-w-2xl text-pretty text-base text-gray-600 sm:mt-5 sm:text-lg">
                 Créez votre profil professionnel et commencez à recevoir des
                 réservations. Agenda, rappels, acomptes : tout est inclus.
               </p>
-              <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-700">
-                {[
-                  "0 $ d'abonnement",
-                  "Sans engagement",
-                  "Aucune carte bancaire",
-                ].map((item) => (
+              <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-700">
+                {trustPoints.map((item) => (
                   <li key={item} className="inline-flex items-center gap-1.5">
                     <BadgeCheck className="size-4 text-primary" />
                     {item}
                   </li>
                 ))}
               </ul>
+              <button
+                type="button"
+                onClick={scrollToForm}
+                className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-base font-semibold text-white shadow-[0_12px_30px_-10px_rgba(83,116,93,0.7)] transition-transform hover:-translate-y-0.5 lg:hidden"
+              >
+                Créer mon compte gratuit
+                <ArrowDown className="size-4" />
+              </button>
             </motion.div>
           </div>
         </section>
@@ -496,18 +551,47 @@ export function ProviderRegisterForm() {
       {/* Formulaire + colonne latérale */}
       <main
         ref={formRef}
-        className="mx-auto w-full max-w-6xl flex-1 scroll-mt-20 px-4 py-8 sm:px-6 lg:px-8"
+        className="mx-auto w-full max-w-6xl flex-1 scroll-mt-20 px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
       >
+        {draftRestored && currentStep === 0 && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D9A441]/40 bg-[#D9A441]/10 px-4 py-3 text-sm text-gray-800">
+            <span>
+              <span className="font-semibold">Bon retour !</span> Nous avons
+              retrouvé votre inscription en cours : il ne reste que le mot de
+              passe à saisir.
+            </span>
+            <button
+              type="button"
+              onClick={restartForm}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 underline-offset-4 hover:underline"
+            >
+              <RotateCcw className="size-3.5" />
+              Recommencer à zéro
+            </button>
+          </div>
+        )}
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <motion.div
-            key={currentStep}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="rounded-3xl border border-gray-900/5 bg-white p-6 shadow-[0_30px_60px_-30px_rgba(42,55,49,0.25)] md:p-10"
-          >
-            {renderCurrentStep()}
-          </motion.div>
+          <div className="space-y-4">
+            <motion.div
+              key={currentStep}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="rounded-3xl border border-gray-900/5 bg-white p-5 shadow-[0_30px_60px_-30px_rgba(42,55,49,0.25)] sm:p-6 md:p-10"
+            >
+              {renderCurrentStep()}
+            </motion.div>
+
+            {/* Rappel des garanties sous le formulaire sur mobile (la colonne latérale y est masquée). */}
+            <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-xs text-gray-600 lg:hidden">
+              {trustPoints.map((item) => (
+                <li key={item} className="inline-flex items-center gap-1">
+                  <Check className="size-3.5 text-primary" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
 
           <aside className="hidden space-y-4 lg:sticky lg:top-24 lg:block">
             <div className="relative overflow-hidden rounded-3xl bg-[#2A3731] p-6 text-white">
@@ -581,10 +665,13 @@ export function ProviderRegisterForm() {
         </div>
       </footer>
 
-      {/* Modal de succès - Bloquée 10 secondes puis fermable */}
+      {/* Modal de succès - Bloquée 10 secondes puis fermable. Envoie la conversion
+          publicitaire (Meta / TikTok) à son affichage. */}
       {showSuccessModal && (
         <SuccessModal
           email={formData.email}
+          phone={formData.countryCode + formData.phone}
+          uploadState={uploadState}
           onClose={() => {
             setShowSuccessModal(false);
             router.push("/");
