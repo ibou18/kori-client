@@ -85,8 +85,10 @@ interface GoogleAddressAutocompleteProps {
   /**
    * `site` : couleurs du mini-site salon (variables `--site-*`, clair ou sombre)
    * au lieu de celles du back-office.
+   * `prominent` : grand champ avec icône à gauche, pour les formulaires
+   * publics où l'adresse est une question principale (inscription).
    */
-  variant?: "default" | "site";
+  variant?: "default" | "site" | "prominent";
 }
 
 /** Classes par variante : champ, liste de suggestions, suggestion, textes. */
@@ -96,6 +98,16 @@ const VARIANT_CLASSES = {
     input: "",
     list: "bg-white border-gray-200",
     option: "hover:bg-gray-50 border-gray-100",
+    icon: "text-gray-400",
+    main: "text-gray-900",
+    secondary: "text-gray-500",
+  },
+  prominent: {
+    label: "text-sm font-medium text-gray-800",
+    input:
+      "h-14 rounded-2xl border-2 border-gray-200 bg-white pl-12 text-base font-medium text-gray-900 shadow-none placeholder:font-normal placeholder:text-gray-400 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 md:text-base",
+    list: "bg-white border-gray-200 rounded-2xl shadow-xl",
+    option: "hover:bg-primary/5 border-gray-100 py-3.5",
     icon: "text-gray-400",
     main: "text-gray-900",
     secondary: "text-gray-500",
@@ -340,6 +352,9 @@ export function GoogleAddressAutocomplete({
         </Label>
       )}
       <div className="relative mt-1">
+        {variant === "prominent" && (
+          <MapPin className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-primary" />
+        )}
         <Input
           ref={inputRef}
           id={id}
@@ -356,14 +371,16 @@ export function GoogleAddressAutocomplete({
             }
           }}
           disabled={disabled}
-          className={`pr-10 ${vc.input} ${error ? "border-red-500" : ""}`}
+          autoComplete="off"
+          aria-invalid={!!error}
+          className={`pr-10 ${vc.input} ${error ? "border-red-400" : ""}`}
         />
         {isLoading && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
             <Loader2 className={`w-4 h-4 animate-spin ${vc.icon}`} />
           </div>
         )}
-        {!isLoading && selectedAddress && (
+        {!isLoading && selectedAddress && variant !== "prominent" && (
           <div className="absolute right-3 top-1/2 -translate-y-1/2">
             <MapPin className="w-4 h-4 text-green-500" />
           </div>
@@ -372,7 +389,7 @@ export function GoogleAddressAutocomplete({
 
       {/* Suggestions */}
       {showPredictions && predictions.length > 0 && (
-        <div className={`absolute z-50 w-full mt-1 border rounded-md shadow-lg max-h-60 overflow-y-auto ${vc.list}`}>
+        <div className={`absolute z-50 w-full mt-1 border rounded-md shadow-lg max-h-72 overflow-y-auto ${vc.list}`}>
           {predictions.map((prediction) => (
             <button
               key={prediction.place_id}
