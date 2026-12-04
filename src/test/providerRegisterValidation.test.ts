@@ -5,8 +5,10 @@
 import { describe, expect, it } from "vitest";
 import {
   getProviderRegisterErrorMessage,
+  isAccountAlreadyExistsError,
   transformFormDataToSalonPayload,
   validateProviderPersonalInfo,
+  validateProviderPersonalInfoFields,
   validateSalonInfoStep,
   type ProviderPersonalInfoInput,
   type ProviderRegisterFormPayload,
@@ -20,7 +22,6 @@ const validPersonal = (): ProviderPersonalInfoInput => ({
   phone: "(514) 555-1234",
   countryCode: "+1",
   password: "secret1",
-  confirmPassword: "secret1",
   acceptTerms: true,
 });
 
@@ -64,22 +65,70 @@ describe("validateProviderPersonalInfo", () => {
     ).toContain("Format de téléphone invalide");
   });
 
-  it("requires password length >= 6 and matching confirmation", () => {
+  it("requires password length >= 6 (no confirmation field)", () => {
     expect(
       validateProviderPersonalInfo({ ...validPersonal(), password: "abc" }),
     ).toBe("Le mot de passe doit contenir au moins 6 caractères");
+  });
+
+  it("rejects a malformed email", () => {
     expect(
-      validateProviderPersonalInfo({
-        ...validPersonal(),
-        confirmPassword: "other12",
-      }),
-    ).toBe("Les mots de passe ne correspondent pas");
+      validateProviderPersonalInfo({ ...validPersonal(), email: "owner@" }),
+    ).toContain("Format d'email invalide");
   });
 
   it("requires accepting terms", () => {
     expect(
       validateProviderPersonalInfo({ ...validPersonal(), acceptTerms: false }),
     ).toBe("Vous devez accepter les conditions d'utilisation");
+  });
+});
+
+describe("validateProviderPersonalInfoFields", () => {
+  it("returns no error for valid input", () => {
+    expect(validateProviderPersonalInfoFields(validPersonal())).toEqual({});
+  });
+
+  it("reports every invalid field at once", () => {
+    const errors = validateProviderPersonalInfoFields({
+      ...validPersonal(),
+      email: "nope",
+      phone: "12",
+      password: "",
+      acceptTerms: false,
+    });
+    expect(Object.keys(errors).sort()).toEqual(
+      ["acceptTerms", "email", "password", "phone"].sort(),
+    );
+    expect(errors.email).toContain("Format d'email invalide");
+    expect(errors.phone).toContain("Format de téléphone invalide");
+  });
+});
+
+describe("isAccountAlreadyExistsError", () => {
+  it("detects server errorCode and Prisma unique conflicts", () => {
+    expect(
+      isAccountAlreadyExistsError({
+        response: { data: { errorCode: "EMAIL_ALREADY_EXISTS" } },
+      }),
+    ).toBe(true);
+    expect(
+      isAccountAlreadyExistsError({ errorCode: "PHONE_ALREADY_EXISTS" }),
+    ).toBe(true);
+    expect(
+      isAccountAlreadyExistsError({
+        code: "P2002",
+        meta: { target: ["phone"] },
+      }),
+    ).toBe(true);
+  });
+
+  it("ignores other errors", () => {
+    expect(isAccountAlreadyExistsError({ errorCode: "VALIDATION_ERROR" })).toBe(
+      false,
+    );
+    expect(isAccountAlreadyExistsError({})).toBe(false);
+    expect(isAccountAlreadyExistsError(null)).toBe(false);
   });
 });
 
@@ -125,16 +174,17 @@ describe("validateSalonInfoStep", () => {
     ).toBe("Le code postal est requis");
   });
 
-  it("requires extraOffer, collectDeposit and at least one image", () => {
+  it("requires extraOffer and collectDeposit", () => {
     expect(
       validateSalonInfoStep({ ...validSalon(), extraOffer: "" }),
     ).toBe("Veuillez indiquer si vous proposez des services à domicile");
     expect(
       validateSalonInfoStep({ ...validSalon(), collectDeposit: "" }),
     ).toBe("Veuillez indiquer si vous souhaitez collecter un acompte");
-    expect(
-      validateSalonInfoStep({ ...validSalon(), salonImages: [] }),
-    ).toBe("Veuillez ajouter au moins une photo de votre salon");
+  });
+
+  it("photos are optional (added later from the app)", () => {
+    expect(validateSalonInfoStep({ ...validSalon(), salonImages: [] })).toBeNull();
   });
 });
 

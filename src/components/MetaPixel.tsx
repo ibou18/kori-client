@@ -91,7 +91,21 @@ export const trackMetaEvent = (
 };
 
 /**
- * Inscription d'un prestataire terminée.
+ * Événement personnalisé (`trackCustom`) : hors catalogue Meta, visible dans
+ * le gestionnaire d'événements et utilisable comme conversion personnalisée.
+ * Sert au suivi de l'entonnoir d'inscription (étape franchie), là où un
+ * événement standard n'a pas de sens.
+ */
+export const trackMetaCustomEvent = (
+  eventName: string,
+  eventData?: Record<string, unknown>,
+) => {
+  getFbq()?.("trackCustom", eventName, eventData);
+};
+
+/**
+ * Inscription d'un prestataire terminée (compte et salon créés).
+ * Déclenché par la fenêtre de succès de `/inscription`, une fois par inscription.
  *
  * Email et téléphone ne vont PAS dans les paramètres de l'événement : Meta y
  * interdit les données personnelles et signale le pixel. Ils passent par la

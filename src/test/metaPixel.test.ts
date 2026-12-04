@@ -4,7 +4,11 @@
  * email et téléphone doivent passer par la correspondance avancée (`init`).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { trackMetaConversion, trackMetaEvent } from "../components/MetaPixel";
+import {
+  trackMetaConversion,
+  trackMetaCustomEvent,
+  trackMetaEvent,
+} from "../components/MetaPixel";
 
 describe("pixel Meta", () => {
   const fbq = vi.fn();
@@ -45,5 +49,14 @@ describe("pixel Meta", () => {
   it("événement Lead", () => {
     trackMetaEvent("Lead", { content_type: "prestataire_beaute" });
     expect(fbq).toHaveBeenCalledWith("track", "Lead", { content_type: "prestataire_beaute" });
+  });
+
+  it("événement personnalisé (entonnoir d'inscription) : trackCustom", () => {
+    trackMetaCustomEvent("RegistrationStepCompleted", { step: 1 });
+    expect(fbq).toHaveBeenCalledWith("trackCustom", "RegistrationStepCompleted", {
+      step: 1,
+    });
+    vi.stubGlobal("window", {});
+    expect(() => trackMetaCustomEvent("RegistrationStepCompleted")).not.toThrow();
   });
 });

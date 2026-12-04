@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { Attribution } from "@/utils/attribution";
 import { handleError, requestWrapper } from "../../config/requestsConfig";
 
 // ============================================================================
@@ -66,8 +67,12 @@ export const createProspectApi = async (data: {
   lastName: string;
   phone: string;
   indicatif?: string;
-  services: string[];
+  /** Optionnel pour `inscription_web` (étape 1 de /inscription : pas encore choisis). */
+  services?: string[];
+  /** `landing_page` (formulaire rapide) ou `inscription_web` (étape 1 de /inscription). */
   source?: string;
+  /** Provenance marketing (UTM), voir utils/attribution.ts. */
+  acquisition?: Attribution;
 }) => {
   try {
     const response = await requestWrapper.post("/prospects", data);
@@ -164,6 +169,7 @@ export interface AcquisitionPeriodParams {
 
 export interface AcquisitionAdSummary {
   utmContent: string | null;
+  prospects: number;
   signups: number;
   chargesEnabled: number;
 }
@@ -172,6 +178,8 @@ export interface AcquisitionCampaignSummary {
   utmSource: string | null;
   utmMedium: string | null;
   utmCampaign: string | null;
+  /** Étape 1 de /inscription franchie (prospect), salon créé ou non. Compté depuis déc. 2026. */
+  prospects: number;
   signups: number;
   chargesEnabled: number;
   firstAt: string;
@@ -180,7 +188,13 @@ export interface AcquisitionCampaignSummary {
 }
 
 export interface AcquisitionSummary {
-  totals: { salons: number; attributed: number; unattributed: number };
+  totals: {
+    salons: number;
+    attributed: number;
+    unattributed: number;
+    /** Étapes 1 de /inscription franchies sur la période, toutes campagnes. */
+    prospects: number;
+  };
   campaigns: AcquisitionCampaignSummary[];
 }
 
