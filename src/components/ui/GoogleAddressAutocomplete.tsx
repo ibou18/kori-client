@@ -85,7 +85,7 @@ interface GoogleAddressAutocompleteProps {
   /**
    * `site` : couleurs du mini-site salon (variables `--site-*`, clair ou sombre)
    * au lieu de celles du back-office.
-   * `prominent` : grand champ avec icône à gauche, pour les formulaires
+   * `prominent` : champ plus grand, sans icône, pour les formulaires
    * publics où l'adresse est une question principale (inscription).
    */
   variant?: "default" | "site" | "prominent";
@@ -105,9 +105,9 @@ const VARIANT_CLASSES = {
   prominent: {
     label: "text-sm font-medium text-gray-800",
     input:
-      "h-14 rounded-2xl border-2 border-gray-200 bg-white pl-12 text-base font-medium text-gray-900 shadow-none placeholder:font-normal placeholder:text-gray-400 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 md:text-base",
-    list: "bg-white border-gray-200 rounded-2xl shadow-xl",
-    option: "hover:bg-primary/5 border-gray-100 py-3.5",
+      "h-12 rounded-xl border-gray-300 bg-white text-base font-medium text-gray-900 shadow-none placeholder:font-normal placeholder:text-gray-400 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 md:text-base",
+    list: "bg-white border-gray-200 rounded-xl shadow-xl",
+    option: "hover:bg-primary/5 border-gray-100",
     icon: "text-gray-400",
     main: "text-gray-900",
     secondary: "text-gray-500",
@@ -352,9 +352,6 @@ export function GoogleAddressAutocomplete({
         </Label>
       )}
       <div className="relative mt-1">
-        {variant === "prominent" && (
-          <MapPin className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-primary" />
-        )}
         <Input
           ref={inputRef}
           id={id}

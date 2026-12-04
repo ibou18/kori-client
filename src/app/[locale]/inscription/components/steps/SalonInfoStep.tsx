@@ -6,19 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { validateSalonInfoStep } from "@/utils/providerRegisterValidation";
-import {
-  Camera,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  MapPin,
-  Pencil,
-  Scissors,
-  SlidersHorizontal,
-  Store,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ProgressIndicator } from "../ProgressIndicator";
@@ -64,76 +52,52 @@ interface SalonInfoStepProps {
   totalSteps: number;
 }
 
-/** Champ principal : grand, bord épais, texte lisible à bout de bras sur mobile. */
+/** Champ principal (nom, adresse) : un cran plus grand que les champs secondaires. */
 const MAIN_FIELD =
-  "h-14 rounded-2xl border-2 border-gray-200 bg-white text-lg font-medium text-gray-900 shadow-none transition-shadow placeholder:font-normal placeholder:text-gray-400 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 md:text-lg";
+  "h-12 rounded-xl border-gray-300 bg-white text-base font-medium text-gray-900 shadow-none placeholder:font-normal placeholder:text-gray-400 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 md:text-base";
 
 /** Champ secondaire (ville, code postal…) : même famille, un cran en dessous. */
 const SUB_FIELD =
-  "mt-1.5 h-12 rounded-xl border-gray-200 bg-white text-base shadow-none placeholder:text-gray-400 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 md:text-base";
+  "mt-1 h-11 rounded-lg border-gray-200 bg-white text-base shadow-none placeholder:text-gray-400 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 md:text-base";
 
 /**
- * Bloc de question : pastille (numéro, puis coche une fois rempli), icône, titre
- * et aide. Un bloc en erreur passe en rouge ; un bloc rempli en vert discret.
+ * Bloc de question : carte blanche sobre avec titre et aide, sans icône ni
+ * pastille. Un bloc en erreur passe en rouge.
  */
 function Section({
-  number,
-  icon: Icon,
   title,
   hint,
   optional,
-  done,
   error,
   children,
 }: {
-  number: number;
-  icon: LucideIcon;
   title: string;
   hint?: string;
   optional?: boolean;
-  done?: boolean;
   error?: string | false;
   children: React.ReactNode;
 }) {
   return (
     <section
       className={cn(
-        "rounded-3xl border bg-[#FBF8F3] p-4 transition-colors sm:p-6",
-        error
-          ? "border-red-300 bg-red-50/40"
-          : done
-            ? "border-primary/25"
-            : "border-gray-900/5",
+        "rounded-2xl border bg-white p-4 transition-colors sm:p-5",
+        error ? "border-red-300" : "border-gray-200",
       )}
     >
-      <header className="mb-4 flex items-start gap-3">
-        <span
-          className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-colors",
-            done
-              ? "bg-primary text-white"
-              : "bg-white text-gray-700 ring-1 ring-gray-900/10",
+      <header className="mb-3">
+        <h3 className="flex flex-wrap items-center gap-x-2 text-base font-semibold leading-tight text-gray-900 sm:text-lg">
+          {title}
+          {optional && (
+            <span className="text-sm font-normal text-gray-500">
+              (facultatif)
+            </span>
           )}
-          aria-hidden
-        >
-          {done ? <Check className="size-4" strokeWidth={3} /> : number}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="flex flex-wrap items-center gap-x-2 text-lg font-semibold leading-tight text-gray-900 sm:text-xl">
-            <Icon className="size-5 text-primary" aria-hidden />
-            {title}
-            {optional && (
-              <span className="rounded-full bg-white px-2 py-0.5 text-xs font-medium text-gray-500 ring-1 ring-gray-900/10">
-                Facultatif
-              </span>
-            )}
-          </h3>
-          {hint && <p className="mt-1 text-sm text-gray-600">{hint}</p>}
-        </div>
+        </h3>
+        {hint && <p className="mt-0.5 text-sm text-gray-600">{hint}</p>}
       </header>
       {children}
       {error && (
-        <p role="alert" className="mt-3 text-sm font-medium text-red-600">
+        <p role="alert" className="mt-2 text-sm font-medium text-red-600">
           {error}
         </p>
       )}
@@ -156,7 +120,7 @@ function YesNoChoice({
   name: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={name} className="grid grid-cols-2 gap-3">
+    <div role="radiogroup" aria-label={name} className="grid grid-cols-2 gap-2.5">
       {(
         [
           { id: "yes", label: yesLabel },
@@ -172,7 +136,7 @@ function YesNoChoice({
             aria-checked={selected}
             onClick={() => onChange(option.id)}
             className={cn(
-              "flex min-h-14 items-center justify-between gap-2 rounded-2xl border-2 bg-white px-4 py-3 text-left text-sm font-medium transition-all",
+              "flex min-h-11 items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-2.5 text-left text-sm font-medium transition-all",
               selected
                 ? "border-primary bg-primary/5 text-gray-900"
                 : "border-gray-200 text-gray-700 hover:border-gray-300",
@@ -181,13 +145,13 @@ function YesNoChoice({
             <span>{option.label}</span>
             <span
               className={cn(
-                "flex size-5 shrink-0 items-center justify-center rounded-full border-2",
-                selected ? "border-primary bg-primary" : "border-gray-300",
+                "size-4 shrink-0 rounded-full border-2",
+                selected
+                  ? "border-primary bg-primary shadow-[inset_0_0_0_3px_white]"
+                  : "border-gray-300",
               )}
               aria-hidden
-            >
-              {selected && <Check className="size-3 text-white" strokeWidth={3} />}
-            </span>
+            />
           </button>
         );
       })}
@@ -200,8 +164,8 @@ function YesNoChoice({
  * Facultatif : photos (ajoutables depuis l'app). Service à domicile et acompte
  * sont pré-réglés sur « non » : deux clics de moins pour la majorité.
  *
- * Chaque question est un bloc numéroté ; le nom et l'adresse, les deux saisies
- * de l'étape, ont un grand champ avec icône pour se repérer d'un coup d'œil.
+ * Chaque question est une carte blanche sobre, sans icône ; le nom et l'adresse,
+ * les deux saisies de l'étape, ont un champ un cran plus grand que les autres.
  */
 export function SalonInfoStep({
   formData,
@@ -299,7 +263,7 @@ export function SalonInfoStep({
   const showAddressSummary = addressDone && !editingAddress;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <ProgressIndicator
         currentStep={currentStep}
         totalSteps={totalSteps}
@@ -319,22 +283,14 @@ export function SalonInfoStep({
       {/* 1 — Nom du salon */}
       <div id="section-name">
         <Section
-          number={1}
-          icon={Store}
           title="Nom de votre salon"
           hint="C'est le nom que vos clientes verront."
-          done={nameDone}
           error={attempted && !nameDone && "Indiquez le nom de votre salon."}
         >
           <Label htmlFor="salonName" className="sr-only">
             Nom du salon
           </Label>
-          <div className="relative">
-            <Store
-              className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-primary"
-              aria-hidden
-            />
-            <Input
+          <Input
               id="salonName"
               type="text"
               placeholder="Ex. Coiffure Marie"
@@ -342,7 +298,6 @@ export function SalonInfoStep({
               onChange={(e) => updateFormData({ salonName: e.target.value })}
               className={cn(
                 MAIN_FIELD,
-                "pl-12",
                 attempted && !nameDone && "border-red-400",
               )}
               aria-invalid={attempted && !nameDone}
@@ -351,8 +306,7 @@ export function SalonInfoStep({
               enterKeyHint="next"
               required
             />
-          </div>
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-1.5 text-xs text-gray-500">
             Indépendante sans enseigne ? Votre prénom suffit.
           </p>
         </Section>
@@ -361,16 +315,13 @@ export function SalonInfoStep({
       {/* 2 — Prestations */}
       <div id="section-services">
         <Section
-          number={2}
-          icon={Scissors}
           title="Vos prestations"
           hint="Choisissez une ou plusieurs catégories."
-          done={servicesDone}
           error={
             attempted && !servicesDone && "Choisissez au moins une prestation."
           }
         >
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
             {salonTypes.map((service) => {
               const selected = formData.services.includes(service.id);
               return (
@@ -380,32 +331,26 @@ export function SalonInfoStep({
                   type="button"
                   aria-pressed={selected}
                   className={cn(
-                    "relative rounded-2xl border-2 bg-white p-3.5 text-left transition-all sm:p-4",
+                    "relative rounded-xl border bg-white p-3 text-left transition-all",
                     selected
-                      ? "border-primary bg-primary/5"
+                      ? "border-primary bg-primary/5 ring-1 ring-primary"
                       : "border-gray-200 hover:border-gray-300",
                   )}
                 >
-                  <span
-                    className={cn(
-                      // Mobile : pastille posée sur le coin, visible une fois choisi
-                      // (le nom garde toute la largeur). Bureau : case dans la carte.
-                      "absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border-2 sm:right-3 sm:top-3 sm:rounded-md",
-                      selected
-                        ? "border-primary bg-primary"
-                        : "hidden border-gray-300 sm:flex",
-                    )}
-                    aria-hidden
-                  >
-                    {selected && (
-                      <Check className="size-3 text-white" strokeWidth={3} />
-                    )}
-                  </span>
-                  <span className="block text-[15px] font-semibold leading-snug text-gray-900 sm:pr-7 sm:text-base">
+                  {/* Seule marque conservée : la coche d'une prestation choisie,
+                      comme dans l'ancienne version. */}
+                  {selected && (
+                    <Check
+                      className="absolute right-2.5 top-3 size-4 text-primary"
+                      strokeWidth={3}
+                      aria-hidden
+                    />
+                  )}
+                  <span className="block pr-5 text-[15px] font-semibold leading-snug text-gray-900">
                     {service.name}
                   </span>
                   {service.description && (
-                    <span className="mt-1 hidden text-sm text-gray-600 sm:block">
+                    <span className="mt-0.5 hidden text-sm leading-snug text-gray-600 sm:block">
                       {service.description}
                     </span>
                   )}
@@ -419,11 +364,8 @@ export function SalonInfoStep({
       {/* 3 — Adresse */}
       <div id="section-address">
         <Section
-          number={3}
-          icon={MapPin}
           title="Adresse du salon"
           hint="Pour apparaître auprès des clientes près de chez vous."
-          done={addressDone}
           error={
             attempted &&
             !addressDone &&
@@ -433,10 +375,7 @@ export function SalonInfoStep({
           }
         >
           {showAddressSummary ? (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border-2 border-primary/30 bg-white p-4">
-              <span className="hidden size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 sm:flex">
-                <MapPin className="size-5 text-primary" aria-hidden />
-              </span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-gray-300 bg-white px-3.5 py-2.5">
               <div className="min-w-[60%] flex-1">
                 <p className="text-base font-semibold text-gray-900">
                   {address!.street}
@@ -449,9 +388,8 @@ export function SalonInfoStep({
               <button
                 type="button"
                 onClick={() => setEditingAddress(true)}
-                className="-ml-3 inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary/10 sm:ml-0"
+                className="shrink-0 text-sm font-medium text-primary underline-offset-4 hover:underline"
               >
-                <Pencil className="size-3.5" aria-hidden />
                 Modifier
               </button>
             </div>
@@ -491,7 +429,7 @@ export function SalonInfoStep({
           {/* Appartement toujours proposé une fois l'adresse connue ; le détail
               (rue, ville, code postal, pays) seulement s'il faut corriger. */}
           {address && (
-            <div className="mt-4 space-y-4">
+            <div className="mt-3 space-y-3">
               {(addressPartial || editingAddress) && (
                 <>
                   <div>
@@ -546,7 +484,7 @@ export function SalonInfoStep({
                       id="country"
                       value={address.country || "Canada"}
                       onChange={(e) => updateAddress({ country: e.target.value })}
-                      className="mt-1.5 h-12 w-full rounded-xl border border-gray-200 bg-white px-3 text-base focus:outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
+                      className="mt-1 h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-base focus:outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
                     >
                       {/* Pays renvoyé par Google hors liste : conservé tel quel. */}
                       {!["Canada", "France", "USA"].includes(
@@ -577,9 +515,8 @@ export function SalonInfoStep({
                 <button
                   type="button"
                   onClick={() => setEditingAddress(false)}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                  className="text-sm font-medium text-primary underline-offset-4 hover:underline"
                 >
-                  <Check className="size-4" aria-hidden />
                   Valider cette adresse
                 </button>
               )}
@@ -590,14 +527,11 @@ export function SalonInfoStep({
 
       {/* 4 — Options, pré-réglées sur « non » */}
       <Section
-        number={4}
-        icon={SlidersHorizontal}
         title="Vos options"
         hint="Déjà réglées pour vous. Changez-les si besoin."
-        done
       >
-        <div className="space-y-5">
-          <div className="space-y-2.5">
+        <div className="space-y-4">
+          <div className="space-y-2">
             <p className="text-sm font-semibold text-gray-900">
               Proposez-vous des services à domicile ?
             </p>
@@ -610,7 +544,7 @@ export function SalonInfoStep({
             />
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <div>
               <p className="text-sm font-semibold text-gray-900">
                 Demander un acompte à la réservation ?
@@ -640,12 +574,9 @@ export function SalonInfoStep({
 
       {/* 5 — Photos, facultatives */}
       <Section
-        number={5}
-        icon={Camera}
         title="Photos de votre salon"
         hint="Un profil avec photos reçoit plus de réservations. Vous pourrez aussi les ajouter depuis l'application."
         optional
-        done={formData.salonImages.length > 0}
       >
         <input
           type="file"
@@ -657,11 +588,8 @@ export function SalonInfoStep({
         />
         <label
           htmlFor="image-upload"
-          className="flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed border-gray-300 bg-white p-4 transition-colors hover:border-primary/60 hover:bg-primary/5"
+          className="flex cursor-pointer items-center rounded-xl border border-dashed border-gray-300 bg-white px-3.5 py-3 transition-colors hover:border-primary/60 hover:bg-primary/5"
         >
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
-            <Camera className="size-5 text-primary" aria-hidden />
-          </span>
           <span>
             <span className="block text-sm font-semibold text-gray-900">
               Ajouter des photos
@@ -673,7 +601,7 @@ export function SalonInfoStep({
         </label>
 
         {formData.salonImages.length > 0 && (
-          <div className="mt-4 grid grid-cols-3 gap-3 md:grid-cols-4">
+          <div className="mt-3 grid grid-cols-3 gap-2.5 md:grid-cols-4">
             {previews.map((src, index) => (
               <div key={src} className="relative group">
                 <div className="aspect-square rounded-xl overflow-hidden bg-gray-100 relative">
@@ -699,7 +627,7 @@ export function SalonInfoStep({
       </Section>
 
       {/* Boutons de navigation */}
-      <div className="flex gap-3 pt-2">
+      <div className="flex gap-3 pt-1">
         <Button
           variant="outline"
           onClick={onPrev}
