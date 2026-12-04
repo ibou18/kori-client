@@ -558,7 +558,7 @@ export function SalonInfoStep({
               value={formData.collectDeposit}
               onChange={(collectDeposit) => updateFormData({ collectDeposit })}
               yesLabel="Oui, je collecte"
-              noLabel="Non"
+              noLabel="Non, sans acompte"
             />
             {formData.collectDeposit === "yes" && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
