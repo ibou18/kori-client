@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Download, Smartphone, Star, Users, Zap } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
@@ -15,6 +16,7 @@ const screenshots = [
 
 export default function DownloadAppPage() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const t = useTranslations("home.linkApp");
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -27,18 +29,18 @@ export default function DownloadAppPage() {
   const features = [
     {
       icon: <Zap className="w-6 h-6" />,
-      title: "Trajets Rapides",
-      description: "Trouvez un covoiturage en quelques minutes",
+      title: t("features.fastRides.title"),
+      description: t("features.fastRides.description"),
     },
     {
       icon: <Users className="w-6 h-6" />,
-      title: "Communauté Active",
-      description: "Rejoignez des milliers de conducteurs et passagers",
+      title: t("features.community.title"),
+      description: t("features.community.description"),
     },
     {
       icon: <Star className="w-6 h-6" />,
-      title: "Service Premium",
-      description: "Expérience de covoiturage exceptionnelle",
+      title: t("features.premium.title"),
+      description: t("features.premium.description"),
     },
   ];
 
@@ -81,7 +83,7 @@ export default function DownloadAppPage() {
             transition={{ duration: 0.8 }}
             className="text-5xl md:text-7xl font-bold text-white mb-6"
           >
-            Téléchargez AlloGo
+            {t("title")}
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 30 }}
@@ -89,8 +91,7 @@ export default function DownloadAppPage() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-xl md:text-2xl text-white/90 mb-8 max-w-3xl mx-auto"
           >
-            Téléchargez l'application AlloGo pour commencer vos trajets en
-            covoiturage.
+            {t("subtitle")}
           </motion.p>
         </div>
 
@@ -121,7 +122,7 @@ export default function DownloadAppPage() {
                 </svg>
               </div>
               <div className="text-left">
-                <div className="text-sm text-white/70">Télécharger sur</div>
+                <div className="text-sm text-white/70">{t("downloadOn")}</div>
                 <div className="text-xl font-bold text-white">Google Play</div>
               </div>
               <Download className="w-6 h-6 text-white/70 group-hover:text-white transition-colors" />
@@ -148,7 +149,7 @@ export default function DownloadAppPage() {
                 </svg>
               </div>
               <div className="text-left">
-                <div className="text-sm text-white/70">Télécharger sur</div>
+                <div className="text-sm text-white/70">{t("downloadOn")}</div>
                 <div className="text-xl font-bold text-white">App Store</div>
               </div>
               <Download className="w-6 h-6 text-white/70 group-hover:text-white transition-colors" />
@@ -190,7 +191,7 @@ export default function DownloadAppPage() {
           className="relative"
         >
           <h2 className="text-3xl md:text-4xl font-bold text-white text-center mb-8">
-            Découvrez l'Application
+            {t("discover")}
           </h2>
 
           <div className="relative max-w-4xl mx-auto">
@@ -208,7 +209,7 @@ export default function DownloadAppPage() {
                 >
                   <Image
                     src={screenshot}
-                    alt={`Capture d'écran AlloGo ${index + 1}`}
+                    alt={t("screenshotAlt", { index: String(index + 1) })}
                     fill
                     className="object-contain"
                     priority={index === 0}
@@ -242,12 +243,10 @@ export default function DownloadAppPage() {
           className="text-center mt-16"
         >
           <h3 className="text-2xl md:text-3xl font-bold text-white mb-4">
-            Prêt à commencer ?
+            {t("readyTitle")}
           </h3>
           <p className="text-white/80 mb-8 max-w-2xl mx-auto">
-            Rejoignez des milliers d'utilisateurs qui font confiance à AlloGo
-            pour leurs trajets. Téléchargez maintenant et profitez d'une
-            expérience de covoiturage exceptionnelle !
+            {t("readyText")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <motion.a
@@ -259,7 +258,7 @@ export default function DownloadAppPage() {
               whileTap={{ scale: 0.95 }}
             >
               <Smartphone className="w-5 h-5" />
-              Télécharger pour Android
+              {t("downloadAndroid")}
             </motion.a>
             <motion.a
               href="https://apple.co/4lPhmNY"
@@ -270,7 +269,7 @@ export default function DownloadAppPage() {
               whileTap={{ scale: 0.95 }}
             >
               <Smartphone className="w-5 h-5" />
-              Télécharger pour iOS
+              {t("downloadIos")}
             </motion.a>
           </div>
         </motion.div>

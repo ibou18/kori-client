@@ -2,45 +2,41 @@
 
 import { motion } from "framer-motion";
 import { Quote, Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { fadeInUp, staggerContainer, viewportOnce } from "./animations";
 import { SectionHeading } from "./SectionHeading";
 
 const testimonials = [
   {
-    quote:
-      "korí m'a permis de trouver la coiffeuse parfaite pour mes tresses. Réservation simple et résultat impeccable !",
+    key: "amina",
     author: "Amina Benali",
-    role: "Cliente",
     avatar:
       "https://ui-avatars.com/api/?name=Amina+Benali&background=53745D&color=fff&size=100",
   },
   {
-    quote:
-      "En tant que coiffeuse spécialisée, korí m'apporte de nouveaux clients chaque semaine. Et je ne paie rien, c'est ça le plus fou.",
+    key: "marieClaire",
     author: "Marie-Claire N'Diaye",
-    role: "Coiffeuse",
     avatar:
       "https://ui-avatars.com/api/?name=Marie+Claire&background=D9A441&color=fff&size=100",
   },
   {
-    quote:
-      "J'ai réservé ma coupe en 2 minutes. Le salon était exactement comme décrit et le service parfait !",
+    key: "fatima",
     author: "Fatima Ouali",
-    role: "Cliente",
     avatar:
       "https://ui-avatars.com/api/?name=Fatima+Ouali&background=34463E&color=fff&size=100",
   },
-];
+] as const;
 
 /** Témoignages clients et pros. */
 export function Testimonials() {
+  const t = useTranslations("home.testimonials");
   return (
     <section className="bg-[#FEFCF9] py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Témoignages"
-          title="Ils ont réservé. Ils ont recommandé."
+          eyebrow={t("eyebrow")}
+          title={t("title")}
         />
         <motion.div
           className="mt-16 grid gap-6 md:grid-cols-3"
@@ -49,9 +45,9 @@ export function Testimonials() {
           whileInView="visible"
           viewport={viewportOnce}
         >
-          {testimonials.map((t, i) => (
+          {testimonials.map((item, i) => (
             <motion.figure
-              key={t.author}
+              key={item.key}
               variants={fadeInUp}
               className={`relative flex flex-col rounded-3xl border border-gray-900/5 bg-white p-8 shadow-sm transition-transform duration-300 hover:-translate-y-1 ${
                 i === 1 ? "md:-translate-y-4 md:hover:-translate-y-5" : ""
@@ -67,11 +63,11 @@ export function Testimonials() {
                 ))}
               </div>
               <blockquote className="mt-5 flex-1 text-pretty text-gray-700">
-                « {t.quote} »
+                {t("quoted", { quote: t(`items.${item.key}.quote`) })}
               </blockquote>
               <figcaption className="mt-6 flex items-center gap-3">
                 <Image
-                  src={t.avatar}
+                  src={item.avatar}
                   alt=""
                   width={40}
                   height={40}
@@ -79,9 +75,9 @@ export function Testimonials() {
                 />
                 <div>
                   <p className="text-sm font-semibold text-gray-900">
-                    {t.author}
+                    {item.author}
                   </p>
-                  <p className="text-xs text-gray-500">{t.role}</p>
+                  <p className="text-xs text-gray-500">{t(`items.${item.key}.role`)}</p>
                 </div>
               </figcaption>
             </motion.figure>

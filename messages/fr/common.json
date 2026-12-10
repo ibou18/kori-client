@@ -18,5 +18,42 @@
     "loading": "Chargement…",
     "error": "Une erreur est survenue.",
     "empty": "Aucun résultat."
+  },
+  "nav": {
+    "home": "Accueil",
+    "professionals": "Professionnels",
+    "support": "Support",
+    "terms": "Conditions",
+    "myAppointments": "Mes rendez-vous",
+    "mySpace": "Mon espace",
+    "myAccount": "Mon compte",
+    "account": "Compte",
+    "menu": "Menu",
+    "openMenu": "Ouvrir le menu",
+    "mainNavigation": "Navigation principale",
+    "homeLabel": "Korí — accueil",
+    "signIn": "Se connecter",
+    "createSalon": "Créer mon salon"
+  },
+  "errorPages": {
+    "notFound": {
+      "title": "Page non trouvée",
+      "description": "Désolé, la page que vous recherchez n'existe pas.",
+      "backHome": "Retour à l'accueil"
+    },
+    "error": {
+      "title": "Oups ! Une erreur s'est produite",
+      "description": "Désolé, quelque chose s'est mal passé dans votre espace korí.",
+      "reassurance": "Ne vous inquiétez pas, nous sommes là pour vous aider à retrouver votre routine beauté.",
+      "retry": "Réessayer",
+      "backHome": "Retour à l'accueil",
+      "help": "Si le problème persiste, contactez notre support client"
+    },
+    "global": {
+      "title": "Erreur globale",
+      "description": "Une erreur critique s'est produite. Veuillez recharger la page.",
+      "retry": "Réessayer",
+      "backHome": "Retour à l'accueil"
+    }
   }
 }

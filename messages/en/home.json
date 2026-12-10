@@ -1,1 +1,364 @@
-{}
+{
+  "metadata": {
+    "title": "Book hair, braids, barber and beauty services in 2 minutes",
+    "description": "Find the best hairstylists, barbers and beauty specialists near you and book online 24/7. Professionals: create your salon for free, with no subscription."
+  },
+  "hero": {
+    "proBadge": "Pros",
+    "proPitch": "100% free for professionals",
+    "title": "Your next <highlight>beauty</highlight> appointment, booked in 2 minutes.",
+    "subtitle": "Hair, braids, barber, nails, treatments: korí brings together the best pros near you. Pick a time, confirm, and you're booked.",
+    "bookWithApp": "Book with the app",
+    "imAPro": "I'm a professional",
+    "trust": {
+      "instantConfirmation": "Instant confirmation",
+      "autoReminders": "Automatic reminders",
+      "securePayment": "Secure payment"
+    },
+    "availableOn": "Available on iOS and Android"
+  },
+  "phoneMockup": {
+    "screenshotAlt": "Preview of the korí app: searching for services",
+    "bookingConfirmed": "Booking confirmed",
+    "bookingDetail": "Box braids · Sat. 2 PM",
+    "newReview": "New review",
+    "reviewText": "★★★★★ “Perfect!”",
+    "reminderSent": "Reminder sent",
+    "reminderDetail": "Text 24 h before"
+  },
+  "storeBadges": {
+    "appStoreLabel": "Download korí on the App Store",
+    "googlePlayLabel": "Get korí on Google Play"
+  },
+  "marquee": {
+    "label": "Services available on korí",
+    "tags": {
+      "hair": "Hair",
+      "braids": "Braids",
+      "barber": "Barber",
+      "manicure": "Manicure",
+      "locs": "Locs",
+      "wigs": "Wigs",
+      "hairCare": "Hair care",
+      "makeup": "Makeup",
+      "lashesBrows": "Lashes & brows",
+      "coloring": "Colour",
+      "straightening": "Straightening",
+      "pedicure": "Pedicure"
+    }
+  },
+  "howItWorks": {
+    "eyebrow": "Book",
+    "title": "Three steps, <highlight>zero calls</highlight>.",
+    "description": "No more calling or waiting for a reply to your message. Everything happens in the app, any time of day.",
+    "steps": {
+      "find": {
+        "title": "Find your pro",
+        "description": "Browse salons and independent pros near you. Photos, services, reviews: it's all there."
+      },
+      "slot": {
+        "title": "Pick your time",
+        "description": "Real-time availability. Choose the service and the time that works for you, then confirm."
+      },
+      "enjoy": {
+        "title": "Enjoy, we'll handle the rest",
+        "description": "Automatic reminder before your appointment, secure deposit and a review after the service."
+      }
+    }
+  },
+  "proFree": {
+    "eyebrow": "For professionals",
+    "title": "Free for pros. <highlight>For real.</highlight>",
+    "description": "No subscription, no sign-up fee, no commitment. Create your salon, publish your services and get your first bookings today.",
+    "perMonth": "per month,",
+    "forever": "forever.",
+    "createSalon": "Create my salon for free",
+    "haveAccount": "I already have an account",
+    "signupNote": "Sign up in 2 minutes. No credit card required.",
+    "comparison": {
+      "elsewhere": "Elsewhere",
+      "rows": {
+        "subscription": {
+          "label": "Monthly subscription",
+          "elsewhere": "$29 to $99/month",
+          "kori": "$0"
+        },
+        "signupFee": {
+          "label": "Sign-up fee",
+          "elsewhere": "Often",
+          "kori": "$0"
+        },
+        "commitment": {
+          "label": "Commitment",
+          "elsewhere": "12 months",
+          "kori": "None"
+        },
+        "card": {
+          "label": "Credit card required",
+          "elsewhere": "Yes",
+          "kori": "No"
+        }
+      }
+    },
+    "features": {
+      "calendar": {
+        "title": "Smart calendar",
+        "description": "Your time slots, your breaks, your days off. No more double bookings."
+      },
+      "reminders": {
+        "title": "Automatic reminders",
+        "description": "Texts and notifications sent to your clients. Fewer no-shows."
+      },
+      "deposit": {
+        "title": "Deposit at booking",
+        "description": "A secure deposit paid at booking to protect your time."
+      },
+      "sharePage": {
+        "title": "Shareable salon page",
+        "description": "A link to add to Instagram, TikTok or WhatsApp. Your clients book on their own."
+      },
+      "team": {
+        "title": "Team management",
+        "description": "Invite your staff, each one manages their own calendar."
+      }
+    }
+  },
+  "clientBenefits": {
+    "eyebrow": "Why korí",
+    "title": "Designed for your hair, your style, your schedule.",
+    "description": "Braids, locs, cuts, beards, nails: specialists who know their craft, and booking that doesn't waste your time.",
+    "items": {
+      "nearby": {
+        "title": "Near you",
+        "description": "Precise location and complete profiles: photos, services, prices."
+      },
+      "allDay": {
+        "title": "24/7",
+        "description": "Book in the evening, on a Sunday, between two subway stops."
+      },
+      "reviews": {
+        "title": "Genuine reviews",
+        "description": "Only clients who actually booked can leave a review."
+      },
+      "payment": {
+        "title": "Secure payment",
+        "description": "Deposit protected by Stripe. The rest is paid at the salon, as usual."
+      }
+    }
+  },
+  "testimonials": {
+    "eyebrow": "Testimonials",
+    "title": "They booked. They recommend it.",
+    "quoted": "“{quote}”",
+    "items": {
+      "amina": {
+        "quote": "korí helped me find the perfect stylist for my braids. Easy booking and a flawless result!",
+        "role": "Client"
+      },
+      "marieClaire": {
+        "quote": "As a specialized hairstylist, korí brings me new clients every week. And I don't pay a thing, that's the crazy part.",
+        "role": "Hairstylist"
+      },
+      "fatima": {
+        "quote": "I booked my haircut in 2 minutes. The salon was exactly as described and the service was perfect!",
+        "role": "Client"
+      }
+    }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Frequently asked questions",
+    "description": "Everything you need to know before booking or signing up.",
+    "otherQuestion": "Have another question?",
+    "contactUs": "Contact us",
+    "items": {
+      "free": {
+        "question": "Is korí really free for professionals?",
+        "answer": "Yes. No subscription, no sign-up fee, no commitment and no credit card required. You create your salon and start receiving bookings without paying anything."
+      },
+      "howToBook": {
+        "question": "How do I book a service?",
+        "answer": "Download the app, find a pro near you, choose the service and time, then confirm. You get an instant confirmation and a reminder before your appointment."
+      },
+      "payments": {
+        "question": "Are payments secure?",
+        "answer": "Yes. The deposit paid at booking goes through Stripe. Your banking information is never stored by korí."
+      },
+      "cancel": {
+        "question": "Can I cancel my booking?",
+        "answer": "Yes, from the app, according to the provider's cancellation policy. The terms are shown before you confirm."
+      },
+      "independent": {
+        "question": "I'm a mobile hairstylist. Can I sign up?",
+        "answer": "Of course. korí welcomes salons and independent pros alike: at home, in a studio or on the go. You set up where you offer your services."
+      },
+      "region": {
+        "question": "Is korí available in my area?",
+        "answer": "korí is gradually expanding across Canada. Open the app to see the providers available near you."
+      }
+    }
+  },
+  "finalCta": {
+    "clients": {
+      "badge": "Clients",
+      "title": "Download korí and book your next appointment.",
+      "description": "Free on iOS and Android. Your favourite pros, your appointments, your reminders: all in one place."
+    },
+    "pros": {
+      "badge": "Professionals",
+      "title": "Open your salon on korí. <highlight>$0, forever.</highlight>",
+      "description": "Calendar, reminders, deposits, a shareable page. Everything you need to fill your schedule, with no subscription.",
+      "cta": "Create my salon for free"
+    }
+  },
+  "footer": {
+    "tagline": "The beauty booking platform that connects clients with the best hairstylists, barbers and specialists near them.",
+    "columns": {
+      "kori": {
+        "about": "About",
+        "support": "Support"
+      },
+      "pros": {
+        "title": "Professionals",
+        "createSalon": "Create my salon",
+        "signIn": "Sign in",
+        "terms": "Terms for pros"
+      },
+      "legal": {
+        "title": "Legal",
+        "clientTerms": "Terms for clients",
+        "privacy": "Privacy",
+        "salesTerms": "Terms of sale"
+      }
+    },
+    "rights": "© {year} korí. All rights reserved.",
+    "madeIn": "Made with care in Canada."
+  },
+  "downloadApp": {
+    "title": "Download korí",
+    "subtitle": "The app for your everyday services, money transfers and parcel delivery. Join the korí community and make life simpler!",
+    "features": {
+      "services": {
+        "title": "Everyday services",
+        "description": "Post what you need or find a provider near you"
+      },
+      "transfers": {
+        "title": "Secure transfers",
+        "description": "Send and receive money with confidence"
+      },
+      "parcels": {
+        "title": "Parcel delivery",
+        "description": "Get your parcels delivered simply and quickly"
+      }
+    },
+    "discover": "Discover the app",
+    "screenshotAlt": "korí screenshot {index}",
+    "readyTitle": "Ready to get started?",
+    "readyText": "Join thousands of users who trust korí for their services, transfers and parcel deliveries. Download now and enjoy a simple, secure experience!",
+    "openApp": "Open the app",
+    "downloadAndroid": "Download for Android",
+    "downloadIos": "Download for iOS"
+  },
+  "linkApp": {
+    "title": "Download AlloGo",
+    "subtitle": "Download the AlloGo app to start carpooling.",
+    "downloadOn": "Get it on",
+    "features": {
+      "fastRides": {
+        "title": "Fast rides",
+        "description": "Find a carpool in minutes"
+      },
+      "community": {
+        "title": "Active community",
+        "description": "Join thousands of drivers and passengers"
+      },
+      "premium": {
+        "title": "Premium service",
+        "description": "An exceptional carpooling experience"
+      }
+    },
+    "discover": "Discover the app",
+    "screenshotAlt": "AlloGo screenshot {index}",
+    "readyTitle": "Ready to get started?",
+    "readyText": "Join thousands of users who trust AlloGo for their rides. Download now and enjoy an exceptional carpooling experience!",
+    "downloadAndroid": "Download for Android",
+    "downloadIos": "Download for iOS"
+  },
+  "support": {
+    "title": "Kori Support",
+    "tabs": {
+      "contact": "Contact us",
+      "help": "Help & tips"
+    },
+    "contact": {
+      "title": "Contact us",
+      "description": "We're here to help. Send us your message.",
+      "nameLabel": "Name",
+      "namePlaceholder": "Your name",
+      "emailLabel": "Email",
+      "emailPlaceholder": "Your email",
+      "subjectLabel": "Subject",
+      "subjectPlaceholder": "Subject (Booking, Service, Payment, Other)",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Describe what you need or the issue you're having (as much detail as possible).",
+      "sending": "Sending...",
+      "send": "Send message",
+      "success": "Message sent successfully!",
+      "error": "Something went wrong"
+    },
+    "help": {
+      "title": "Interactive FAQ",
+      "description": "Quickly find answers to the most frequently asked questions."
+    },
+    "faq": {
+      "howItWorks": {
+        "question": "How does Kori work?",
+        "answer": "Kori is a platform that connects people for everyday services. You can book services (hair, beauty, massage, etc.) or offer your own. Everything happens online with secure payment through Stripe."
+      },
+      "howToBook": {
+        "question": "How do I book a service?",
+        "answer": "Browse the available providers, select the service you want, choose your time slot and pay online. You'll receive an email confirmation with all the details of your appointment."
+      },
+      "offerServices": {
+        "question": "How do I offer my services on Kori?",
+        "answer": "Create your provider profile, add your services with descriptions and photos, and set your prices and availability. Once approved, your services will appear in search results."
+      },
+      "payments": {
+        "question": "How do payments work?",
+        "answer": "Each booking includes a 15% deposit paid to the provider and a 6% booking fee collected by Kori (plus taxes). The remaining 79% is paid directly to the provider on the day of the appointment. All amounts are clearly shown before you confirm."
+      },
+      "cancel": {
+        "question": "Can I cancel my booking?",
+        "answer": "Yes, you can cancel your booking up to 24 hours before the appointment for a full refund. If the provider cancels, you're refunded automatically."
+      },
+      "security": {
+        "question": "How do I keep my transactions secure?",
+        "answer": "All payments go through Stripe, which keeps your banking information safe. Never pay outside the platform. Report any suspicious behaviour to support."
+      },
+      "manageBookings": {
+        "question": "How do I manage my bookings?",
+        "answer": "See all your bookings under 'My appointments'. You can view your history and upcoming appointments, and manage cancellations from there."
+      },
+      "rate": {
+        "question": "How do I rate a provider?",
+        "answer": "After each service, rate your experience (1 to 5 stars) and leave a comment. This helps other users choose the best providers."
+      },
+      "serviceTypes": {
+        "question": "What types of services are available?",
+        "answer": "A wide range of services: hair, beauty, massage, manicure, pedicure, facials, hair removal, makeup and much more. Each provider can offer their own specialties."
+      },
+      "contactProvider": {
+        "question": "How do I contact a provider?",
+        "answer": "You can contact the provider through Kori's built-in messaging after making a booking. This lets you discuss the details of the service securely."
+      },
+      "problem": {
+        "question": "What should I do if there's a problem?",
+        "answer": "Contact our customer support through the contact form or at support@koribeauty.com. We're committed to quickly resolving any issue with your experience on the platform."
+      },
+      "fees": {
+        "question": "What are the service fees?",
+        "answer": "Kori charges 6% of the service amount as a booking fee (plus 5% HST + 9.975% QST). This fee covers system management, customer support and technical maintenance. The 15% deposit goes directly to the provider and is not taxed by Kori."
+      }
+    }
+  }
+}

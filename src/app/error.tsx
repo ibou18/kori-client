@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle, Home, RefreshCw, Scissors } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function Error({
   reset,
@@ -8,6 +9,7 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useTranslations("common.errorPages.error");
   const handleGoHome = () => {
     window.location.href = "/";
   };
@@ -35,16 +37,15 @@ export default function Error({
 
           {/* Title */}
           <h1 className="mb-3 text-center text-2xl font-bold text-gray-900">
-            Oups ! Une erreur s&apos;est produite
+            {t("title")}
           </h1>
 
           {/* Message */}
           <p className="mb-2 text-center text-gray-600">
-            Désolé, quelque chose s&apos;est mal passé dans votre espace korí.
+            {t("description")}
           </p>
           <p className="mb-8 text-center text-sm text-gray-500">
-            Ne vous inquiétez pas, nous sommes là pour vous aider à retrouver
-            votre routine beauté.
+            {t("reassurance")}
           </p>
 
           {/* Actions */}
@@ -54,20 +55,20 @@ export default function Error({
               className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#53745D] px-6 py-3 font-medium text-white transition-all hover:bg-[#4A6854] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#53745D] focus:ring-offset-2"
             >
               <RefreshCw className="h-4 w-4" />
-              Réessayer
+              {t("retry")}
             </button>
             <button
               onClick={handleGoHome}
               className="flex w-full items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-6 py-3 font-medium text-gray-700 transition-all hover:bg-gray-50 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2"
             >
               <Home className="h-4 w-4" />
-              Retour à l&apos;accueil
+              {t("backHome")}
             </button>
           </div>
 
           {/* Help Text */}
           <p className="mt-6 text-center text-xs text-gray-400">
-            Si le problème persiste, contactez notre support client
+            {t("help")}
           </p>
         </div>
       </div>

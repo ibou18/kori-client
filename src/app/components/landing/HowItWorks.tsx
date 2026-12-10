@@ -2,46 +2,40 @@
 
 import { motion } from "framer-motion";
 import { CalendarClock, Search, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { fadeInUp, staggerContainer, viewportOnce } from "./animations";
 import { SectionHeading } from "./SectionHeading";
 
 const steps = [
   {
     number: "01",
-    title: "Trouvez votre pro",
-    description:
-      "Parcourez les salons et indépendants près de chez vous. Photos, prestations, avis : tout est là.",
+    key: "find",
     icon: Search,
   },
   {
     number: "02",
-    title: "Choisissez votre créneau",
-    description:
-      "Agenda en temps réel. Sélectionnez la prestation, l'heure qui vous convient et confirmez.",
+    key: "slot",
     icon: CalendarClock,
   },
   {
     number: "03",
-    title: "Profitez, on s'occupe du reste",
-    description:
-      "Rappel automatique avant le rendez-vous, acompte sécurisé et avis après la prestation.",
+    key: "enjoy",
     icon: Sparkles,
   },
-];
+] as const;
 
 /** Parcours de réservation côté client en 3 étapes. */
 export function HowItWorks() {
+  const t = useTranslations("home.howItWorks");
   return (
     <section className="relative bg-[#FEFCF9] py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Réserver"
-          title={
-            <>
-              Trois étapes, <span className="text-primary">zéro appel</span>.
-            </>
-          }
-          description="Plus besoin d'appeler ou d'attendre une réponse par message. Tout se passe dans l'app, à n'importe quelle heure."
+          eyebrow={t("eyebrow")}
+          title={t.rich("title", {
+            highlight: (chunks) => <span className="text-primary">{chunks}</span>,
+          })}
+          description={t("description")}
         />
 
         <motion.ol
@@ -75,9 +69,11 @@ export function HowItWorks() {
                 </span>
               </div>
               <h3 className="mt-6 text-xl font-semibold text-gray-900">
-                {step.title}
+                {t(`steps.${step.key}.title`)}
               </h3>
-              <p className="mt-3 text-gray-600">{step.description}</p>
+              <p className="mt-3 text-gray-600">
+                {t(`steps.${step.key}.description`)}
+              </p>
             </motion.li>
           ))}
         </motion.ol>

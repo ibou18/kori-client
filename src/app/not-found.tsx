@@ -1,6 +1,9 @@
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getTranslations("common.errorPages.notFound");
+  const locale = await getLocale();
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50">
       <div className="max-w-md text-center">
@@ -20,16 +23,16 @@ export default function NotFound() {
           </svg>
         </div>
         <h1 className="mb-4 text-2xl font-bold text-gray-900">
-          Page non trouvée
+          {t("title")}
         </h1>
         <p className="mb-6 text-gray-600">
-          Désolé, la page que vous recherchez n&apos;existe pas.
+          {t("description")}
         </p>
         <Link
-          href="/"
+          href={`/${locale}`}
           className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
         >
-          Retour à l&apos;accueil
+          {t("backHome")}
         </Link>
       </div>
     </div>

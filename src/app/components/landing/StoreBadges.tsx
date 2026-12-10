@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import android from "@/assets/photos/android.png";
 import apple from "@/assets/photos/apple.png";
@@ -13,6 +14,7 @@ interface StoreBadgesProps {
 
 /** Badges App Store / Google Play avec léger effet au survol. */
 export function StoreBadges({ className, size = "md" }: StoreBadgesProps) {
+  const t = useTranslations("home.storeBadges");
   const height =
     size === "lg" ? "h-14 sm:h-16" : size === "sm" ? "h-10" : "h-12 sm:h-14";
   return (
@@ -21,7 +23,7 @@ export function StoreBadges({ className, size = "md" }: StoreBadgesProps) {
         href={APP_STORE_URL}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Télécharger korí sur l'App Store"
+        aria-label={t("appStoreLabel")}
         className="transition-transform duration-300 hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95"
       >
         <Image
@@ -36,7 +38,7 @@ export function StoreBadges({ className, size = "md" }: StoreBadgesProps) {
         href={GOOGLE_PLAY_URL}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Télécharger korí sur Google Play"
+        aria-label={t("googlePlayLabel")}
         className="transition-transform duration-300 hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95"
       >
         <Image

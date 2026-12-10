@@ -12,52 +12,57 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { intlLocale } from "@/i18n/format";
 import { fadeInUp, staggerContainer, viewportOnce } from "./animations";
 import { SectionHeading } from "./SectionHeading";
 
 const proFeatures = [
   {
+    key: "calendar",
     icon: CalendarDays,
-    title: "Agenda intelligent",
-    description: "Vos créneaux, vos pauses, vos jours off. Fini les doubles réservations.",
   },
   {
+    key: "reminders",
     icon: BellRing,
-    title: "Rappels automatiques",
-    description: "SMS et notifications envoyés à vos clients. Moins de no-show.",
   },
   {
+    key: "deposit",
     icon: CreditCard,
-    title: "Acompte à la réservation",
-    description: "Un acompte sécurisé versé à la réservation pour protéger votre temps.",
   },
   {
+    key: "sharePage",
     icon: Share2,
-    title: "Page salon partageable",
-    description: "Un lien à mettre sur Instagram, TikTok ou WhatsApp. Vos clients réservent seuls.",
   },
   {
+    key: "team",
     icon: Users,
-    title: "Gestion d'équipe",
-    description: "Invitez vos employés, chacun gère son propre agenda.",
   },
-];
+] as const;
 
-const comparison = [
-  { label: "Abonnement mensuel", elsewhere: "29 à 99 $/mois", kori: "0 $" },
-  { label: "Frais d'inscription", elsewhere: "Souvent", kori: "0 $" },
-  { label: "Engagement", elsewhere: "12 mois", kori: "Aucun" },
-  { label: "Carte bancaire requise", elsewhere: "Oui", kori: "Non" },
-];
+/** Lignes du comparatif : clés de `home.proFree.comparison.rows`. */
+const comparison = ["subscription", "signupFee", "commitment", "card"] as const;
 
 /** « 0 $ » qui s'anime depuis une valeur haute jusqu'à zéro. */
 function CountdownToZero() {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
   const reduce = useReducedMotion();
+  const locale = useLocale();
   const [value, setValue] = useState(reduce ? 0 : 99);
+  // fr : « 99 $ » (espace insécable), en : « $99 ».
+  const currency = useMemo(
+    () =>
+      new Intl.NumberFormat(intlLocale(locale), {
+        style: "currency",
+        currency: "CAD",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }),
+    [locale],
+  );
 
   useEffect(() => {
     if (!inView || reduce) return;
@@ -76,13 +81,15 @@ function CountdownToZero() {
 
   return (
     <span ref={ref} className="tabular-nums">
-      {value}&nbsp;$
+      {currency.format(value)}
     </span>
   );
 }
 
 /** Section dédiée aux professionnels : gratuité mise en avant. */
 export function ProFreeSection() {
+  const t = useTranslations("home.proFree");
+  const locale = useLocale();
   return (
     <section
       id="pros"
@@ -104,14 +111,13 @@ export function ProFreeSection() {
             <SectionHeading
               align="left"
               tone="dark"
-              eyebrow="Pour les professionnels"
-              title={
-                <>
-                  Gratuit pour les pros.{" "}
-                  <span className="text-[#D9A441]">Pour de vrai.</span>
-                </>
-              }
-              description="Pas d'abonnement, pas de frais d'inscription, pas d'engagement. Créez votre salon, publiez vos prestations et recevez vos premières réservations aujourd'hui."
+              eyebrow={t("eyebrow")}
+              title={t.rich("title", {
+                highlight: (chunks) => (
+                  <span className="text-[#D9A441]">{chunks}</span>
+                ),
+              })}
+              description={t("description")}
             />
 
             <motion.div
@@ -129,9 +135,9 @@ export function ProFreeSection() {
                   <CountdownToZero />
                 </p>
                 <p className="pb-1 text-sm text-white/70">
-                  par mois,
+                  {t("perMonth")}
                   <br />
-                  pour toujours.
+                  {t("forever")}
                 </p>
               </motion.div>
 
@@ -144,8 +150,8 @@ export function ProFreeSection() {
                   size="lg"
                   className="h-12 rounded-full bg-[#D9A441] px-7 text-base font-semibold text-[#2A3731] shadow-[0_12px_30px_-10px_rgba(217,164,65,0.8)] transition-transform hover:-translate-y-0.5 hover:bg-[#E3B45C]"
                 >
-                  <Link href="/inscription">
-                    Créer mon salon gratuitement
+                  <Link href={`/${locale}/inscription`}>
+                    {t("createSalon")}
                     <ArrowRight className="size-4" />
                   </Link>
                 </Button>
@@ -155,14 +161,14 @@ export function ProFreeSection() {
                   variant="outline"
                   className="h-12 rounded-full border-white/25 bg-transparent px-7 text-base text-white hover:bg-white/10 hover:text-white"
                 >
-                  <Link href="/auth/signin">J&apos;ai déjà un compte</Link>
+                  <Link href={`/${locale}/auth/signin`}>{t("haveAccount")}</Link>
                 </Button>
               </motion.div>
               <motion.p
                 variants={fadeInUp}
                 className="mt-4 text-sm text-white/60"
               >
-                Inscription en 2 minutes. Aucune carte bancaire demandée.
+                {t("signupNote")}
               </motion.p>
             </motion.div>
           </div>
@@ -178,7 +184,7 @@ export function ProFreeSection() {
             <div className="rounded-2xl bg-[#1f2a25] p-6 sm:p-8">
               <div className="grid grid-cols-[1.2fr_1fr_0.9fr] gap-3 text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-white/50">
                 <span />
-                <span className="text-center">Ailleurs</span>
+                <span className="text-center">{t("comparison.elsewhere")}</span>
                 <span className="text-center text-[#D9A441]">korí</span>
               </div>
               <motion.ul
@@ -190,18 +196,20 @@ export function ProFreeSection() {
               >
                 {comparison.map((row) => (
                   <motion.li
-                    key={row.label}
+                    key={row}
                     variants={fadeInUp}
                     className="grid grid-cols-[1.2fr_1fr_0.9fr] items-center gap-3 py-4"
                   >
-                    <span className="text-sm text-white/80">{row.label}</span>
+                    <span className="text-sm text-white/80">
+                      {t(`comparison.rows.${row}.label`)}
+                    </span>
                     <span className="flex items-center justify-center gap-1.5 text-sm text-white/50">
                       <X className="size-3.5 text-red-300/80" />
-                      {row.elsewhere}
+                      {t(`comparison.rows.${row}.elsewhere`)}
                     </span>
                     <span className="flex items-center justify-center gap-1.5 text-sm font-semibold text-white">
                       <Check className="size-3.5 text-[#D9A441]" />
-                      {row.kori}
+                      {t(`comparison.rows.${row}.kori`)}
                     </span>
                   </motion.li>
                 ))}
@@ -220,16 +228,18 @@ export function ProFreeSection() {
         >
           {proFeatures.map((feature) => (
             <motion.li
-              key={feature.title}
+              key={feature.key}
               variants={fadeInUp}
               className="group rounded-2xl border border-white/10 bg-white/5 p-5 transition-colors hover:border-[#D9A441]/40 hover:bg-white/10"
             >
               <span className="flex size-10 items-center justify-center rounded-xl bg-white/10 text-[#D9A441] transition-transform group-hover:scale-110">
                 <feature.icon className="size-5" />
               </span>
-              <h3 className="mt-4 font-semibold">{feature.title}</h3>
+              <h3 className="mt-4 font-semibold">
+                {t(`features.${feature.key}.title`)}
+              </h3>
               <p className="mt-1.5 text-sm text-white/60">
-                {feature.description}
+                {t(`features.${feature.key}.description`)}
               </p>
             </motion.li>
           ))}

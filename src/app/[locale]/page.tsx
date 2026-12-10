@@ -1,5 +1,5 @@
 import HomePageClient from "@/app/components/HomePageClient";
-import { LANDING_FAQS } from "@/app/components/landing/faqData";
+import { LANDING_FAQ_KEYS } from "@/app/components/landing/faqData";
 import { JsonLd } from "@/components/JsonLd";
 import {
   absoluteUrl,
@@ -8,25 +8,30 @@ import {
   siteConfig,
 } from "@/config/site";
 import { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
-const title = "Réservez coiffure, tresses, barbier et soins en 2 minutes";
-const description =
-  "Trouvez les meilleurs coiffeurs, barbiers et spécialistes beauté près de chez vous et réservez en ligne 24 h / 24. Professionnels : créez votre salon gratuitement, sans abonnement.";
-
-export const metadata: Metadata = {
-  title: { absolute: `korí · ${title}` },
-  description,
-  // Le contenu de la landing n'existe qu'en français : /en pointe vers /fr.
-  alternates: { canonical: "/fr" },
-  openGraph: buildOpenGraph({
-    title: `korí · ${title}`,
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("home.metadata");
+  const title = t("title");
+  const description = t("description");
+  return {
+    title: { absolute: `korí · ${title}` },
     description,
-    url: absoluteUrl("/fr"),
-  }),
-  twitter: buildTwitter({ title: `korí · ${title}`, description }),
-};
+    // Le contenu de la landing n'existe qu'en français : /en pointe vers /fr.
+    alternates: { canonical: "/fr" },
+    openGraph: buildOpenGraph({
+      title: `korí · ${title}`,
+      description,
+      url: absoluteUrl("/fr"),
+    }),
+    twitter: buildTwitter({ title: `korí · ${title}`, description }),
+  };
+}
 
-const structuredData = [
+const buildStructuredData = (
+  description: string,
+  faqs: { question: string; answer: string }[],
+) => [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -62,7 +67,7 @@ const structuredData = [
   {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: LANDING_FAQS.map((faq) => ({
+    mainEntity: faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
       acceptedAnswer: { "@type": "Answer", text: faq.answer },
@@ -70,7 +75,15 @@ const structuredData = [
   },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const t = await getTranslations("home");
+  // Même langue et mêmes textes que la FAQ affichée (composant Faq).
+  const faqs = LANDING_FAQ_KEYS.map((key) => ({
+    question: t(`faq.items.${key}.question`),
+    answer: t(`faq.items.${key}.answer`),
+  }));
+  const structuredData = buildStructuredData(t("metadata.description"), faqs);
+
   return (
     <>
       <JsonLd data={structuredData} />

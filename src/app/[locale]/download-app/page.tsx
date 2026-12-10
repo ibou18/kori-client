@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Smartphone, Star, Users, Zap } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
@@ -13,6 +14,7 @@ const screenshots = [
 
 export default function DownloadAppPage() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const t = useTranslations("home.downloadApp");
 
   const DEEP_LINK = "korí://";
 
@@ -27,18 +29,18 @@ export default function DownloadAppPage() {
   const features = [
     {
       icon: <Zap className="w-6 h-6" />,
-      title: "Services du quotidien",
-      description: "Publiez vos besoins ou trouvez un prestataire près de vous",
+      title: t("features.services.title"),
+      description: t("features.services.description"),
     },
     {
       icon: <Users className="w-6 h-6" />,
-      title: "Transferts sécurisés",
-      description: "Envoyez et recevez de l'argent en toute confiance",
+      title: t("features.transfers.title"),
+      description: t("features.transfers.description"),
     },
     {
       icon: <Star className="w-6 h-6" />,
-      title: "Transport de colis",
-      description: "Faites livrer vos colis simplement et rapidement",
+      title: t("features.parcels.title"),
+      description: t("features.parcels.description"),
     },
   ];
 
@@ -110,7 +112,7 @@ export default function DownloadAppPage() {
             transition={{ duration: 0.8 }}
             className="text-5xl md:text-7xl font-bold text-slate-800 mb-6"
           >
-            Téléchargez korí
+            {t("title")}
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 30 }}
@@ -118,9 +120,7 @@ export default function DownloadAppPage() {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-xl md:text-2xl text-slate-600 mb-8 max-w-3xl mx-auto"
           >
-            L'application pour vos services du quotidien, transferts d'argent et
-            transport de colis. Rejoignez la communauté korí et simplifiez vos
-            démarches !
+            {t("subtitle")}
           </motion.p>
         </div>
 
@@ -259,7 +259,7 @@ export default function DownloadAppPage() {
           className="relative"
         >
           <h2 className="text-3xl md:text-4xl font-bold text-slate-800 text-center mb-8">
-            Découvrez l'Application
+            {t("discover")}
           </h2>
 
           <div className="relative max-w-4xl mx-auto">
@@ -286,7 +286,7 @@ export default function DownloadAppPage() {
                       >
                         <Image
                           src={screenshot}
-                          alt={`Capture d'écran korí ${index + 1}`}
+                          alt={t("screenshotAlt", { index: String(index + 1) })}
                           fill
                           className="object-cover"
                           priority={index === 0}
@@ -329,12 +329,10 @@ export default function DownloadAppPage() {
           className="text-center mt-16"
         >
           <h3 className="text-2xl md:text-3xl font-bold text-slate-800 mb-4">
-            Prêt à commencer ?
+            {t("readyTitle")}
           </h3>
           <p className="text-slate-600 mb-8 max-w-2xl mx-auto">
-            Rejoignez des milliers d'utilisateurs qui font confiance à korí pour
-            leurs services, transferts et envois de colis. Téléchargez
-            maintenant et profitez d'une expérience simple et sécurisée !
+            {t("readyText")}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <motion.button
@@ -344,7 +342,7 @@ export default function DownloadAppPage() {
               whileTap={{ scale: 0.95 }}
             >
               <Smartphone className="w-5 h-5" />
-              Ouvrir l’app
+              {t("openApp")}
             </motion.button>
             <motion.a
               href={process.env.ANDROID_STORE_URL || ""}
@@ -355,7 +353,7 @@ export default function DownloadAppPage() {
               whileTap={{ scale: 0.95 }}
             >
               <Smartphone className="w-5 h-5" />
-              Télécharger pour Android
+              {t("downloadAndroid")}
             </motion.a>
             <motion.a
               href={process.env.IOS_STORE_URL || ""}
@@ -366,7 +364,7 @@ export default function DownloadAppPage() {
               whileTap={{ scale: 0.95 }}
             >
               <Smartphone className="w-5 h-5" />
-              Télécharger pour iOS
+              {t("downloadIos")}
             </motion.a>
           </div>
         </motion.div>
