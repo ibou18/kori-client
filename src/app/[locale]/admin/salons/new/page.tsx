@@ -6,18 +6,20 @@ import { useCreateSalon } from "@/app/data/hooks";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 
 export default function NewSalonPage() {
+  const t = useTranslations("proSalon");
   const { data: session } = useSession();
   const router = useRouter();
   const { mutate: createSalon, isPending: isSubmitting } = useCreateSalon();
 
   if (!session) {
     return (
-      <PageWrapper title="Créer un salon">
+      <PageWrapper title={t("salonNew.loginTitle")}>
         <p className="text-center mt-10">
-          Connexion requise pour accéder à cette page!
+          {t("shared.loginRequired")}
         </p>
       </PageWrapper>
     );
@@ -38,12 +40,12 @@ export default function NewSalonPage() {
 
   return (
     <PageWrapper
-      title="Créer un nouveau salon"
-      description="Remplissez le formulaire pour créer un nouveau salon"
+      title={t("salonNew.title")}
+      description={t("salonNew.description")}
       actions={
         <Button variant="outline" onClick={() => router.push("/admin/salons")}>
           <ArrowLeft className="h-4 w-4 mr-2" />
-          Retour
+          {t("shared.back")}
         </Button>
       }
     >

@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { GET_SALON } from "@/shared/constantes";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ImagePlus, Loader2, Star, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -37,10 +38,15 @@ export const SALON_PHOTO_MAX = 10;
 const MAX_BYTES = 10 * 1024 * 1024;
 const ACCEPTED = ["image/png", "image/jpeg", "image/webp"];
 
-/** Rejette les fichiers hors format ou trop lourds (le serveur ne les contrôle pas). */
-export function checkSalonPhotoFile(file: { type: string; size: number }): string | null {
-  if (!ACCEPTED.includes(file.type)) return "Format non supporté : PNG, JPG ou WebP.";
-  if (file.size > MAX_BYTES) return "Photo trop lourde (10 Mo maximum).";
+export type SalonPhotoFileProblem = "unsupportedFormat" | "tooLarge";
+
+/**
+ * Rejette les fichiers hors format ou trop lourds (le serveur ne les contrôle pas).
+ * Renvoie la clé du message (`proSalon.photos.errors.<clé>`), traduite par le composant.
+ */
+export function checkSalonPhotoFile(file: { type: string; size: number }): SalonPhotoFileProblem | null {
+  if (!ACCEPTED.includes(file.type)) return "unsupportedFormat";
+  if (file.size > MAX_BYTES) return "tooLarge";
   return null;
 }
 
@@ -49,6 +55,9 @@ export function checkSalonPhotoFile(file: { type: string; size: number }): strin
  * l'app. Ajout (plusieurs à la fois), choix de la photo principale, suppression.
  */
 export function SalonPhotosManager({ salonId, salonName }: { salonId: string; salonName: string }) {
+  const t = useTranslations("proSalon.photos");
+  // Lecture seule : messages des codes d'erreur serveur et repli générique.
+  const tShop = useTranslations("proShop");
   const queryClient = useQueryClient();
   const [deleting, setDeleting] = useState<ManagedSalonPhoto | null>(null);
   const [uploadingCount, setUploadingCount] = useState(0);
@@ -71,16 +80,16 @@ export function SalonPhotosManager({ salonId, salonName }: { salonId: string; sa
   const upload = async (files: File[]) => {
     const room = SALON_PHOTO_MAX - photos.length;
     if (room <= 0) {
-      toast.error(`${SALON_PHOTO_MAX} photos maximum.`);
+      toast.error(t("maxReached", { max: SALON_PHOTO_MAX }));
       return;
     }
     const valid: File[] = [];
     for (const file of files) {
       const problem = checkSalonPhotoFile(file);
-      if (problem) toast.error(`${file.name} : ${problem}`);
+      if (problem) toast.error(t("fileError", { name: file.name, message: t(`errors.${problem}`) }));
       else valid.push(file);
     }
-    if (valid.length > room) toast.error(`${SALON_PHOTO_MAX} photos maximum : seules les ${room} premières sont ajoutées.`);
+    if (valid.length > room) toast.error(t("maxPartial", { max: SALON_PHOTO_MAX, room }));
     const batch = valid.slice(0, room);
     if (!batch.length) return;
 
@@ -94,22 +103,22 @@ export function SalonPhotosManager({ salonId, salonName }: { salonId: string; sa
         needsMain = false;
         added++;
       } catch (error) {
-        toast.error(`${file.name} : ${adminErrorMessage(error, "envoi impossible.")}`);
+        toast.error(t("fileError", { name: file.name, message: adminErrorMessage(error, t("uploadFailed"), tShop) }));
       }
       setUploadingCount((n) => n - 1);
     }
     setUploadingCount(0);
     refresh();
-    if (added) toast.success(added > 1 ? `${added} photos ajoutées` : "Photo ajoutée");
+    if (added) toast.success(t("added", { count: added }));
   };
 
   const setMain = useMutation({
     mutationFn: (photoId: string) => setMainSalonPhotoApi(salonId, photoId),
     onSuccess: () => {
       refresh();
-      toast.success("Photo principale modifiée");
+      toast.success(t("mainChanged"));
     },
-    onError: (error) => toast.error(adminErrorMessage(error)),
+    onError: (error) => toast.error(adminErrorMessage(error, undefined, tShop)),
   });
 
   const remove = useMutation({
@@ -121,11 +130,11 @@ export function SalonPhotosManager({ salonId, salonName }: { salonId: string; sa
     },
     onSuccess: () => {
       refresh();
-      toast.success("Photo supprimée");
+      toast.success(t("deleted"));
     },
     onError: (error) => {
       refresh();
-      toast.error(adminErrorMessage(error));
+      toast.error(adminErrorMessage(error, undefined, tShop));
     },
     onSettled: () => setDeleting(null),
   });
@@ -152,7 +161,7 @@ export function SalonPhotosManager({ salonId, salonName }: { salonId: string; sa
               />
               {photo.isMain && (
                 <span className="absolute left-1.5 top-1.5 rounded-full bg-[#53745D] px-2 py-0.5 text-[10px] font-semibold text-white">
-                  Principale
+                  {t("main")}
                 </span>
               )}
               <div className="absolute inset-x-1.5 bottom-1.5 flex justify-end gap-1.5">
@@ -164,14 +173,14 @@ export function SalonPhotosManager({ salonId, salonName }: { salonId: string; sa
                     className="inline-flex h-8 items-center gap-1 rounded-full bg-black/70 px-2.5 text-xs font-medium text-white hover:bg-black/85 disabled:opacity-50"
                   >
                     <Star className="size-3.5" />
-                    Principale
+                    {t("main")}
                   </button>
                 )}
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => setDeleting(photo)}
-                  aria-label="Supprimer la photo"
+                  aria-label={t("deleteAria")}
                   className="grid size-8 place-items-center rounded-full bg-black/70 text-white hover:bg-black/85 disabled:opacity-50"
                 >
                   <Trash2 className="size-3.5" />
@@ -182,7 +191,7 @@ export function SalonPhotosManager({ salonId, salonName }: { salonId: string; sa
 
           {photos.length < SALON_PHOTO_MAX && (
             <label
-              aria-label="Ajouter des photos"
+              aria-label={t("addAria")}
               aria-disabled={busy}
               className={cn(
                 "flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-slate-300 text-sm text-slate-500 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-[#53745D]",
@@ -190,7 +199,7 @@ export function SalonPhotosManager({ salonId, salonName }: { salonId: string; sa
               )}
             >
               {uploading ? <Loader2 className="size-5 animate-spin" /> : <ImagePlus className="size-5" />}
-              {uploading ? `Envoi… (${uploadingCount})` : "Ajouter"}
+              {uploading ? t("uploading", { count: uploadingCount }) : t("add")}
               <input
                 type="file"
                 accept={ACCEPTED.join(",")}
@@ -209,21 +218,20 @@ export function SalonPhotosManager({ salonId, salonName }: { salonId: string; sa
       )}
 
       <p className="text-xs text-slate-500">
-        PNG, JPG ou WebP, 10 Mo maximum, {SALON_PHOTO_MAX} photos au plus. La photo principale ouvre votre page salon et
-        apparaît dans les résultats de recherche.
+        {t("help", { max: SALON_PHOTO_MAX })}
       </p>
 
       <AlertDialog open={!!deleting} onOpenChange={(open) => !open && !remove.isPending && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Supprimer cette photo ?</AlertDialogTitle>
+            <AlertDialogTitle>{t("deleteDialog.title")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Elle disparaît de votre page salon et de l&apos;app.
-              {deleting?.isMain && photos.length > 1 ? " La photo suivante deviendra la photo principale." : ""}
+              {t("deleteDialog.description")}
+              {deleting?.isMain && photos.length > 1 ? ` ${t("deleteDialog.nextMain")}` : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={remove.isPending}>Annuler</AlertDialogCancel>
+            <AlertDialogCancel disabled={remove.isPending}>{t("deleteDialog.cancel")}</AlertDialogCancel>
             <AlertDialogAction
               disabled={remove.isPending}
               onClick={(e) => {
@@ -233,7 +241,7 @@ export function SalonPhotosManager({ salonId, salonName }: { salonId: string; sa
               className="bg-red-600 hover:bg-red-700"
             >
               {remove.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
-              Supprimer
+              {t("deleteDialog.confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,1 +1,410 @@
-{}
+{
+  "shared": {
+    "loginRequired": "You need to sign in to access this page.",
+    "loadError": "Couldn't load the salon",
+    "notFound": "Salon not found",
+    "backToList": "Back to the list",
+    "back": "Back",
+    "dateFormat": "MMM D, YYYY",
+    "dateTimeFormat": "MMM D, YYYY [at] h:mm A"
+  },
+  "salonTypes": {
+    "HAIRDRESSER": "Hairdresser",
+    "BARBER": "Barber",
+    "NAIL_SALON": "Nail salon",
+    "SPA": "Spa",
+    "BEAUTY": "Beauty"
+  },
+  "status": {
+    "inactive": "Inactive",
+    "unverified": "Unverified",
+    "active": "Active"
+  },
+  "salonDetail": {
+    "title": "Salon details",
+    "homeService": "Home service",
+    "suspended": "Suspended",
+    "visibilityReduced": "Reduced visibility",
+    "addressHidden": "Address hidden from the public: city and postal code only, full address after booking.",
+    "publicPage": "Public page",
+    "miniSite": "Mini-site",
+    "edit": "Edit",
+    "kpis": {
+      "rating": "Average rating",
+      "reviews": "Reviews",
+      "services": "Services",
+      "employees": "Employees",
+      "photos": "Photos"
+    },
+    "accountSuspended": "Account suspended.",
+    "suspendedUntil": "Until {date}.",
+    "contact": {
+      "title": "Contact details",
+      "email": "Email",
+      "phone": "Phone",
+      "website": "Website",
+      "address": "Address",
+      "timezone": "Time zone"
+    },
+    "openingHours": "Opening hours",
+    "closed": "Closed",
+    "salonPhotos": "Salon photos",
+    "photos": "Photos",
+    "mainPhoto": "Main",
+    "services": "Services",
+    "inactive": "Inactive",
+    "durationMinutes": "{minutes} min",
+    "moreServices": "+{count} more services",
+    "employees": "Employees",
+    "holidays": "Time off",
+    "crmSubject": "this salon",
+    "owner": "Owner",
+    "viewProfile": "View profile",
+    "payments": {
+      "title": "Payments",
+      "stripeConnect": "Stripe Connect",
+      "enabled": "Enabled",
+      "notEnabled": "Not enabled",
+      "commission": "Commission",
+      "deposit": "Deposit at booking",
+      "platformRate": "Platform rate",
+      "chosenBySalon": "set by the salon",
+      "byDefault": "default",
+      "disabled": "Disabled",
+      "cancellationPolicy": "Cancellation policy",
+      "cancellationPolicyHint": "notice · deposit refunded if late",
+      "koriRule": "Kori rule",
+      "accountId": "Account ID",
+      "openStripeDashboard": "Open the Stripe dashboard"
+    },
+    "system": {
+      "title": "System information",
+      "cancellations": "Cancellations",
+      "lastCancellation": "last on {date}",
+      "createdAt": "Created",
+      "updatedAt": "Updated",
+      "salonId": "Salon ID"
+    }
+  },
+  "salonEdit": {
+    "title": "Edit salon",
+    "titleNamed": "Edit salon: {name}",
+    "description": "Update the salon's information"
+  },
+  "salonNew": {
+    "loginTitle": "Create a salon",
+    "title": "Create a new salon",
+    "description": "Fill in the form to create a new salon"
+  },
+  "photos": {
+    "errors": {
+      "unsupportedFormat": "Unsupported format: PNG, JPG or WebP.",
+      "tooLarge": "Photo too large (10 MB maximum)."
+    },
+    "maxReached": "{max} photos maximum.",
+    "maxPartial": "{max} photos maximum: only the first {room} were added.",
+    "fileError": "{name}: {message}",
+    "uploadFailed": "upload failed.",
+    "added": "{count, plural, one {Photo added} other {# photos added}}",
+    "mainChanged": "Main photo updated",
+    "deleted": "Photo deleted",
+    "main": "Main",
+    "deleteAria": "Delete photo",
+    "addAria": "Add photos",
+    "uploading": "Uploading… ({count})",
+    "add": "Add",
+    "help": "PNG, JPG or WebP, 10 MB maximum, up to {max} photos. The main photo opens your salon page and appears in search results.",
+    "deleteDialog": {
+      "title": "Delete this photo?",
+      "description": "It will be removed from your salon page and the app.",
+      "nextMain": "The next photo will become the main photo.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    }
+  },
+  "salonForm": {
+    "validation": {
+      "nameRequired": "Name is required",
+      "phoneRequired": "Phone is required",
+      "emailInvalid": "Invalid email",
+      "urlInvalid": "Invalid URL",
+      "salonTypesRequired": "Select at least one salon type",
+      "depositRange": "Between {min}% and {max}%",
+      "noticeRange": "Between 1 and {max} hours",
+      "refundRange": "Between 0 and 100%",
+      "streetRequired": "Street is required",
+      "cityRequired": "City is required",
+      "countryRequired": "Country is required"
+    },
+    "general": {
+      "title": "General information",
+      "name": "Salon name *",
+      "namePlaceholder": "Salon name",
+      "description": "Description",
+      "descriptionPlaceholder": "Salon description",
+      "phone": "Phone *",
+      "email": "Email *",
+      "website": "Website",
+      "websiteHint": "The salon's website URL (optional)",
+      "salonTypes": "Salon types *",
+      "salonTypesHint": "Select at least one salon type"
+    },
+    "address": {
+      "title": "Address",
+      "search": "Search for the address",
+      "searchPlaceholder": "Start typing the salon's address…",
+      "searchHint": "Pick a suggestion to fill in the address and locate the salon (time zone set automatically).",
+      "street": "Street *",
+      "streetPlaceholder": "123 Example Street",
+      "city": "City *",
+      "cityPlaceholder": "Montréal",
+      "postalCode": "Postal code",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "province": "Province",
+      "provincePlaceholder": "Québec",
+      "country": "Country *",
+      "countryPlaceholder": "Canada",
+      "showFull": "Show the full address",
+      "showFullOn": "Clients see the street on your page and in search.",
+      "showFullOff": "Only the city and postal code are shown. The full address is shared with the client after they book."
+    },
+    "openingHours": {
+      "title": "Opening hours"
+    },
+    "options": {
+      "title": "Options",
+      "timezone": "Time zone",
+      "timezoneAuto": "Automatic (based on the address)",
+      "timezoneHintCurrent": "Set automatically from the address. Current time zone: {timezone}. Pick a value to force a time zone.",
+      "timezoneHint": "Set automatically from the salon's address. Pick a value to force a time zone.",
+      "homeService": "Home service",
+      "homeServiceHint": "The salon offers home services",
+      "active": "Active",
+      "activeHint": "The salon is active and visible",
+      "verified": "Verified",
+      "verifiedHint": "The salon has been verified by the administration"
+    },
+    "deposit": {
+      "title": "Deposit at booking",
+      "enabled": "Collect a deposit",
+      "enabledHint": "A deposit is charged online at booking and the balance is paid in person. Requires a completed Stripe account.",
+      "percentage": "Deposit percentage",
+      "percentageHint": "Share of the service price charged online, between {min}% and {max}%.",
+      "platformRate": "platform rate (default)",
+      "salonRate": "rate set by the salon",
+      "default": "Default ({percent}%)",
+      "customHint": "Other value: type any amount. Leave empty = platform rate.",
+      "disabled": "Deposit collection off: no deposit is charged, the client only pays the service fee online."
+    },
+    "cancellation": {
+      "title": "Cancellation policy",
+      "custom": "Custom policy",
+      "customHint": "Set the cancellation notice and the share of the deposit refunded after it. Off: Kori rule (service fees are refunded up to 24 h before, the deposit stays with the salon).",
+      "notice": "Notice before the appointment",
+      "noticeHint": "Up to this notice, the deposit is refunded in full.",
+      "presetDays": "{days, plural, one {# day} other {# days}}",
+      "presetHours": "{hours} h",
+      "hoursUnit": "hours",
+      "lateRefund": "Refund after this notice",
+      "lateRefundHint": "Share of the deposit returned to the client if they cancel too late. 0% = no refund.",
+      "previewLabel": "Shown to the client at checkout:",
+      "preview": "“Deposit refunded if you cancel more than {hours} h before the appointment; after that, {refund}.”",
+      "refundFull": "the deposit is still refunded in full",
+      "refundPartial": "{percent}% of the deposit is refunded",
+      "refundNone": "the deposit is not refunded",
+      "koriRule": "Kori rule applies: free cancellation up to 24 h before the appointment."
+    },
+    "submitting": "Saving...",
+    "update": "Update",
+    "create": "Create"
+  },
+  "miniSite": {
+    "title": "My mini-site",
+    "noSalon": "No salon is linked to this account.",
+    "titleAdmin": "Mini-site",
+    "titleAdminNamed": "{name}'s mini-site",
+    "descriptionAdmin": "You are editing {name}'s mini-site as an administrator: “Publish” puts it live for their clients.",
+    "thisSalon": "this salon",
+    "description": "Layout, logo, colours, font: your booking page, your way.",
+    "salonPage": "Salon page",
+    "viewPublicPage": "View the public page",
+    "template": {
+      "label": "Header layout",
+      "hint": "Only the header changes; the rest of the page is the same."
+    },
+    "templates": {
+      "CLASSIC": {
+        "label": "Carousel",
+        "description": "Your work scrolls at the top, then your name, centred."
+      },
+      "BANNER": {
+        "label": "Banner",
+        "description": "A salon photo as a banner, then your name, centred."
+      },
+      "COMPACT": {
+        "label": "Compact",
+        "description": "Logo and name on one line, then a rounded carousel."
+      }
+    },
+    "logo": {
+      "label": "Logo",
+      "alt": "Logo",
+      "replace": "Replace",
+      "upload": "Upload a logo or photo",
+      "remove": "Remove (initials “{initials}”)",
+      "help": "PNG or JPG, square, 2 MB max.",
+      "show": "Show the logo on the page",
+      "showHint": "Off: header without logo or initials, just your name.",
+      "showAria": "Show the logo",
+      "invalidFormat": "Logo: PNG or JPG only.",
+      "tooLarge": "Logo: 2 MB maximum."
+    },
+    "colorTheme": {
+      "label": "Colour theme",
+      "accent": "Accent colour",
+      "accentHint": "Book buttons, filters, progress bar, links.",
+      "surface": "Soft background",
+      "surfaceHint": "Strip under the header, footer, back buttons.",
+      "lowContrast": "Low contrast (button {cta}:1, accent on background {surface}:1). Pick a darker accent or a lighter background.",
+      "contrastOk": "Readability OK — button {cta}:1, accent on background {surface}:1.",
+      "darkNote": "In dark mode, the accent is lightened automatically to stay readable; the soft background is replaced by a grey tinted with the accent.",
+      "customColor": "Custom colour",
+      "hexAria": "{label} (hex)"
+    },
+    "colorThemes": {
+      "MONO": {
+        "label": "Black & white",
+        "description": "Black, white, grey. Clean and timeless."
+      },
+      "KORI": {
+        "label": "Korí",
+        "description": "Sage green and beige. Natural and soft."
+      },
+      "ROSY": {
+        "label": "Rosy",
+        "description": "Bright pink, white and black. Feminine and bold."
+      },
+      "CUSTOM": {
+        "label": "Custom",
+        "description": "Choose your accent and background."
+      }
+    },
+    "appearance": {
+      "label": "Appearance",
+      "hint": "Automatic: light or dark depending on the visitor's phone or computer setting."
+    },
+    "appearances": {
+      "LIGHT": {
+        "label": "Light",
+        "description": "Light background, always."
+      },
+      "DARK": {
+        "label": "Dark",
+        "description": "Dark background, always."
+      },
+      "AUTO": {
+        "label": "Automatic",
+        "description": "Follows the visitor's device setting."
+      }
+    },
+    "font": {
+      "label": "Font",
+      "hint": "Three heading + body pairs. The font doesn't change the layout.",
+      "sampleName": "Salon name"
+    },
+    "fonts": {
+      "BRICOLAGE": {
+        "label": "Modern",
+        "mood": "Bricolage Grotesque · Inter"
+      },
+      "PLAYFAIR": {
+        "label": "Elegant",
+        "mood": "Playfair Display · Inter"
+      },
+      "DM_SANS": {
+        "label": "Soft",
+        "mood": "DM Sans"
+      },
+      "FRAUNCES": {
+        "label": "Fraunces",
+        "mood": "elegant, warm"
+      },
+      "CORMORANT": {
+        "label": "Cormorant Garamond",
+        "mood": "fine, refined"
+      },
+      "MANROPE": {
+        "label": "Manrope",
+        "mood": "modern, soft"
+      },
+      "SPACE_GROTESK": {
+        "label": "Space Grotesk",
+        "mood": "technical, trendy"
+      },
+      "POPPINS": {
+        "label": "Poppins",
+        "mood": "round, friendly"
+      },
+      "BEBAS": {
+        "label": "Bebas Neue",
+        "mood": "signage, capitals"
+      }
+    },
+    "tagline": {
+      "label": "Tagline (optional)",
+      "hint": "Replaces the list of your specialties under the header.",
+      "placeholder": "E.g. Afro hairstylist · Braids · Locs · Weaves"
+    },
+    "reset": "Reset",
+    "publish": "Publish",
+    "unpublished": "Unpublished changes: only the preview shows them.",
+    "preview": {
+      "intro": "Live preview of your public page.",
+      "modeAria": "Preview mode",
+      "light": "Light preview",
+      "dark": "Dark preview",
+      "mobile": "Mobile",
+      "desktop": "Desktop",
+      "iframeTitle": "Mini-site preview"
+    }
+  },
+  "calendar": {
+    "title": "Calendar",
+    "pageTitle": "Appointment calendar",
+    "noSalon": "No salon is linked to your account.",
+    "today": "Today",
+    "views": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "employeeFilter": "Employee:",
+    "all": "All",
+    "colorLegend": "— each colour stands for an employee",
+    "loading": "Loading appointments…",
+    "client": "Client",
+    "detailsTitle": "Appointment details",
+    "formats": {
+      "month": "MMMM YYYY",
+      "weekStart": "MMM D",
+      "weekEnd": "MMM D, YYYY",
+      "day": "dddd, MMMM D, YYYY"
+    },
+    "bigCalendar": {
+      "allDay": "All day",
+      "previous": "Previous",
+      "next": "Next",
+      "today": "Today",
+      "month": "Month",
+      "week": "Week",
+      "day": "Day",
+      "agenda": "Agenda",
+      "date": "Date",
+      "time": "Time",
+      "event": "Event",
+      "noEventsInRange": "No appointments in this period",
+      "showMore": "+{count} more"
+    }
+  }
+}
