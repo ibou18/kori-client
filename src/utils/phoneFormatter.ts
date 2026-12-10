@@ -13,12 +13,11 @@ interface PhoneFormat {
 export const PHONE_COUNTRY_OPTIONS: {
   dialCode: string;
   isoCode: string;
-  label: string;
 }[] = [
-  { dialCode: "+1", isoCode: "CA", label: "Canada / É.-U. (+1)" },
-  { dialCode: "+33", isoCode: "FR", label: "France (+33)" },
-  // { dialCode: "+32", isoCode: "BE", label: "Belgique (+32)" },
-  // { dialCode: "+221", isoCode: "SN", label: "Sénégal (+221)" },
+  { dialCode: "+1", isoCode: "CA" },
+  { dialCode: "+33", isoCode: "FR" },
+  // { dialCode: "+32", isoCode: "BE" },
+  // { dialCode: "+221", isoCode: "SN" },
 ];
 
 const PHONE_FORMATS: Record<string, PhoneFormat> = {

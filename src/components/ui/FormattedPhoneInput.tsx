@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -33,8 +34,6 @@ interface FormattedPhoneInputProps {
   labelClassName?: string;
   /** Classes du conteneur (espacement libellé / champs). */
   className?: string;
-  /** Affiche seulement le drapeau et l’indicatif (« 🇨🇦 +1 ») au lieu de « Canada / É.-U. (+1) ». */
-  dialCodeOnly?: boolean;
 }
 
 /** « CA » → « 🇨🇦 » (indicateurs régionaux Unicode). */
@@ -59,8 +58,8 @@ export const FormattedPhoneInput: React.FC<FormattedPhoneInputProps> = ({
   inputClassName,
   labelClassName,
   className,
-  dialCodeOnly = false,
 }) => {
+  const t = useTranslations("common.phone");
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const text = e.target.value;
     const formatted = formatPhoneNumber(text, countryCode);
@@ -101,12 +100,12 @@ export const FormattedPhoneInput: React.FC<FormattedPhoneInputProps> = ({
             value={countryCode}
             onChange={handleCountryCodeChange}
             disabled={disabled}
-            aria-label="Indicatif pays"
+            aria-label={t("countryCode")}
             className={cn("appearance-none pr-8 tabular-nums", selectCls)}
           >
             {PHONE_COUNTRY_OPTIONS.map((cc) => (
               <option key={cc.dialCode} value={cc.dialCode}>
-                {dialCodeOnly ? `${flagEmoji(cc.isoCode)} ${cc.dialCode}` : cc.label}
+                {`${flagEmoji(cc.isoCode)} ${cc.dialCode}`}
               </option>
             ))}
           </select>

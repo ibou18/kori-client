@@ -291,7 +291,6 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
                 inputClassName={cn(inputClass, "shadow-none md:text-[15px]")}
                 labelClassName="text-sm font-medium text-site-fg"
                 className="space-y-1.5"
-                dialCodeOnly
               />
               <p className="text-xs text-site-muted">{t("quickAuth.phoneHint")}</p>
             </div>

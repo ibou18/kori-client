@@ -55,5 +55,8 @@
       "retry": "Réessayer",
       "backHome": "Retour à l'accueil"
     }
+  },
+  "phone": {
+    "countryCode": "Indicatif pays"
   }
 }

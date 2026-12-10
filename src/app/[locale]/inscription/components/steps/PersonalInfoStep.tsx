@@ -158,7 +158,6 @@ export function PersonalInfoStep({
           error={livePhoneError}
           label={t("fields.phoneRequired")}
           id="phone"
-          dialCodeOnly
           className="space-y-1.5"
           labelClassName="text-sm font-medium text-gray-800"
           selectClassName="h-12 min-w-[6.5rem] rounded-xl border border-gray-200 bg-white pl-3 text-base focus:outline-none focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15 disabled:cursor-not-allowed disabled:bg-gray-100"

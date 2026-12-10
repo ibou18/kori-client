@@ -55,5 +55,8 @@
       "retry": "Try again",
       "backHome": "Back to home"
     }
+  },
+  "phone": {
+    "countryCode": "Country code"
   }
 }
