@@ -1,0 +1,22 @@
+{
+  "language": {
+    "label": "Langue",
+    "fr": "Français",
+    "en": "English"
+  },
+  "actions": {
+    "back": "Retour",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "confirm": "Confirmer",
+    "continue": "Continuer",
+    "retry": "Réessayer",
+    "save": "Enregistrer",
+    "seeMore": "Voir plus"
+  },
+  "states": {
+    "loading": "Chargement…",
+    "error": "Une erreur est survenue.",
+    "empty": "Aucun résultat."
+  }
+}
