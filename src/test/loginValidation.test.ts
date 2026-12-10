@@ -56,3 +56,29 @@ describe("getLoginErrorMessage", () => {
     );
   });
 });
+
+describe("translator parameter (i18n)", () => {
+  const en = (key: string) => `en:${key}`;
+
+  it("translates validation messages", () => {
+    expect(
+      validateLoginCredentials({ email: "", password: "x" }, en),
+    ).toBe("en:emailRequired");
+    expect(
+      validateLoginCredentials({ email: "bad", password: "x" }, en),
+    ).toBe("en:emailInvalid");
+    expect(
+      validateLoginCredentials({ email: "user@kori.com", password: " " }, en),
+    ).toBe("en:passwordRequired");
+  });
+
+  it("translates NextAuth errors but keeps API messages as-is", () => {
+    expect(getLoginErrorMessage("CredentialsSignin", en)).toBe(
+      "en:invalidCredentials",
+    );
+    expect(getLoginErrorMessage({}, en)).toBe("en:generic");
+    expect(getLoginErrorMessage("Compte désactivé", en)).toBe(
+      "Compte désactivé",
+    );
+  });
+});

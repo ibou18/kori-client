@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale } from "@/i18n/format";
 import {
   useAcceptEmployeeInvitation,
   useGetEmployeeInvitationByToken,
@@ -16,15 +17,16 @@ import {
   Loader2,
   Smartphone,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 // Liens publics (non exposés via next.config → on les fige ici).
-const IOS_STORE_URL =
-  "https://apps.apple.com/ca/app/kori-beauty/id6754260244?l=fr-CA";
+/** Fiche App Store dans la langue de la page (`?l=fr-CA` / `?l=en-CA`). */
+const iosStoreUrl = (locale: string) =>
+  `https://apps.apple.com/ca/app/kori-beauty/id6754260244?l=${intlLocale(locale)}`;
 const ANDROID_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.laguidev.kori&pcampaignid=web_share";
 
@@ -41,10 +43,10 @@ function detectDevice(): Device {
   return "other";
 }
 
-function storeUrlFor(device: Device): string {
+function storeUrlFor(device: Device, locale: string): string {
   if (device === "android") return ANDROID_STORE_URL;
   // iOS et desktop : on pousse l'App Store par défaut.
-  return IOS_STORE_URL;
+  return iosStoreUrl(locale);
 }
 
 /**
@@ -361,9 +363,10 @@ function InviteFlow({
  */
 function DownloadStep({ token, device }: { token: string; device: Device }) {
   const t = useTranslations("invite.employee");
+  const locale = useLocale();
   const [countdown, setCountdown] = useState(10);
   const redirectedRef = useRef(false);
-  const storeUrl = storeUrlFor(device);
+  const storeUrl = storeUrlFor(device, locale);
 
   useEffect(() => {
     // Si l'app s'ouvre, l'onglet passe en arrière-plan → on annule le repli store.
@@ -413,7 +416,7 @@ function DownloadStep({ token, device }: { token: string; device: Device }) {
 
       <div className="mt-6 flex flex-col items-center gap-3">
         <a
-          href={IOS_STORE_URL}
+          href={iosStoreUrl(locale)}
           target="_blank"
           rel="noopener noreferrer"
           className="transition-transform hover:scale-105"

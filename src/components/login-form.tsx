@@ -25,29 +25,10 @@ import { useState } from "react";
 
 const isDev = process.env.NODE_ENV === "development";
 
-/**
- * `loginValidation` renvoie ses messages en français : on les fait
- * correspondre à leur clé `auth.login.errors.*` pour les traduire. Un message
- * inconnu (erreur renvoyée par l'API) est affiché tel quel.
- */
-const LOGIN_ERROR_KEYS: Record<
-  string,
-  "emailRequired" | "emailInvalid" | "passwordRequired" | "invalidCredentials" | "generic"
-> = {
-  "L'email est requis": "emailRequired",
-  "Format d'email invalide": "emailInvalid",
-  "Le mot de passe est requis": "passwordRequired",
-  "Email ou mot de passe incorrect.": "invalidCredentials",
-  "Une erreur s'est produite. Veuillez réessayer.": "generic",
-};
-
 export function LoginForm() {
   const locale = useLocale();
   const t = useTranslations("auth");
-  const translateError = (message: string) => {
-    const key = LOGIN_ERROR_KEYS[message];
-    return key ? t(`login.errors.${key}`) : message;
-  };
+  const tError = useTranslations("auth.login.errors");
 
   // Pré-remplissage uniquement en développement.
   const [email, setEmail] = useState(isDev ? "support@koribeauty.com" : "");
@@ -63,9 +44,9 @@ export function LoginForm() {
     e.preventDefault();
     setError("");
 
-    const validationError = validateLoginCredentials({ email, password });
+    const validationError = validateLoginCredentials({ email, password }, tError);
     if (validationError) {
-      setError(translateError(validationError));
+      setError(validationError);
       return;
     }
 
@@ -79,7 +60,7 @@ export function LoginForm() {
       });
 
       if (result?.error) {
-        setError(translateError(getLoginErrorMessage(result.error)));
+        setError(getLoginErrorMessage(result.error, tError));
         setLoading(false);
       } else {
         setAuthSuccess(true);
@@ -99,7 +80,7 @@ export function LoginForm() {
         }, 800);
       }
     } catch (err) {
-      setError(translateError(getLoginErrorMessage(err)));
+      setError(getLoginErrorMessage(err, tError));
       setLoading(false);
     }
   };
