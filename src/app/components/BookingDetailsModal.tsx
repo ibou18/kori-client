@@ -3,11 +3,9 @@
 import React from "react";
 import { BookingStatusBadge, PaymentStatusBadge } from "@/utils/statusUtils";
 import { Badge } from "@/components/ui/badge";
+import { dayjsLocale, intlLocale } from "@/i18n/format";
 import dayjs from "dayjs";
-import "dayjs/locale/fr";
-
-const formatDateFr = (value: string, template: string) =>
-  dayjs(value).locale("fr").format(template);
+import { useLocale, useTranslations } from "next-intl";
 import {
   Calendar,
   Clock,
@@ -74,8 +72,8 @@ interface BookingDetailsModalProps {
   booking: Booking | null;
 }
 
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat("fr-CA", {
+const formatCurrency = (amount: number, locale: string) => {
+  return new Intl.NumberFormat(intlLocale(locale), {
     style: "currency",
     currency: "CAD",
     minimumFractionDigits: 2,
@@ -86,7 +84,13 @@ const formatCurrency = (amount: number) => {
 export function BookingDetailsModal({
   booking,
 }: BookingDetailsModalProps): React.JSX.Element | null {
+  const t = useTranslations("booking");
+  const locale = useLocale();
   if (!booking) return null;
+
+  const formatDate = (value: string, template: string) =>
+    dayjs(value).locale(dayjsLocale(locale)).format(template);
+  const money = (amount: number) => formatCurrency(amount, locale);
 
   const hasClientRemarks =
     !!booking.clientNotes?.trim() || !!booking.referencePhoto?.url;
@@ -101,7 +105,7 @@ export function BookingDetailsModal({
         <div className="rounded-lg border bg-white p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-2">
             <User className="h-4 w-4 text-[#53745D]" />
-            <h3 className="font-semibold text-gray-900">Client</h3>
+            <h3 className="font-semibold text-gray-900">{t("details.client")}</h3>
           </div>
           <div className="space-y-1">
             <p className="text-sm font-medium text-gray-900">
@@ -114,11 +118,11 @@ export function BookingDetailsModal({
         <div className="rounded-lg border bg-white p-4 shadow-sm">
           <div className="flex items-center gap-2 mb-2">
             <Building2 className="h-4 w-4 text-[#53745D]" />
-            <h3 className="font-semibold text-gray-900">Salon</h3>
+            <h3 className="font-semibold text-gray-900">{t("details.salon")}</h3>
           </div>
           <div className="space-y-1">
             <p className="text-sm font-medium text-gray-900">
-              {booking.salon?.name || "N/A"}
+              {booking.salon?.name || t("details.notAvailable")}
             </p>
             {booking.salon?.address && (
               <p className="text-sm text-gray-600">
@@ -139,21 +143,21 @@ export function BookingDetailsModal({
       <div className="rounded-lg border bg-white p-4 shadow-sm">
         <div className="flex items-center gap-2 mb-3">
           <Calendar className="h-4 w-4 text-[#53745D]" />
-          <h3 className="font-semibold text-gray-900">Date et heure</h3>
+          <h3 className="font-semibold text-gray-900">{t("details.dateTime")}</h3>
         </div>
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <Clock className="h-4 w-4 text-gray-500" />
             <div>
               <p className="text-sm font-medium text-gray-900">
-                {formatDateFr(
+                {formatDate(
                   booking.appointmentStartDateTime,
-                  "dddd D MMMM YYYY",
+                  t("formats.fullDate"),
                 )}
               </p>
               <p className="text-sm text-gray-600">
-                {formatDateFr(booking.appointmentStartDateTime, "HH:mm")} -{" "}
-                {formatDateFr(booking.appointmentEndDateTime, "HH:mm")}
+                {formatDate(booking.appointmentStartDateTime, "HH:mm")} -{" "}
+                {formatDate(booking.appointmentEndDateTime, "HH:mm")}
               </p>
             </div>
           </div>
@@ -167,7 +171,7 @@ export function BookingDetailsModal({
                   : "bg-blue-50 text-blue-700"
               }
             >
-              {booking.isHomeService ? "À domicile" : "Au salon"}
+              {booking.isHomeService ? t("shared.atHome") : t("shared.atSalon")}
             </Badge>
           </div>
         </div>
@@ -176,7 +180,7 @@ export function BookingDetailsModal({
       {/* Services */}
       {booking.bookedServices && booking.bookedServices.length > 0 && (
         <div className="rounded-lg border bg-white p-4 shadow-sm">
-          <h3 className="font-semibold text-gray-900 mb-3">Services</h3>
+          <h3 className="font-semibold text-gray-900 mb-3">{t("details.services")}</h3>
           <div className="space-y-3">
             {booking.bookedServices.map((service, index) => (
               <div
@@ -193,22 +197,22 @@ export function BookingDetailsModal({
                     </p>
                   )}
                   <p className="text-xs text-gray-500 mt-1">
-                    Durée: {service.duration} min
+                    {t("details.duration", { minutes: service.duration })}
                   </p>
                 </div>
                 <div className="text-right ml-4">
                   {service.discountPrice ? (
                     <div>
                       <p className="text-sm font-semibold text-[#53745D]">
-                        {formatCurrency(service.discountPrice)}
+                        {money(service.discountPrice)}
                       </p>
                       <p className="text-xs text-gray-400 line-through">
-                        {formatCurrency(service.price)}
+                        {money(service.price)}
                       </p>
                     </div>
                   ) : (
                     <p className="text-sm font-semibold text-[#53745D]">
-                      {formatCurrency(service.price)}
+                      {money(service.price)}
                     </p>
                   )}
                 </div>
@@ -223,7 +227,7 @@ export function BookingDetailsModal({
           <div className="flex items-center gap-2 mb-3">
             <MessageSquare className="h-4 w-4 text-[#53745D]" />
             <h3 className="font-semibold text-gray-900">
-              Remarques pour la prestataire
+              {t("details.remarks")}
             </h3>
           </div>
           {booking.clientNotes?.trim() && (
@@ -238,14 +242,14 @@ export function BookingDetailsModal({
               }
             >
               <p className="text-xs font-medium text-gray-500">
-                Photo de référence
+                {t("shared.referencePhoto")}
               </p>
               <Image
                 src={booking.referencePhoto.url}
                 alt={
                   booking.referencePhoto.alt ||
                   booking.referencePhoto.caption ||
-                  "Photo de référence"
+                  t("shared.referencePhoto")
                 }
                 width={480}
                 height={320}
@@ -266,15 +270,15 @@ export function BookingDetailsModal({
       <div className="rounded-lg border bg-white p-4 shadow-sm">
         <div className="flex items-center gap-2 mb-3">
           <CreditCard className="h-4 w-4 text-[#53745D]" />
-          <h3 className="font-semibold text-gray-900">Paiement</h3>
+          <h3 className="font-semibold text-gray-900">{t("details.payment")}</h3>
         </div>
         <div className="space-y-3">
           <div className="flex justify-between items-center">
-            <span className="text-sm text-gray-600">Statut</span>
+            <span className="text-sm text-gray-600">{t("details.status")}</span>
             {booking.paymentStatus ? (
-              <PaymentStatusBadge status={booking.paymentStatus} />
+              <PaymentStatusBadge status={booking.paymentStatus} t={t} />
             ) : (
-              <span className="text-sm text-gray-500">N/A</span>
+              <span className="text-sm text-gray-500">{t("details.notAvailable")}</span>
             )}
           </div>
           {booking.payment && (
@@ -305,30 +309,28 @@ export function BookingDetailsModal({
               )} */}
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-600">
-                  Reste a payer au salon
+                  {t("details.remainingAtSalon")}
                 </span>
                 <span className="text-sm font-medium text-gray-900">
-                  {formatCurrency(booking.payment.subtotal)}
+                  {money(booking.payment.subtotal)}
                 </span>
               </div>
               <div className="flex justify-between items-center pt-2 border-t">
                 <span className="text-sm font-semibold text-gray-900">
-                  Total affiche (taxes + frais)
+                  {t("details.displayedTotal")}
                 </span>
                 <span className="text-sm font-bold text-[#53745D]">
-                  {formatCurrency(
-                    booking.payment.subtotal + (booking.actualPaidAmount || 0),
-                  )}
+                  {money(booking.payment.subtotal + (booking.actualPaidAmount || 0))}
                 </span>
               </div>
               {booking.actualPaidAmount !== undefined &&
                 booking.actualPaidAmount !== null && (
                   <div className="flex justify-between items-center pt-2 border-t">
                     <span className="text-sm font-medium text-[#53745D]">
-                      Montant payé
+                      {t("details.amountPaid")}
                     </span>
                     <span className="text-sm font-bold text-[#53745D]">
-                      {formatCurrency(booking.actualPaidAmount)}
+                      {money(booking.actualPaidAmount)}
                     </span>
                   </div>
                 )}
@@ -341,13 +343,15 @@ export function BookingDetailsModal({
       <div className="rounded-lg border bg-white p-4 shadow-sm">
         <div className="flex justify-between items-center">
           <span className="text-sm font-semibold text-gray-900">
-            Statut de la réservation
+            {t("details.bookingStatus")}
           </span>
-          <BookingStatusBadge status={booking.status} />
+          <BookingStatusBadge status={booking.status} t={t} />
         </div>
         <p className="text-xs text-gray-500 mt-2">
-          Créée le{" "}
-          {formatDateFr(booking.createdAt, "D MMMM YYYY [à] HH:mm")}
+          {t("details.createdAt", {
+            date: formatDate(booking.createdAt, t("formats.longDate")),
+            time: formatDate(booking.createdAt, "HH:mm"),
+          })}
         </p>
       </div>
 
@@ -355,32 +359,32 @@ export function BookingDetailsModal({
       <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4">
         <div className="flex items-center gap-2 mb-3">
           <Hash className="h-4 w-4 text-[#53745D]" />
-          <h3 className="font-semibold text-gray-900">Identifiants</h3>
+          <h3 className="font-semibold text-gray-900">{t("details.identifiers")}</h3>
         </div>
         <div className="space-y-3">
           <div>
-            <p className="text-xs text-gray-500 mb-1">Réf. courte</p>
+            <p className="text-xs text-gray-500 mb-1">{t("details.shortReference")}</p>
             <p className="font-mono text-sm font-semibold text-[#53745D]">
-              {shortReference || "N/A"}
+              {shortReference || t("details.notAvailable")}
             </p>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <p className="text-xs text-gray-500 mb-1">ID réservation</p>
+              <p className="text-xs text-gray-500 mb-1">{t("details.bookingId")}</p>
               <p className="font-mono text-xs text-gray-700 break-all">
                 {booking.id}
               </p>
             </div>
             <div>
-              <p className="text-xs text-gray-500 mb-1">ID client</p>
+              <p className="text-xs text-gray-500 mb-1">{t("details.clientId")}</p>
               <p className="font-mono text-xs text-gray-700 break-all">
-                {clientId || "N/A"}
+                {clientId || t("details.notAvailable")}
               </p>
             </div>
             <div>
-              <p className="text-xs text-gray-500 mb-1">ID salon</p>
+              <p className="text-xs text-gray-500 mb-1">{t("details.salonId")}</p>
               <p className="font-mono text-xs text-gray-700 break-all">
-                {salonId || "N/A"}
+                {salonId || t("details.notAvailable")}
               </p>
             </div>
           </div>

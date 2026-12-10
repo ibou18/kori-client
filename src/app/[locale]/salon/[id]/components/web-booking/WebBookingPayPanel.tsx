@@ -7,15 +7,16 @@ import {
   uploadBookingPhotoApi,
 } from "@/app/data/services";
 import type { AddressData } from "@/components/ui/GoogleAddressAutocomplete";
+import { dateFnsLocale } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { fr } from "date-fns/locale";
 import { CalendarX2, Info, Loader2, Lock, Pencil, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { formatCents, readApiError } from "../../shop/format";
+import { formatCents, formatDollars, productErrorMessages, readApiError } from "../../shop/format";
 import { cartToOrderItems } from "../../shop/productCart";
 import type { CartItem, PublicProduct } from "../../shop/types";
 
@@ -28,26 +29,29 @@ import {
   getTotalDurationMinutes,
   normalizeOrder,
 } from "./bookingSelection";
-import { formatSalonPriceDollars, getOptionPriceDollars } from "./pricing";
+import type { BookingTranslator } from "./i18n";
+import { getOptionPriceDollars } from "./pricing";
 import { cancellationPolicyText, type QuoteCancellationPolicy } from "./cancellationPolicy";
 import { WebBookingProductsDialog } from "./WebBookingProductsDialog";
 import { WebBookingCta, WebBookingStepActions } from "./WebBookingStepActions";
 
-/** Motifs de refus de POST /bookings, en français (aligné app mobile). */
-const BOOKING_ERROR_MESSAGES: Record<string, string> = {
-  SLOT_NOT_AVAILABLE: "Ce créneau n'est plus disponible. Revenez au choix du créneau.",
-  NO_STAFF_AVAILABLE: "Plus aucune professionnelle n'est disponible sur ce créneau. Revenez au choix du créneau.",
-  STAFF_UNAVAILABLE_BLOCK: "La professionnelle choisie n'est plus disponible sur ce créneau.",
-  BOOKING_OUTSIDE_HOURS: "Ce créneau dépasse les horaires de la professionnelle. Revenez au choix du créneau.",
-  BOOKING_AMOUNT_MISMATCH: "Les tarifs du salon ont changé depuis votre sélection. Revenez au choix des prestations.",
-  BOOKING_SERVICE_NOT_FOUND: "Une des prestations choisies n'est plus proposée par ce salon.",
-  BOOKING_SERVICE_OPTION_INVALID: "Une des options choisies n'est plus proposée par ce salon.",
-  BOOKING_SERVICE_OPTION_REQUIRED: "Choisissez une option pour chaque prestation.",
-  BOOKING_TOO_MANY_SERVICES: "Une réservation peut contenir 4 prestations au maximum.",
-  BOOKING_DUPLICATE_SERVICE: "La même prestation ne peut pas être réservée deux fois.",
-  BOOKING_LOCATION_INCOMPATIBLE: "Ces prestations ne peuvent pas être réalisées au même endroit.",
-  BOOKING_DURATION_TOO_LONG: "La durée totale des prestations dépasse 12 heures.",
-};
+/** Motifs de refus de POST /bookings (errorCode → message traduit, aligné app mobile). */
+function bookingErrorMessages(t: BookingTranslator): Record<string, string> {
+  return {
+    SLOT_NOT_AVAILABLE: t("pay.errors.slotNotAvailable"),
+    NO_STAFF_AVAILABLE: t("pay.errors.noStaffAvailable"),
+    STAFF_UNAVAILABLE_BLOCK: t("pay.errors.staffUnavailableBlock"),
+    BOOKING_OUTSIDE_HOURS: t("pay.errors.bookingOutsideHours"),
+    BOOKING_AMOUNT_MISMATCH: t("pay.errors.bookingAmountMismatch"),
+    BOOKING_SERVICE_NOT_FOUND: t("pay.errors.bookingServiceNotFound"),
+    BOOKING_SERVICE_OPTION_INVALID: t("pay.errors.bookingServiceOptionInvalid"),
+    BOOKING_SERVICE_OPTION_REQUIRED: t("pay.errors.bookingServiceOptionRequired"),
+    BOOKING_TOO_MANY_SERVICES: t("pay.errors.bookingTooManyServices"),
+    BOOKING_DUPLICATE_SERVICE: t("pay.errors.bookingDuplicateService"),
+    BOOKING_LOCATION_INCOMPATIBLE: t("pay.errors.bookingLocationIncompatible"),
+    BOOKING_DURATION_TOO_LONG: t("pay.errors.bookingDurationTooLong"),
+  };
+}
 
 interface WebBookingPayPanelProps {
   salonId: string;
@@ -88,8 +92,6 @@ interface PaymentQuote {
   cancellationPolicy?: QuoteCancellationPolicy;
 }
 
-const money = (v: number) => `${formatSalonPriceDollars(v)} $`;
-
 /**
  * Étape paiement (maquette) : récapitulatif de la réservation, détail de ce qui
  * est payé maintenant (acompte éventuel, frais de service, produits) et de
@@ -117,6 +119,14 @@ export function WebBookingPayPanel({
   shopProducts = [],
   onSetProductQuantity,
 }: WebBookingPayPanelProps) {
+  const t = useTranslations("booking");
+  const tShop = useTranslations("shop");
+  const money = (v: number) => formatDollars(v, locale);
+  // Produits du panier (devis, création) puis motifs propres à la réservation.
+  const errorMessages = {
+    ...productErrorMessages((code) => tShop(`errors.${code}`)),
+    ...bookingErrorMessages(t),
+  };
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [feeInfoOpen, setFeeInfoOpen] = useState(false);
@@ -151,7 +161,7 @@ export function WebBookingPayPanel({
     // de mise en page) ; total et bouton Payer restent en attente tant qu'il tourne.
     placeholderData: keepPreviousData,
   });
-  const quoteErrorMessage = quoteError ? readApiError(quoteError, BOOKING_ERROR_MESSAGES).message : null;
+  const quoteErrorMessage = quoteError ? readApiError(quoteError, errorMessages, tShop("errors.fallback")).message : null;
 
   const payNow = quote?.onlineCharge ?? null;
   const taxLoading = quoteFetching;
@@ -160,15 +170,19 @@ export function WebBookingPayPanel({
   const slotDate = new Date(selectedSlot.startDateTime);
   const slotLabel = Number.isNaN(slotDate.getTime())
     ? `${selectedSlot.startTime} – ${selectedSlot.endTime}`
-    : `${format(slotDate, "EEE d MMM", { locale: fr })} à ${selectedSlot.startTime} · ${formatDurationMinutes(durationMin)}`;
+    : t("pay.slotLabel", {
+        date: format(slotDate, t("formats.slotDay"), { locale: dateFnsLocale(locale) }),
+        time: selectedSlot.startTime,
+        duration: formatDurationMinutes(durationMin),
+      });
 
   const handlePay = async () => {
     if (!clientEmail.trim()) {
-      setError("Votre compte n'a pas d'email : ajoutez-en un dans votre profil ou reconnectez-vous.");
+      setError(t("pay.errors.missingEmail"));
       return;
     }
     if (isHomeService && (!homeServiceAddress?.formattedAddress || !homeServiceAddress.street)) {
-      setError("Adresse à domicile manquante : retournez à l'étape lieu pour la renseigner.");
+      setError(t("pay.errors.missingAddress"));
       return;
     }
     setError(null);
@@ -208,8 +222,8 @@ export function WebBookingPayPanel({
       };
 
       if (!bookingPayload?.success || !bookingPayload?.data?.id) {
-        const msg = bookingPayload?.error?.message || bookingPayload?.message || "Création de la réservation impossible.";
-        setError(typeof msg === "string" ? msg : "Erreur réservation.");
+        const msg = bookingPayload?.error?.message || bookingPayload?.message || t("pay.errors.bookingFailed");
+        setError(typeof msg === "string" ? msg : t("pay.errors.bookingError"));
         return;
       }
 
@@ -239,13 +253,13 @@ export function WebBookingPayPanel({
       const checkoutPayload = checkoutRes as { success?: boolean; data?: { sessionUrl?: string }; message?: string };
       const url = checkoutPayload?.data?.sessionUrl;
       if (!checkoutPayload?.success || !url) {
-        const msg = checkoutPayload?.message || "Paiement indisponible.";
-        setError(typeof msg === "string" ? msg : "Erreur paiement.");
+        const msg = checkoutPayload?.message || t("pay.errors.paymentUnavailable");
+        setError(typeof msg === "string" ? msg : t("pay.errors.paymentError"));
         return;
       }
       window.location.href = url;
     } catch (e: unknown) {
-      setError(readApiError(e, BOOKING_ERROR_MESSAGES).message);
+      setError(readApiError(e, errorMessages, tShop("errors.fallback")).message);
     } finally {
       setLoading(false);
     }
@@ -266,14 +280,14 @@ export function WebBookingPayPanel({
           <p className="-mt-2 flex items-start gap-2 text-[13px] leading-[1.45] text-site-muted">
             <CalendarX2 aria-hidden className="mt-0.5 size-3.5 shrink-0" />
             <span>
-              {cancellationPolicyText(quote.cancellationPolicy, quote.depositAmount > 0)}{" "}
+              {cancellationPolicyText(t, quote.cancellationPolicy, quote.depositAmount > 0)}{" "}
               <a
                 href={`/${locale}/cgv`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline underline-offset-2 hover:text-site-fg"
               >
-                Conditions
+                {t("pay.conditions")}
               </a>
             </span>
           </p>
@@ -298,27 +312,27 @@ export function WebBookingPayPanel({
           ))}
           <p className="text-site-fg-2">{slotLabel}</p>
           <p className="text-site-fg-2">
-            {isHomeService ? homeServiceAddress?.formattedAddress || "À domicile" : "Au salon"}
+            {isHomeService ? homeServiceAddress?.formattedAddress || t("shared.atHome") : t("shared.atSalon")}
           </p>
 
           <div className="mt-1 flex flex-col gap-1.5 border-t border-site-border pt-2.5">
-            {isHomeService && travelFeeDollars > 0 && <Row label="Déplacement à domicile" value={money(travelFeeDollars)} />}
+            {isHomeService && travelFeeDollars > 0 && <Row label={t("pay.travelFee")} value={money(travelFeeDollars)} />}
             {quote && quote.depositAmount > 0 && (
               <Row
-                label={`Acompte (${Math.round(quote.depositRate * 100)} % de la prestation)`}
+                label={t("pay.deposit", { rate: Math.round(quote.depositRate * 100) })}
                 value={money(quote.depositAmount)}
               />
             )}
             <Row
               label={
                 <>
-                  Frais de service
+                  {t("pay.serviceFee")}
                   <button
                     type="button"
                     onClick={() => setFeeInfoOpen((v) => !v)}
                     aria-expanded={feeInfoOpen}
                     aria-controls="wb-fee-info"
-                    aria-label="En savoir plus sur les frais de service"
+                    aria-label={t("pay.serviceFeeInfo")}
                     className="-my-1.5 grid size-8 place-items-center text-site-muted"
                   >
                     <Info className="size-4" />
@@ -335,10 +349,9 @@ export function WebBookingPayPanel({
                 role="note"
                 className="rounded-xl bg-site-accent px-3 py-2.5 text-[13px] leading-[1.45] text-site-on-accent"
               >
-                Merci de votre confiance ! Ces frais de service
-                {quote ? ` (${Math.round(quote.commissionRate * 100)} % du prix de la prestation)` : ""} font vivre
-                korí : paiement sécurisé, rappels de rendez-vous et une équipe à votre écoute. Ils sont payés une seule
-                fois, au moment de la réservation.
+                {quote
+                  ? t("pay.feeInfoWithRate", { rate: Math.round(quote.commissionRate * 100) })
+                  : t("pay.feeInfo")}
               </div>
             )}
           </div>
@@ -348,7 +361,7 @@ export function WebBookingPayPanel({
               {products.length > 0 ? (
                 <>
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-[13px] font-semibold">Produits · payés en entier, à récupérer au salon</p>
+                    <p className="text-[13px] font-semibold">{t("pay.productsTitle")}</p>
                     {canEditProducts && (
                       <button
                         type="button"
@@ -357,7 +370,7 @@ export function WebBookingPayPanel({
                         className="-my-2 inline-flex min-h-11 shrink-0 items-center gap-1 text-[13px] font-semibold text-site-accent hover:underline disabled:opacity-50"
                       >
                         <Pencil className="size-3.5" />
-                        Modifier
+                        {t("shared.edit")}
                       </button>
                     )}
                   </div>
@@ -365,7 +378,7 @@ export function WebBookingPayPanel({
                     <Row
                       key={item.productId}
                       label={`${item.name} × ${item.quantity}`}
-                      value={formatCents(item.priceCents * item.quantity)}
+                      value={formatCents(item.priceCents * item.quantity, locale)}
                     />
                   ))}
                 </>
@@ -377,31 +390,31 @@ export function WebBookingPayPanel({
                   className="-my-1 inline-flex min-h-11 items-center gap-1.5 self-start text-[13px] font-semibold text-site-accent hover:underline disabled:opacity-50"
                 >
                   <Plus className="size-4" />
-                  Ajouter des produits du salon
+                  {t("pay.addProducts")}
                 </button>
               )}
             </div>
           )}
 
           <div className="mt-1 flex items-baseline justify-between gap-3 border-t border-site-border pt-2.5">
-            <span className="text-base font-bold">À payer maintenant</span>
+            <span className="text-base font-bold">{t("pay.payNow")}</span>
             <span className="text-lg font-bold tabular-nums">
               {taxLoading || payNow == null ? <Loader2 className="size-4 animate-spin" /> : money(payNow)}
             </span>
           </div>
           <p className="text-[13px] text-site-muted">
-            Reste à régler au salon le jour du rendez-vous : {money(quote?.payOnSite ?? clientSubtotalDollars)}
+            {t("pay.payOnSite", { amount: money(quote?.payOnSite ?? clientSubtotalDollars) })}
           </p>
         </div>
 
         {hasClientRemarks && (
           <div className="flex flex-col gap-2 rounded-2xl bg-site-surface-2 px-4 py-3.5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-site-muted">Votre note</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-site-muted">{t("pay.yourNote")}</p>
             {trimmedNotes && <p className="whitespace-pre-wrap text-sm text-site-fg-2">{trimmedNotes}</p>}
             {referencePhotoPreview && (
               <Image
                 src={referencePhotoPreview}
-                alt="Photo de référence"
+                alt={t("shared.referencePhoto")}
                 width={320}
                 height={160}
                 unoptimized
@@ -412,9 +425,9 @@ export function WebBookingPayPanel({
         )}
 
         <p className="text-[13px] text-site-muted">
-          Vous serez redirigé vers Stripe pour régler {quote && quote.depositAmount > 0 ? "l'acompte, " : ""}les frais de
-          service{products.length ? " et vos produits" : ""}. Le solde de la prestation est dû au salon le jour du
-          rendez-vous.
+          {quote && quote.depositAmount > 0
+            ? t(products.length ? "pay.stripeRedirect.depositFeeProducts" : "pay.stripeRedirect.depositFee")
+            : t(products.length ? "pay.stripeRedirect.feeProducts" : "pay.stripeRedirect.fee")}
         </p>
 
         {quoteErrorMessage && (
@@ -435,11 +448,17 @@ export function WebBookingPayPanel({
 
       <WebBookingStepActions>
         <WebBookingCta type="button" disabled={loading || taxLoading || payNow == null || !!quoteError} onClick={handlePay}>
-          {loading ? <Loader2 className="size-5 animate-spin" /> : payNow != null ? `Payer ${money(payNow)}` : "Payer"}
+          {loading ? (
+            <Loader2 className="size-5 animate-spin" />
+          ) : payNow != null ? (
+            t("pay.payAmount", { amount: money(payNow) })
+          ) : (
+            t("pay.payButton")
+          )}
         </WebBookingCta>
         <p className="flex items-center justify-center gap-1.5 text-xs text-site-muted">
           <Lock className="size-3.5" />
-          Paiement sécurisé et chiffré par Stripe
+          {t("pay.secure")}
         </p>
       </WebBookingStepActions>
     </>

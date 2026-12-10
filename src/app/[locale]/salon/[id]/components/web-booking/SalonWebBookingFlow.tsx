@@ -4,15 +4,17 @@ import { getSalonApi, getSalonServicesApi } from "@/app/data/services";
 import type { AddressData } from "@/components/ui/GoogleAddressAutocomplete";
 import { useSession } from "next-auth/react";
 import { useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { formatCents } from "../../shop/format";
+import { formatCents, formatDollars } from "../../shop/format";
 import { useProductCart } from "../../shop/productCart";
 import { useSalonProducts } from "../../shop/useSalonProducts";
 import type { PublicProduct } from "../../shop/types";
 import { getCombinedAvailableLocations } from "./bookingLocation";
 import {
+  addServiceRefusalMessage,
   canAddService,
   formatDurationMinutes,
   formatSelectionLabel,
@@ -29,7 +31,6 @@ import {
   showWebBookingLocationStep,
 } from "./bookingSteps";
 import { ClientQuickAuthPanel } from "./ClientQuickAuthPanel";
-import { formatSalonPriceDollars } from "./pricing";
 import { buildWebBookingStaffOptions, parseSalonDetailPayload, salonHasTeamEmployees } from "./salonStaff";
 import type {
   SalonBookingTimeSlot,
@@ -102,6 +103,7 @@ export function SalonWebBookingFlow({
   service,
   backHref,
 }: SalonWebBookingFlowProps) {
+  const t = useTranslations("booking");
   const router = useRouter();
   const { data: session, status } = useSession();
   const sessionUser = session?.user as { id?: string; email?: string | null } | undefined;
@@ -248,15 +250,15 @@ export function SalonWebBookingFlow({
     [servicePayload, primaryOption, additionalLines],
   );
   const selectionKey = servicesSignature(selectedLines);
-  const selectionLabel = selectedLines.length > 1 ? formatSelectionLabel(selectedLines, 2) : servicePayload?.name ?? "";
+  const selectionLabel = selectedLines.length > 1 ? formatSelectionLabel(t, selectedLines, 2) : servicePayload?.name ?? "";
   const totalDurationMin = getTotalDurationMinutesForFlow(selectedLines);
 
   const footerSummary: WebBookingFooterSummary | null = selectedLines.length
     ? {
-        label: `${selectionLabel}${cartCount ? ` + ${cartCount} produit${cartCount > 1 ? "s" : ""}` : ""} · ${formatDurationMinutes(totalDurationMin)}${
+        label: `${selectionLabel}${cartCount ? ` + ${t("selection.productsCount", { count: cartCount })}` : ""} · ${formatDurationMinutes(totalDurationMin)}${
           selectedSlot && step !== "slot" ? ` · ${selectedSlot.startTime}` : ""
         }`,
-        price: formatCents(Math.round(getServicesTotalDollars(selectedLines) * 100) + cartTotalCents),
+        price: formatCents(Math.round(getServicesTotalDollars(selectedLines) * 100) + cartTotalCents, locale),
       }
     : null;
 
@@ -275,7 +277,7 @@ export function SalonWebBookingFlow({
     <WebBookingProductsBlock
       cartItems={cartItems}
       suggestions={productSuggestions}
-      suggestionTitle={`Souvent pris avec : ${suggestionFor?.name ?? "cette prestation"}`}
+      suggestionTitle={t("flow.suggestionTitle", { name: suggestionFor?.name ?? t("flow.thisService") })}
       shopHref={`/${locale}/salon/${salonId}#boutique`}
       onRemove={cart.remove}
       onAdd={(p) =>
@@ -285,7 +287,11 @@ export function SalonWebBookingFlow({
   );
 
   const addServiceCheck = canAddService(selectedLines);
-  const addServiceHelp = !primaryOption ? "Choisissez d'abord une formule" : addServiceCheck.ok ? null : addServiceCheck.message;
+  const addServiceHelp = !primaryOption
+    ? t("flow.chooseOptionFirst")
+    : addServiceCheck.ok
+      ? null
+      : addServiceRefusalMessage(t, addServiceCheck.reason);
 
   // Lieu : domicile seulement s'il est possible pour toutes les prestations
   const combinedLocationsKey = getCombinedAvailableLocations(selectedServices).join("|");
@@ -385,7 +391,7 @@ export function SalonWebBookingFlow({
   const payload = servicePayload;
 
   const isFirstStep = bookingSteps.indexOf(step) <= 0;
-  const serviceContinueLabel = needsLocationStep ? "Continuer vers le lieu" : "Continuer vers le créneau";
+  const serviceContinueLabel = t(needsLocationStep ? "flow.continueToLocation" : "flow.continueToSlot");
 
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] flex-col md:min-h-0">
@@ -464,7 +470,7 @@ export function SalonWebBookingFlow({
           onEmployeeIdChange={setEmployeeId}
           onContinue={() => goNext("slot")}
           selectionTitle={selectionLabel}
-          selectionMeta={`${formatDurationMinutes(totalDurationMin)} · ${formatSalonPriceDollars(getServicesTotalDollars(selectedLines))} $`}
+          selectionMeta={`${formatDurationMinutes(totalDurationMin)} · ${formatDollars(getServicesTotalDollars(selectedLines), locale)}`}
           onEditSelection={goToService}
           summary={footerSummary}
           extra={productsBlock}

@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 interface WebBookingServiceInfoProps {
@@ -10,6 +11,7 @@ interface WebBookingServiceInfoProps {
 
 /** Description de la prestation, repliable (les conditions ont leur propre bloc). */
 export function WebBookingServiceInfo({ description }: WebBookingServiceInfoProps) {
+  const t = useTranslations("booking");
   const [open, setOpen] = useState(false);
   const desc = description?.trim();
   if (!desc) return null;
@@ -22,7 +24,7 @@ export function WebBookingServiceInfo({ description }: WebBookingServiceInfoProp
         aria-expanded={open}
         className="flex min-h-12 w-full items-center justify-between gap-2 px-4 text-left text-sm font-semibold text-site-fg transition-colors hover:bg-site-surface"
       >
-        <span>{open ? "Masquer la description" : "Lire la description"}</span>
+        <span>{t(open ? "service.hideDescription" : "service.showDescription")}</span>
         <ChevronDown className={cn("size-4 shrink-0 text-site-muted transition-transform", open && "rotate-180")} />
       </button>
       {open && (

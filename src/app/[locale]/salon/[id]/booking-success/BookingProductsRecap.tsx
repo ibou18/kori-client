@@ -1,10 +1,11 @@
 "use client";
 
 import { getBookingApi } from "@/app/data/services";
+import { dateFnsLocale } from "@/i18n/format";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { fr } from "date-fns/locale";
 import { Store } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { useProductCart } from "../shop/productCart";
 
@@ -21,6 +22,8 @@ interface BookingWithProducts {
  * à la réservation) et liste les produits à récupérer le jour du rendez-vous.
  */
 export function BookingProductsRecap({ salonId, bookingId }: { salonId: string; bookingId?: string }) {
+  const t = useTranslations("booking");
+  const locale = useLocale();
   const cart = useProductCart(salonId);
   const clearCart = cart.clear;
 
@@ -51,7 +54,11 @@ export function BookingProductsRecap({ salonId, bookingId }: { salonId: string; 
     <div className="rounded-2xl border border-slate-200 bg-white p-4 text-left">
       <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-900">
         <Store className="size-4" aria-hidden />
-        À récupérer au salon{date ? ` le ${format(date, "d MMMM", { locale: fr })}` : ""}
+        {date
+          ? t("success.pickupOn", {
+              date: format(date, t("formats.pickupDay"), { locale: dateFnsLocale(locale) }),
+            })
+          : t("success.pickup")}
       </p>
       <ul className="flex flex-col gap-1.5">
         {items.map((item) => (
@@ -59,7 +66,7 @@ export function BookingProductsRecap({ salonId, bookingId }: { salonId: string; 
             <span className="min-w-0 truncate">
               {item.productName} × {item.quantity}
             </span>
-            <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold">Payé</span>
+            <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold">{t("success.paidBadge")}</span>
           </li>
         ))}
       </ul>

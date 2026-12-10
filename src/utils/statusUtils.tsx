@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import type { useTranslations } from "next-intl";
 import {
   CheckCircle2,
   Clock,
@@ -17,8 +18,25 @@ import {
   Wallet,
 } from "lucide-react";
 
+/**
+ * Traducteur du namespace `booking` (`useTranslations("booking")`). Facultatif dans les
+ * helpers ci-dessous : sans lui, les libellés restent en français (appels de l'admin).
+ */
+type BookingTranslator = ReturnType<typeof useTranslations<"booking">>;
+
 // ===== BOOKING STATUS =====
-export const getBookingStatusConfig = (status: string) => {
+const BOOKING_STATUS_KEYS = {
+  DRAFT: "draft",
+  PENDING: "pending",
+  CONFIRMED: "confirmed",
+  IN_PROGRESS: "inProgress",
+  COMPLETED: "completed",
+  CANCELLED_BY_CLIENT: "cancelledByClient",
+  CANCELLED_BY_PROVIDER: "cancelledByProvider",
+  NO_SHOW: "noShow",
+} as const;
+
+export const getBookingStatusConfig = (status: string, t?: BookingTranslator) => {
   const configs: Record<string, { label: string; color: string; icon: any }> = {
     DRAFT: {
       label: "Brouillon",
@@ -62,6 +80,11 @@ export const getBookingStatusConfig = (status: string) => {
     },
   };
 
+  const key = BOOKING_STATUS_KEYS[status as keyof typeof BOOKING_STATUS_KEYS];
+  if (configs[status] && key && t) {
+    return { ...configs[status], label: t(`status.booking.${key}`) };
+  }
+
   return (
     configs[status] || {
       label: status,
@@ -71,8 +94,8 @@ export const getBookingStatusConfig = (status: string) => {
   );
 };
 
-export const BookingStatusBadge = ({ status }: { status: string }) => {
-  const config = getBookingStatusConfig(status);
+export const BookingStatusBadge = ({ status, t }: { status: string; t?: BookingTranslator }) => {
+  const config = getBookingStatusConfig(status, t);
   const Icon = config.icon;
 
   return (
@@ -87,7 +110,15 @@ export const BookingStatusBadge = ({ status }: { status: string }) => {
 };
 
 // ===== PAYMENT STATUS =====
-export const getPaymentStatusConfig = (status: string) => {
+const PAYMENT_STATUS_KEYS = {
+  PENDING: "pending",
+  PAID: "paid",
+  PARTIALLY_PAID: "partiallyPaid",
+  REFUNDED: "refunded",
+  FAILED: "failed",
+} as const;
+
+export const getPaymentStatusConfig = (status: string, t?: BookingTranslator) => {
   const configs: Record<string, { label: string; color: string; icon: any }> = {
     PENDING: {
       label: "En attente",
@@ -116,6 +147,11 @@ export const getPaymentStatusConfig = (status: string) => {
     },
   };
 
+  const key = PAYMENT_STATUS_KEYS[status as keyof typeof PAYMENT_STATUS_KEYS];
+  if (configs[status] && key && t) {
+    return { ...configs[status], label: t(`status.payment.${key}`) };
+  }
+
   return (
     configs[status] || {
       label: status,
@@ -125,8 +161,8 @@ export const getPaymentStatusConfig = (status: string) => {
   );
 };
 
-export const PaymentStatusBadge = ({ status }: { status: string }) => {
-  const config = getPaymentStatusConfig(status);
+export const PaymentStatusBadge = ({ status, t }: { status: string; t?: BookingTranslator }) => {
+  const config = getPaymentStatusConfig(status, t);
   const Icon = config.icon;
 
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 /** Récapitulatif affiché au-dessus du bouton principal (ex. « Tresses · 5 h » / « 180 $ »). */
@@ -24,6 +25,7 @@ interface WebBookingStepActionsProps {
  * Le retour se fait depuis l'en-tête, plus ici.
  */
 export function WebBookingStepActions({ summary, children, secondary, className }: WebBookingStepActionsProps) {
+  const t = useTranslations("booking");
   return (
     <div
       className={cn(
@@ -40,7 +42,9 @@ export function WebBookingStepActions({ summary, children, secondary, className 
       {children}
       {secondary}
       <p className="text-center text-xs text-site-muted">
-        Propulsé par <strong className="font-site-display text-site-fg">korí</strong>
+        {t.rich("footer.poweredBy", {
+          brand: (chunks) => <strong className="font-site-display text-site-fg">{chunks}</strong>,
+        })}
       </p>
     </div>
   );

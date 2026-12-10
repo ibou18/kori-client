@@ -13,6 +13,7 @@ import {
   getWebBookingStepTitle,
   showWebBookingLocationStep,
 } from "./bookingSteps";
+import { frBookingT as t } from "./testTranslator";
 import type { WebBookingServicePayload } from "./types";
 
 /** Service salon uniquement → pas d'étape location */
@@ -89,8 +90,9 @@ describe("buildWebBookingSteps", () => {
 // Libellés UI court / titre d'étape
 describe("getWebBookingStepLabel / Title", () => {
   it("returns French labels", () => {
-    expect(getWebBookingStepLabel("slot")).toBe("Créneau");
-    expect(getWebBookingStepTitle("pay")).toBe("Paiement");
+    expect(getWebBookingStepLabel(t, "slot")).toBe("Créneau");
+    expect(getWebBookingStepTitle(t, "pay")).toBe("Paiement");
+    expect(getWebBookingStepTitle(t, "slot")).toBe("Quand souhaitez-vous venir\u00a0?");
   });
 });
 
@@ -116,7 +118,7 @@ describe("getNextWebBookingStep / getPreviousWebBookingStep", () => {
 
   it("returns the previous step label", () => {
     expect(
-      getPreviousWebBookingStepLabel("slot", true, [homeChoiceService], false),
+      getPreviousWebBookingStepLabel(t, "slot", true, [homeChoiceService], false),
     ).toBe("Lieu");
   });
 });

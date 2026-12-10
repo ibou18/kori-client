@@ -1,1 +1,343 @@
-{}
+{
+  "formats": {
+    "slotDay": "EEE, MMM d",
+    "monthYear": "MMMM yyyy",
+    "dayLong": "EEEE, MMMM d",
+    "pickupDay": "MMMM d",
+    "cardDate": "ddd, MMM D, YYYY · HH:mm",
+    "fullDate": "dddd, MMMM D, YYYY",
+    "longDate": "MMMM D, YYYY"
+  },
+  "shared": {
+    "add": "Add",
+    "addName": "Add {name}",
+    "removeName": "Remove {name}",
+    "edit": "Edit",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "retry": "Try again",
+    "atHome": "At home",
+    "atSalon": "At the salon",
+    "referencePhoto": "Reference photo",
+    "conditionsTitle": "Service conditions",
+    "loading": "Loading…",
+    "backToSalon": "Back to the salon",
+    "salonFallback": "Salon"
+  },
+  "steps": {
+    "labels": {
+      "auth": "Account",
+      "service": "Service",
+      "location": "Location",
+      "slot": "Time",
+      "notes": "Notes",
+      "pay": "Payment"
+    },
+    "titles": {
+      "auth": "Your details",
+      "service": "Select your service",
+      "location": "Where would you like your appointment?",
+      "slot": "When would you like to come?",
+      "notes": "Anything your stylist should know?",
+      "pay": "Payment"
+    }
+  },
+  "header": {
+    "back": "Back",
+    "backToProfile": "Back to profile",
+    "stepOf": "Step {current} of {total}",
+    "stepOfOptional": "Step {current} of {total} · optional",
+    "skip": "Skip",
+    "progress": "Booking progress"
+  },
+  "footer": {
+    "poweredBy": "Powered by <brand>korí</brand>"
+  },
+  "selection": {
+    "servicesCount": "{count, plural, one {# service} other {# services}}",
+    "others": "{count, plural, one {# other} other {# others}}",
+    "productsCount": "{count, plural, one {# product} other {# products}}",
+    "refusal": {
+      "maxServices": "{max} services maximum per booking",
+      "maxDuration": "Maximum duration of 12 h reached",
+      "duplicate": "Service already selected",
+      "incompatibleLocation": "Can't be done at the same place as your selection",
+      "noOption": "No option bookable online"
+    }
+  },
+  "flow": {
+    "suggestionTitle": "Often booked with: {name}",
+    "thisService": "this service",
+    "chooseOptionFirst": "Choose an option first",
+    "continueToLocation": "Continue to location",
+    "continueToSlot": "Continue to time"
+  },
+  "service": {
+    "noOption": "This service has no option you can book online right now. Use the korí app.",
+    "chooseOptionBelow": "Choose an option below",
+    "addService": "Add a service",
+    "chooseOption": "Choose your option",
+    "acceptConditions": "I have read and accept the conditions of this service",
+    "conditionsDialogDescription": "Before continuing, please read and accept the conditions for “{name}”.",
+    "acceptAndContinue": "I accept and continue",
+    "showDescription": "Read the description",
+    "hideDescription": "Hide the description"
+  },
+  "addService": {
+    "title": "Add a service · {count}/{max}",
+    "description": "Services follow one another during the same appointment, with the same professional.",
+    "empty": "No other service is compatible with your selection.",
+    "from": "from {price}",
+    "exceedsMaxDuration": "Exceeds the 12 h maximum duration",
+    "allServices": "All services",
+    "selectOption": "Select an option",
+    "acceptConditions": "I have read and accept the conditions"
+  },
+  "location": {
+    "travelFee": "+ {price}",
+    "travelFeeOnce": "+ {price} (once per booking)",
+    "free": "No fee",
+    "groupLabel": "Appointment location",
+    "salonHint": "You come to the salon",
+    "homeHint": "Your stylist comes to you",
+    "addressLabel": "Your address",
+    "addressPlaceholder": "Search for your address…",
+    "addressHelp": "Google-assisted entry: pick a suggestion to confirm the address."
+  },
+  "slot": {
+    "none": "No times",
+    "count": "{count, plural, one {# time} other {# times}}",
+    "chooseOptionFirst": "Choose a service option first.",
+    "withWhom": "With whom?",
+    "anyone": "No preference",
+    "date": "Date",
+    "openCalendar": "Open the calendar",
+    "calendar": "Calendar",
+    "slotsTitle": "Available times",
+    "loadingAvailability": "Loading availability…",
+    "loadError": "Couldn't load available times.",
+    "closedThatDay": "The salon is closed that day.",
+    "noSlotForDate": "No time available on this date. Choose another day."
+  },
+  "notes": {
+    "photoFormat": "Accepted formats: JPEG, PNG or WebP.",
+    "photoTooLarge": "The photo must not exceed 5 MB.",
+    "intro": "Help {salon} prepare for your appointment. This step is optional.",
+    "noteLabel": "Note for your stylist",
+    "notePlaceholder": "E.g.: I'd like the braids down to my lower back, with a few gold beads. Sensitive scalp.",
+    "charCount": "{count}/{max} characters",
+    "photoHint": "Show the style you want.",
+    "removePhoto": "Remove the photo",
+    "photoPrivacy": "Only {salon} will see your photo.",
+    "skip": "Skip this step",
+    "continueToPay": "Continue to payment",
+    "continueWithoutNote": "Continue without a note"
+  },
+  "quickAuth": {
+    "loginFailed": "Couldn't sign in. Please try again.",
+    "emailRequired": "Please enter your email address.",
+    "resetEmailError": "Error sending the reset email.",
+    "registerRefused": "Sign-up refused. Please check your information.",
+    "autoLoginFailed": "Account created, but automatic sign-in failed. Please sign in manually.",
+    "sendLink": "Send the link",
+    "createAndContinue": "Create my account and continue",
+    "loginAndContinue": "Sign in and continue",
+    "accountType": "Account type",
+    "tabRegister": "Create an account",
+    "tabLogin": "Sign in",
+    "resetSent": "If an account exists for this address, a reset email has been sent. Check your inbox, then sign in again here.",
+    "forgotIntro": "Enter your account email. We'll send you a link to choose a new password.",
+    "email": "Email",
+    "backToLogin": "Back to sign in",
+    "registerIntro": "Create your <b>korí</b> account to keep track of your appointments and book faster next time.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "phoneHint": "Optional. Handy for a text reminder the day before.",
+    "emailPlaceholder": "you@example.com",
+    "createPassword": "Create a password",
+    "passwordPlaceholder": "5 characters minimum",
+    "passwordHint": "At least 5 characters.",
+    "loginIntro": "Sign in: your details will be filled in automatically.",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "validation": {
+      "phoneFormat": "Invalid format for this country code. E.g.: {example}",
+      "firstName": "First name: 2 to 50 characters (letters, spaces, hyphen or apostrophe).",
+      "lastName": "Last name: 2 to 50 characters (letters, spaces, hyphen or apostrophe).",
+      "registerError": "Error during sign-up."
+    }
+  },
+  "pay": {
+    "errors": {
+      "slotNotAvailable": "This time is no longer available. Go back to choose another time.",
+      "noStaffAvailable": "No professional is available at this time anymore. Go back to choose another time.",
+      "staffUnavailableBlock": "The professional you chose is no longer available at this time.",
+      "bookingOutsideHours": "This time goes beyond the professional's working hours. Go back to choose another time.",
+      "bookingAmountMismatch": "The salon's prices have changed since your selection. Go back to choose your services.",
+      "bookingServiceNotFound": "One of the services you chose is no longer offered by this salon.",
+      "bookingServiceOptionInvalid": "One of the options you chose is no longer offered by this salon.",
+      "bookingServiceOptionRequired": "Choose an option for each service.",
+      "bookingTooManyServices": "A booking can include up to 4 services.",
+      "bookingDuplicateService": "The same service can't be booked twice.",
+      "bookingLocationIncompatible": "These services can't be done at the same place.",
+      "bookingDurationTooLong": "The total duration of the services exceeds 12 hours.",
+      "missingEmail": "Your account has no email: add one in your profile or sign in again.",
+      "missingAddress": "Home address missing: go back to the location step to enter it.",
+      "bookingFailed": "Couldn't create the booking.",
+      "bookingError": "Booking error.",
+      "paymentUnavailable": "Payment unavailable.",
+      "paymentError": "Payment error."
+    },
+    "slotLabel": "{date} at {time} · {duration}",
+    "conditions": "Terms",
+    "travelFee": "Home travel fee",
+    "deposit": "Deposit ({rate}% of the service)",
+    "serviceFee": "Service fee",
+    "serviceFeeInfo": "Learn more about the service fee",
+    "feeInfo": "Thank you for your trust! This service fee keeps korí running: secure payment, appointment reminders and a team that's here for you. It's paid only once, when you book.",
+    "feeInfoWithRate": "Thank you for your trust! This service fee ({rate}% of the service price) keeps korí running: secure payment, appointment reminders and a team that's here for you. It's paid only once, when you book.",
+    "productsTitle": "Products · paid in full, to pick up at the salon",
+    "addProducts": "Add products from the salon",
+    "payNow": "Due now",
+    "payOnSite": "Left to pay at the salon on the day of your appointment: {amount}",
+    "yourNote": "Your note",
+    "stripeRedirect": {
+      "fee": "You'll be redirected to Stripe to pay the service fee. The balance for the service is due to the salon on the day of your appointment.",
+      "feeProducts": "You'll be redirected to Stripe to pay the service fee and your products. The balance for the service is due to the salon on the day of your appointment.",
+      "depositFee": "You'll be redirected to Stripe to pay the deposit and the service fee. The balance for the service is due to the salon on the day of your appointment.",
+      "depositFeeProducts": "You'll be redirected to Stripe to pay the deposit, the service fee and your products. The balance for the service is due to the salon on the day of your appointment."
+    },
+    "payAmount": "Pay {amount}",
+    "payButton": "Pay",
+    "secure": "Secure payment, encrypted by Stripe"
+  },
+  "cancellationPolicy": {
+    "hours": "{hours} h",
+    "days": "{days, plural, one {# day} other {# days}}",
+    "noDeposit": "Free cancellation up to {feeNotice} before the appointment. After that, the service fee is not refunded.",
+    "kori": "Cancel up to {feeNotice} before: service fee refunded, the deposit stays with the salon. After that, no refund.",
+    "salon": "Salon policy: deposit refunded if you cancel more than {notice} before the appointment; after that, {late}. Service fee refunded up to {feeNotice} before.",
+    "lateFull": "the deposit is still refunded in full",
+    "latePartial": "{percent}% of the deposit is refunded",
+    "lateNone": "the deposit is not refunded"
+  },
+  "productsBlock": {
+    "title": "Products to pick up at the salon",
+    "shop": "Shop",
+    "quantity": "Qty {quantity} · {price}"
+  },
+  "productsDialog": {
+    "title": "Salon products",
+    "description": "Paid in full with your booking, ready when you arrive at the salon.",
+    "empty": "No products available right now.",
+    "quantityOf": "Quantity of {name}",
+    "removeOne": "Remove one {name}",
+    "addOne": "Add one {name}",
+    "confirm": "Confirm · {count, plural, one {# product} other {# products}} · {total}",
+    "continueWithout": "Continue without products"
+  },
+  "success": {
+    "downloadApp": "Download the app",
+    "reference": "Reference: {id}",
+    "missing": {
+      "title": "Incomplete link",
+      "body": "The payment reference is missing. If you just paid, check your email or go back to the salon to follow up on your booking."
+    },
+    "checking": {
+      "title": "Checking your payment…",
+      "body": "We're confirming your transaction with Stripe. Please wait a few seconds."
+    },
+    "readError": {
+      "title": "Couldn't verify the payment",
+      "body": "The payment session couldn't be read. If a charge appears on your account, keep your proof and contact support. Otherwise, you can try again from the salon page."
+    },
+    "incompleteResponse": {
+      "title": "Verification failed",
+      "body": "The server response is incomplete. Try again later or go back to the salon."
+    },
+    "paid": {
+      "title": "Payment confirmed",
+      "body": "Thank you! Your payment has been recorded. You'll receive a confirmation by email. You can also follow your appointments in the korí app."
+    },
+    "unpaid": {
+      "title": "Payment not confirmed",
+      "body": "Stripe doesn't show a successful payment for this session. If you left the form or your card was declined, you shouldn't be charged. You can start a new booking from the salon page."
+    },
+    "unexpected": {
+      "title": "Unexpected payment status",
+      "body": "The returned status ({status}) doesn't allow an automatic confirmation to be shown. If in doubt, check your email or contact support."
+    },
+    "noStatus": {
+      "title": "Incomplete session data",
+      "body": "We couldn't read the payment status. Try again later or go back to the salon."
+    },
+    "pickup": "To pick up at the salon",
+    "pickupOn": "To pick up at the salon on {date}",
+    "paidBadge": "Paid"
+  },
+  "reservation": {
+    "loading": "Preparing your booking…",
+    "notFound": "Service not found or unavailable.",
+    "loadFailed": "Couldn't load the booking.",
+    "unavailable": "Booking unavailable."
+  },
+  "myBookings": {
+    "details": "Details and management",
+    "loginRequired": "Sign-in required",
+    "loginPrompt": "Sign in to see and manage your appointments.",
+    "login": "Sign in",
+    "clientOnly": "This page is for Korí client accounts only.",
+    "title": "My appointments",
+    "subtitle": "View your upcoming, past and cancelled bookings.",
+    "loadingBookings": "Loading your bookings…",
+    "upcoming": "Upcoming",
+    "upcomingEmpty": "No upcoming appointments.",
+    "past": "Past",
+    "pastEmpty": "No past appointments.",
+    "cancelled": "Cancelled",
+    "cancelledEmpty": "No cancelled bookings.",
+    "modalTitle": "Booking details",
+    "modalDescription": "Information about your appointment"
+  },
+  "details": {
+    "client": "Client",
+    "salon": "Salon",
+    "notAvailable": "N/A",
+    "dateTime": "Date and time",
+    "services": "Services",
+    "duration": "Duration: {minutes} min",
+    "remarks": "Notes for the stylist",
+    "payment": "Payment",
+    "status": "Status",
+    "remainingAtSalon": "Left to pay at the salon",
+    "displayedTotal": "Total shown (taxes + fees)",
+    "amountPaid": "Amount paid",
+    "bookingStatus": "Booking status",
+    "createdAt": "Created on {date} at {time}",
+    "identifiers": "Identifiers",
+    "shortReference": "Short ref.",
+    "bookingId": "Booking ID",
+    "clientId": "Client ID",
+    "salonId": "Salon ID"
+  },
+  "status": {
+    "booking": {
+      "draft": "Draft",
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "inProgress": "In progress",
+      "completed": "Completed",
+      "cancelledByClient": "Cancelled (client)",
+      "cancelledByProvider": "Cancelled (salon)",
+      "noShow": "No-show"
+    },
+    "payment": {
+      "pending": "Pending",
+      "paid": "Paid",
+      "partiallyPaid": "Partially paid",
+      "refunded": "Refunded",
+      "failed": "Failed"
+    }
+  }
+}

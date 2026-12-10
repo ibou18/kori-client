@@ -9,21 +9,22 @@ import {
   validateClientRegistrationNames,
   validateOptionalRegistrationPhone,
 } from "./registerValidation";
+import { frBookingT as t } from "./testTranslator";
 
 // Téléphone optionnel : vide OK, sinon format pays requis
 describe("validateOptionalRegistrationPhone", () => {
   it("accepts an empty field", () => {
-    expect(validateOptionalRegistrationPhone("+1", "")).toBeNull();
-    expect(validateOptionalRegistrationPhone("+1", "   ")).toBeNull();
+    expect(validateOptionalRegistrationPhone(t, "+1", "")).toBeNull();
+    expect(validateOptionalRegistrationPhone(t, "+1", "   ")).toBeNull();
   });
 
   it("rejects an invalid format", () => {
-    const msg = validateOptionalRegistrationPhone("+1", "123");
+    const msg = validateOptionalRegistrationPhone(t, "+1", "123");
     expect(msg).toContain("Format invalide");
   });
 
   it("accepts a valid CA number", () => {
-    expect(validateOptionalRegistrationPhone("+1", "(514) 555-1234")).toBeNull();
+    expect(validateOptionalRegistrationPhone(t, "+1", "(514) 555-1234")).toBeNull();
   });
 });
 
@@ -37,15 +38,15 @@ describe("phoneE164ForRegister", () => {
 // Aligné sur isValidName côté serveur (lettres, tiret, apostrophe)
 describe("validateClientRegistrationNames", () => {
   it("accepts valid names", () => {
-    expect(validateClientRegistrationNames("Marie-Ève", "O'Neil")).toBeNull();
+    expect(validateClientRegistrationNames(t, "Marie-Ève", "O'Neil")).toBeNull();
   });
 
   it("rejects a first name that is too short", () => {
-    expect(validateClientRegistrationNames("A", "Dupont")).toContain("Prénom");
+    expect(validateClientRegistrationNames(t, "A", "Dupont")).toContain("Prénom");
   });
 
   it("rejects an invalid last name", () => {
-    expect(validateClientRegistrationNames("Alice", "X")).toContain("Nom");
+    expect(validateClientRegistrationNames(t, "Alice", "X")).toContain("Nom");
   });
 });
 
@@ -53,7 +54,7 @@ describe("validateClientRegistrationNames", () => {
 describe("getRegisterErrorMessage", () => {
   it("prioritizes details.message", () => {
     expect(
-      getRegisterErrorMessage({
+      getRegisterErrorMessage(t, {
         response: { data: { details: { message: "Email déjà pris" } } },
       }),
     ).toBe("Email déjà pris");
@@ -61,18 +62,18 @@ describe("getRegisterErrorMessage", () => {
 
   it("uses details string or API message", () => {
     expect(
-      getRegisterErrorMessage({
+      getRegisterErrorMessage(t, {
         response: { data: { details: "Erreur détails" } },
       }),
     ).toBe("Erreur détails");
     expect(
-      getRegisterErrorMessage({
+      getRegisterErrorMessage(t, {
         response: { data: { message: "Erreur API" } },
       }),
     ).toBe("Erreur API");
   });
 
   it("falls back to a generic message", () => {
-    expect(getRegisterErrorMessage({})).toBe("Erreur lors de l'inscription.");
+    expect(getRegisterErrorMessage(t, {})).toBe("Erreur lors de l'inscription.");
   });
 });

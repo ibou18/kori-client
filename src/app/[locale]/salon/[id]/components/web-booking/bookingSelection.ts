@@ -12,6 +12,7 @@ import {
   getCombinedAvailableLocations,
   getServiceLocations,
 } from "./bookingLocation";
+import type { BookingTranslator } from "./i18n";
 import { getOptionPriceDollars, getServiceDurationMinutes } from "./pricing";
 import type {
   WebBookingSelectedService,
@@ -94,13 +95,23 @@ export type AddServiceRefusal =
   | "INCOMPATIBLE_LOCATION"
   | "NO_OPTION";
 
-const REFUSAL_MESSAGES: Record<AddServiceRefusal, string> = {
-  MAX_SERVICES: `${MAX_SERVICES_PER_BOOKING} prestations maximum par réservation`,
-  MAX_DURATION: "Durée maximale de 12 h atteinte",
-  DUPLICATE: "Prestation déjà sélectionnée",
-  INCOMPATIBLE_LOCATION: "Pas réalisable au même endroit que votre sélection",
-  NO_OPTION: "Aucune formule réservable en ligne",
-};
+const REFUSAL_KEYS = {
+  MAX_SERVICES: "maxServices",
+  MAX_DURATION: "maxDuration",
+  DUPLICATE: "duplicate",
+  INCOMPATIBLE_LOCATION: "incompatibleLocation",
+  NO_OPTION: "noOption",
+} as const satisfies Record<AddServiceRefusal, string>;
+
+/** Motif de refus affiché sous le bouton « Ajouter » ou la prestation. */
+export function addServiceRefusalMessage(
+  t: BookingTranslator,
+  reason: AddServiceRefusal
+): string {
+  return t(`selection.refusal.${REFUSAL_KEYS[reason]}`, {
+    max: MAX_SERVICES_PER_BOOKING,
+  });
+}
 
 /**
  * Peut-on ajouter une prestation ? Sans `candidate`, répond pour le bouton
@@ -109,11 +120,10 @@ const REFUSAL_MESSAGES: Record<AddServiceRefusal, string> = {
 export function canAddService(
   lines: WebBookingSelectedService[],
   candidate?: WebBookingServicePayload
-): { ok: true } | { ok: false; reason: AddServiceRefusal; message: string } {
+): { ok: true } | { ok: false; reason: AddServiceRefusal } {
   const refuse = (reason: AddServiceRefusal) => ({
     ok: false as const,
     reason,
-    message: REFUSAL_MESSAGES[reason],
   });
 
   if (lines.length >= MAX_SERVICES_PER_BOOKING) return refuse("MAX_SERVICES");
@@ -194,12 +204,9 @@ export function formatDurationMinutes(minutes: number): string {
   return rest === 0 ? `${hours}h` : `${hours}h${String(rest).padStart(2, "0")}`;
 }
 
-export function formatServicesCount(count: number): string {
-  return `${count} prestation${count > 1 ? "s" : ""}`;
-}
-
 /** « Tresses », « Tresses + Soin », ou « Tresses + 2 autres » au-delà de `max`. */
 export function formatSelectionLabel(
+  t: BookingTranslator,
   lines: WebBookingSelectedService[],
   max = 2
 ): string {
@@ -207,5 +214,5 @@ export function formatSelectionLabel(
   if (names.length <= max) return names.join(" + ");
   const shown = names.slice(0, Math.max(1, max - 1));
   const others = names.length - shown.length;
-  return `${shown.join(" + ")} + ${others} autre${others > 1 ? "s" : ""}`;
+  return `${shown.join(" + ")} + ${t("selection.others", { count: others })}`;
 }
