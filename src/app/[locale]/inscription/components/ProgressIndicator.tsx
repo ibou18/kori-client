@@ -3,13 +3,10 @@
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 
-/** Libellés courts des étapes d'inscription, dans l'ordre. */
-export const REGISTER_STEP_LABELS = [
-  "Vos informations",
-  "Votre salon",
-  "Résumé",
-];
+/** Libellés courts des étapes d'inscription, dans l'ordre (clés `auth.register.stepLabels.*`). */
+export const REGISTER_STEP_LABEL_KEYS = ["personal", "salon", "resume"] as const;
 
 interface ProgressIndicatorProps {
   currentStep: number;
@@ -23,8 +20,11 @@ export function ProgressIndicator({
   currentStep,
   totalSteps,
   stepTitle,
-  labels = REGISTER_STEP_LABELS,
+  labels,
 }: ProgressIndicatorProps) {
+  const t = useTranslations("auth.register");
+  const stepLabels =
+    labels ?? REGISTER_STEP_LABEL_KEYS.map((key) => t(`stepLabels.${key}`));
   const progress = ((currentStep + 1) / totalSteps) * 100;
 
   return (
@@ -52,7 +52,7 @@ export function ProgressIndicator({
                   active ? "text-gray-900" : "text-gray-400"
                 )}
               >
-                {labels[i] ?? `Étape ${i + 1}`}
+                {stepLabels[i] ?? t("progress.stepFallback", { number: i + 1 })}
               </span>
             </li>
           );
@@ -61,7 +61,10 @@ export function ProgressIndicator({
       <div className="mt-4 flex items-center justify-between">
         <span className="text-sm font-semibold text-gray-900">{stepTitle}</span>
         <span className="text-xs tabular-nums text-gray-500">
-          Étape {currentStep + 1} sur {totalSteps}
+          {t("progress.stepOf", {
+            current: currentStep + 1,
+            total: totalSteps,
+          })}
         </span>
       </div>
       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-gray-100">

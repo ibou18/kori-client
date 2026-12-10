@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { Eye, EyeOff, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { forwardRef, useState } from "react";
 
 interface AuthFieldProps extends React.ComponentProps<"input"> {
@@ -59,6 +60,7 @@ interface PasswordFieldProps extends Omit<AuthFieldProps, "type" | "icon"> {
 /** Champ mot de passe avec bascule afficher / masquer. */
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
   function PasswordField({ className, disabled, ...props }, ref) {
+    const t = useTranslations("auth.fields");
     const [visible, setVisible] = useState(false);
     return (
       <div className="relative">
@@ -74,7 +76,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
           onClick={() => setVisible((v) => !v)}
           disabled={disabled}
           className="absolute right-3 top-[2.45rem] text-gray-400 transition-colors hover:text-gray-700 disabled:opacity-50"
-          aria-label={visible ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+          aria-label={visible ? t("hidePassword") : t("showPassword")}
         >
           {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
         </button>

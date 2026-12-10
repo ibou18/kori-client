@@ -2,10 +2,13 @@
 "use client";
 import { useState } from "react";
 import axios from "axios";
+import { Link } from "@/i18n/navigation";
 import { signIn } from "next-auth/react";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 
 export default function SignUpForm() {
+  const locale = useLocale();
+  const t = useTranslations("auth");
   const [email, setEmail] = useState("testddd@test.com");
   const [password, setPassword] = useState("Test1234");
   const [error, setError] = useState("");
@@ -36,20 +39,20 @@ export default function SignUpForm() {
           setSuccess("");
         } else {
           // Redirection après une connexion réussie
-          window.location.href = "/admin/dashboard";
-          setSuccess("Utilisateur créé et connecté avec succès !");
+          window.location.href = `/${locale}/admin/dashboard`;
+          setSuccess(t("signUp.success"));
           setError("");
           setEmail("");
           setPassword("");
         }
       } else {
-        setError("Échec de la création de l'utilisateur.");
+        setError(t("signUp.failed"));
         setSuccess("");
       }
     } catch (error: any) {
       setError(
         error.response?.data?.error ||
-          "Échec de la création de l'utilisateur. Veuillez réessayer."
+          t("signUp.failedRetry")
       );
       setSuccess("");
     }
@@ -57,10 +60,10 @@ export default function SignUpForm() {
 
   return (
     <div className="max-w-md mx-auto p-4 bg-white rounded-md shadow-md">
-      <h2 className="text-xl font-bold mb-4">Inscription</h2>
+      <h2 className="text-xl font-bold mb-4">{t("signUp.title")}</h2>
       <form onSubmit={handleSubmit}>
         <div className="mb-4">
-          <label className="block text-gray-700">Email</label>
+          <label className="block text-gray-700">{t("fields.email")}</label>
           <input
             type="email"
             className="w-full p-2 border border-gray-300 rounded-md text-slate-900"
@@ -70,7 +73,9 @@ export default function SignUpForm() {
           />
         </div>
         <div className="mb-4">
-          <label className="block text-gray-700">Mot de passe</label>
+          <label className="block text-gray-700">
+            {t("fields.password")}
+          </label>
           <input
             type="password"
             className="w-full p-2 border border-gray-300 rounded-md text-slate-900"
@@ -85,14 +90,14 @@ export default function SignUpForm() {
           type="submit"
           className="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded"
         >
-          S&apos;inscrire
+          {t("signUp.submit")}
         </button>
       </form>
       <Link
         href="/auth/signin"
         className="text-blue-500 hover:underline mt-4 block"
       >
-        Vous avez déjà un compte ? Connectez-vous
+        {t("signUp.hasAccount")}
       </Link>
     </div>
   );

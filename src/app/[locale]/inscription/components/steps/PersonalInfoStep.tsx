@@ -12,8 +12,9 @@ import {
   validateProviderPersonalInfoFields,
   type ProviderPersonalInfoErrors,
 } from "@/utils/providerRegisterValidation";
+import { Link } from "@/i18n/navigation";
 import { ArrowRight, Lock, Mail, User } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ProgressIndicator } from "../ProgressIndicator";
 
@@ -51,6 +52,8 @@ export function PersonalInfoStep({
   currentStep,
   totalSteps,
 }: PersonalInfoStepProps) {
+  const t = useTranslations("auth");
+  const tv = useTranslations("auth.validation.provider");
   const [errors, setErrors] = useState<ProviderPersonalInfoErrors>({});
   const [attempted, setAttempted] = useState(false);
   const { isValid: isPhoneValid, errorMessage: phoneError } =
@@ -70,7 +73,9 @@ export function PersonalInfoStep({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setAttempted(true);
-    const nextErrors = validateProviderPersonalInfoFields(formData);
+    const nextErrors = validateProviderPersonalInfoFields(formData, (key, values) =>
+      tv(key, values),
+    );
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
       // Amener le premier champ en erreur à l'écran (le formulaire est long sur mobile).
@@ -92,29 +97,26 @@ export function PersonalInfoStep({
       <ProgressIndicator
         currentStep={currentStep}
         totalSteps={totalSteps}
-        stepTitle="Informations personnelles"
+        stepTitle={t("register.steps.personal")}
       />
       <div>
         <h2 className="text-2xl font-semibold tracking-tight text-gray-900 md:text-3xl">
-          Créons votre compte.
+          {t("register.personal.title")}
         </h2>
-        <p className="mt-1 text-gray-600">
-          Ces informations servent à vous connecter et à vous joindre. Rien
-          n&apos;est public.
-        </p>
+        <p className="mt-1 text-gray-600">{t("register.personal.subtitle")}</p>
       </div>
 
       <div className="space-y-5">
         <AuthField
           id="email"
-          label="Email *"
+          label={t("fields.emailRequired")}
           icon={Mail}
           type="email"
           inputMode="email"
           autoComplete="email"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="votre@email.com"
+          placeholder={t("fields.emailPlaceholder")}
           value={formData.email}
           onChange={(e) => update({ email: e.target.value })}
           error={errors.email}
@@ -123,19 +125,19 @@ export function PersonalInfoStep({
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <AuthField
             id="firstName"
-            label="Prénom *"
+            label={t("fields.firstNameRequired")}
             icon={User}
             autoComplete="given-name"
-            placeholder="Votre prénom"
+            placeholder={t("fields.firstNamePlaceholder")}
             value={formData.firstName}
             onChange={(e) => update({ firstName: e.target.value })}
             error={errors.firstName}
           />
           <AuthField
             id="lastName"
-            label="Nom *"
+            label={t("fields.lastNameRequired")}
             autoComplete="family-name"
-            placeholder="Votre nom"
+            placeholder={t("fields.lastNamePlaceholder")}
             value={formData.lastName}
             onChange={(e) => update({ lastName: e.target.value })}
             error={errors.lastName}
@@ -154,7 +156,7 @@ export function PersonalInfoStep({
             })
           }
           error={livePhoneError}
-          label="Téléphone *"
+          label={t("fields.phoneRequired")}
           id="phone"
           dialCodeOnly
           className="space-y-1.5"
@@ -166,17 +168,19 @@ export function PersonalInfoStep({
         <div>
           <PasswordField
             id="password"
-            label="Mot de passe *"
+            label={t("register.personal.passwordLabel")}
             icon={Lock}
             autoComplete="new-password"
-            placeholder={`Minimum ${PASSWORD_MIN_LENGTH} caractères`}
+            placeholder={t("register.personal.passwordPlaceholder", {
+              min: PASSWORD_MIN_LENGTH,
+            })}
             value={formData.password}
             onChange={(e) => update({ password: e.target.value })}
             error={errors.password}
           />
           {!errors.password && (
             <p className="mt-1.5 text-xs text-gray-500">
-              Utilisez l&apos;icône à droite pour vérifier votre saisie.
+              {t("register.personal.passwordHint")}
             </p>
           )}
         </div>
@@ -192,7 +196,7 @@ export function PersonalInfoStep({
           <Checkbox
             checked={formData.acceptTerms}
             onChange={(checked: boolean) => update({ acceptTerms: checked })}
-            aria-label="Accepter les conditions"
+            aria-label={t("register.personal.acceptTermsAria")}
             aria-invalid={!!errors.acceptTerms}
           />
           <div className="space-y-1">
@@ -200,31 +204,35 @@ export function PersonalInfoStep({
               className="cursor-pointer text-sm leading-relaxed text-gray-600"
               onClick={() => update({ acceptTerms: !formData.acceptTerms })}
             >
-              J&apos;accepte la{" "}
-              <Link
-                href="/terms/privacy-policy"
-                className="text-primary hover:underline"
-                onClick={(e) => e.stopPropagation()}
-              >
-                politique de confidentialité
-              </Link>
-              , les{" "}
-              <Link
-                href="/terms/cgv"
-                className="text-primary hover:underline"
-                onClick={(e) => e.stopPropagation()}
-              >
-                conditions générales
-              </Link>{" "}
-              et les{" "}
-              <Link
-                href="/terms/cgu-pro"
-                className="text-primary hover:underline"
-                onClick={(e) => e.stopPropagation()}
-              >
-                conditions de service
-              </Link>
-              .
+              {t.rich("register.personal.terms", {
+                privacy: (chunks) => (
+                  <Link
+                    href="/terms/privacy-policy"
+                    className="text-primary hover:underline"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {chunks}
+                  </Link>
+                ),
+                cgv: (chunks) => (
+                  <Link
+                    href="/terms/cgv"
+                    className="text-primary hover:underline"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {chunks}
+                  </Link>
+                ),
+                cgu: (chunks) => (
+                  <Link
+                    href="/terms/cgu-pro"
+                    className="text-primary hover:underline"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
             </label>
             {errors.acceptTerms && (
               <p className="text-xs text-red-600">{errors.acceptTerms}</p>
@@ -237,12 +245,11 @@ export function PersonalInfoStep({
           size="lg"
           className="h-12 w-full rounded-full text-base shadow-[0_12px_30px_-10px_rgba(83,116,93,0.7)] transition-transform hover:-translate-y-0.5"
         >
-          Continuer
+          {t("register.personal.continue")}
           <ArrowRight className="size-4" />
         </Button>
         <p className="text-center text-xs text-gray-500">
-          Étape suivante : votre salon (nom, prestations, adresse). Moins
-          d&apos;une minute.
+          {t("register.personal.nextStepHint")}
         </p>
       </div>
     </form>
