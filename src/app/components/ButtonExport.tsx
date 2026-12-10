@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { requestWrapper } from "@/config/requestsConfig";
 import { DownloadCloudIcon, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 export type ExportQueryParams = Record<
@@ -43,9 +44,10 @@ export default function ButtonExport({
   endpoint,
   exportParams,
   fileNamePrefix,
-  label = "Exporter en CSV",
+  label,
   className,
 }: ButtonExportProps) {
+  const t = useTranslations("pro.export");
   const [isExporting, setIsExporting] = useState(false);
 
   const exportCsv = async () => {
@@ -72,17 +74,16 @@ export default function ButtonExport({
       document.body.removeChild(link);
 
       URL.revokeObjectURL(url);
-      toast.success("Export réussi !");
+      toast.success(t("success"));
     } catch (error: unknown) {
       console.error("Error during export:", error);
       const err = error as {
         response?: { status?: number; data?: Blob | { message?: string } };
       };
-      let errorMessage = "Une erreur est survenue lors de l'export";
+      let errorMessage = t("error");
 
       if (err.response?.status === 404) {
-        errorMessage =
-          "Export indisponible : mettez à jour le serveur API (route /export manquante).";
+        errorMessage = t("unavailable");
       } else if (err.response?.data instanceof Blob) {
         try {
           const text = await err.response.data.text();
@@ -124,7 +125,7 @@ export default function ButtonExport({
       ) : (
         <DownloadCloudIcon className="h-4 w-4" />
       )}
-      {isExporting ? "Exportation..." : label}
+      {isExporting ? t("exporting") : (label ?? t("label"))}
     </Button>
   );
 }
