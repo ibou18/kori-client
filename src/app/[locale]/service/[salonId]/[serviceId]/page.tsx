@@ -1,15 +1,14 @@
 "use client";
 
-import {
-  computePlatformFeeDollars,
-  formatSalonPriceDollars,
-} from "@/app/[locale]/salon/[id]/components/web-booking/pricing";
+import { computePlatformFeeDollars } from "@/app/[locale]/salon/[id]/components/web-booking/pricing";
+import { formatDollars } from "@/app/[locale]/salon/[id]/shop/format";
 import { calculateTaxesApi, getSalonServiceByIdApi } from "@/app/data/services";
 import { useGetPlatformConfig } from "@/app/data/hooks";
 import { Download, Globe, Loader2, Smartphone } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 
 interface ServiceData {
@@ -40,10 +39,11 @@ export default function ServiceSharePage() {
   const salonId = params.salonId as string;
   const serviceId = params.serviceId as string;
   const locale = (params.locale as string) || "fr";
+  const t = useTranslations("salon.servicePage");
 
   const [service, setService] = useState<ServiceData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"notFound" | "loadError" | null>(null);
   const [taxOnFee, setTaxOnFee] = useState<number | null>(null);
   const [taxLoading, setTaxLoading] = useState(false);
   const { data: platformConfigData } = useGetPlatformConfig();
@@ -71,10 +71,10 @@ export default function ServiceSharePage() {
         if (result?.success && result?.data) {
           setService(result.data);
         } else {
-          setError("Service non trouvé");
+          setError("notFound");
         }
       } catch {
-        setError("Erreur de chargement");
+        setError("loadError");
       } finally {
         setLoading(false);
       }
@@ -196,7 +196,7 @@ export default function ServiceSharePage() {
       <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl p-8 text-center shadow-sm">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#53745D] mx-auto mb-4" />
-          <p className="text-slate-600">Chargement...</p>
+          <p className="text-slate-600">{t("loading")}</p>
         </div>
       </div>
     );
@@ -211,7 +211,7 @@ export default function ServiceSharePage() {
               href={salonPageHref}
               className="text-sm font-medium text-[#53745D] hover:underline"
             >
-              ← Retour au salon
+              ← {t("backToSalon")}
             </Link>
           </div>
         </header>
@@ -219,16 +219,16 @@ export default function ServiceSharePage() {
           <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center shadow-sm">
             <div className="text-6xl mb-4">😕</div>
             <h1 className="text-2xl font-bold text-slate-800 mb-2">
-              Service non trouvé
+              {t("notFound")}
             </h1>
             <p className="text-slate-600 mb-6">
-              {error || "Ce service n'existe pas ou n'est plus disponible."}
+              {error ? t(error) : t("notFoundDescription")}
             </p>
             <button
               onClick={handleBackToSalon}
               className="bg-[#53745D] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#4A6854] transition-colors w-full sm:w-auto"
             >
-              Retour au salon
+              {t("backToSalon")}
             </button>
           </div>
         </div>
@@ -245,7 +245,7 @@ export default function ServiceSharePage() {
             className="text-sm font-medium text-[#53745D] hover:underline min-w-0 truncate block max-w-full"
             title={service.salon?.name}
           >
-            ← {service.salon?.name ?? "Retour au salon"}
+            ← {service.salon?.name ?? t("backToSalon")}
           </Link>
         </div>
       </header>
@@ -280,23 +280,23 @@ export default function ServiceSharePage() {
               {minPrice !== null && platformFee !== null && (
                 <div className="mx-auto w-full max-w-xs rounded-xl border border-slate-200 bg-slate-50 p-3 text-left text-sm text-slate-700">
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-600">Prestation</span>
+                    <span className="text-slate-600">{t("service")}</span>
                     <span className="font-medium tabular-nums">
-                      {formatSalonPriceDollars(minPrice)} $
+                      {formatDollars(minPrice, locale)}
                     </span>
                   </div>
                   <div className="mt-1.5 flex justify-between gap-2">
                     <span className="text-slate-600">
-                      Frais de réservation et taxes
+                      {t("feesAndTaxes")}
                     </span>
                     {taxLoading ? (
                       <Loader2
                         className="h-4 w-4 shrink-0 animate-spin text-slate-400"
-                        aria-label="Calcul"
+                        aria-label={t("calculating")}
                       />
                     ) : totalAcompteEnLigne !== null ? (
                       <span className="font-medium tabular-nums">
-                        {formatSalonPriceDollars(totalAcompteEnLigne)} $
+                        {formatDollars(totalAcompteEnLigne, locale)}
                       </span>
                     ) : (
                       <span className="text-slate-400">—</span>
@@ -304,36 +304,31 @@ export default function ServiceSharePage() {
                   </div>
                   {totalGlobal !== null && (
                     <div className="mt-1.5 flex justify-between gap-2  text-slate-900">
-                      <span>Total</span>
+                      <span>{t("total")}</span>
                       <span className="font-semibold tabular-nums">
-                        {formatSalonPriceDollars(totalGlobal)} $
+                        {formatDollars(totalGlobal, locale)}
                       </span>
                     </div>
                   )}
                   <div className="my-2 h-[1px] bg-slate-200" />
                   {totalGlobal !== null && (
                     <div className="mt-1.5 flex justify-between gap-2 font-semibold text-slate-900">
-                      <span>
-                        {" "}
-                        A Payer maintenant ({feePercentLabel}&nbsp;%)
-                      </span>
+                      <span>{t("payNow", { percent: feePercentLabel })}</span>
                       <span className="tabular-nums text-[#53745D]">
-                        {formatSalonPriceDollars(totalAcompteEnLigne ?? 0)} $
+                        {formatDollars(totalAcompteEnLigne ?? 0, locale)}
                       </span>
                     </div>
                   )}
 
                   <p className="mt-2 text-[10px] leading-snug text-slate-500">
-                    La prestation est réglée au salon le jour du rendez-vous
-                    (sauf indication contraire). Le paiement en ligne couvre
-                    uniquement les frais de réservation et les taxes associées.
+                    {t("paymentNote")}
                   </p>
                 </div>
               )}
 
               {service.duration && (
                 <p className="mt-3 text-center text-sm text-slate-500">
-                  Durée indicative : {Math.round(service.duration / 60)}&nbsp;h
+                  {t("duration", { hours: Math.round(service.duration / 60) })}
                 </p>
               )}
             </div>
@@ -346,7 +341,7 @@ export default function ServiceSharePage() {
                   className="w-full bg-gradient-to-r from-[#53745D] to-[#3a5a47] text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg transition-all hover:brightness-110 active:brightness-95 flex items-center justify-center gap-3 mb-3"
                 >
                   <Globe className="w-5 h-5" />
-                  Réserver en ligne
+                  {t("bookOnline")}
                 </Link>
               )}
 
@@ -365,11 +360,11 @@ export default function ServiceSharePage() {
               className="w-full bg-slate-100 text-slate-800 px-6 py-3 rounded-xl font-semibold hover:bg-slate-200 transition-colors flex items-center justify-center gap-2"
             >
               <Download className="w-5 h-5" />
-              Télécharger l&apos;application
+              {t("downloadApp")}
             </button>
 
             <p className="text-xs text-center text-slate-400 mt-4">
-              Réservez sur le web ou depuis l&apos;application mobile
+              {t("bookHint")}
             </p>
           </div>
         </article>

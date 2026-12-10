@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 export type SalonTabKey = "prestations" | "boutique" | "avis" | "a-propos" | "galerie";
 
@@ -22,11 +23,12 @@ export function SalonTabs({
   active: SalonTabKey;
   onChange: (key: SalonTabKey) => void;
 }) {
+  const t = useTranslations("salon.tabs");
   if (tabs.length < 2) return null;
   return (
     <div
       role="tablist"
-      aria-label="Sections du profil"
+      aria-label={t("ariaLabel")}
       className="sticky top-14 z-30 grid border-b border-site-border bg-site-bg px-2"
       style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
     >

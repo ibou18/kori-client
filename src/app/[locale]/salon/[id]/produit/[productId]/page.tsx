@@ -7,23 +7,18 @@ import { ArrowLeft, Loader2, Minus, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { WebBookingCta, WebBookingStepActions } from "../../components/web-booking/WebBookingStepActions";
 import { formatCents, productMeta, useProductCart, type PublicProductDetail } from "../../shop";
-import { deName } from "../../shop/format";
+import { startsWithVowel } from "../../shop/format";
 import { useSalonPublic } from "../../shop/useSalonPublic";
 import { SalonThemeProvider } from "../../theme/SalonThemeProvider";
 
 type PickupMode = "rdv" | "seul";
 
-const MODES: { id: PickupMode; label: string; hint: string }[] = [
-  { id: "rdv", label: "Pendant mon rendez-vous", hint: "Ajouté à votre réservation, prêt à votre arrivée" },
-  {
-    id: "seul",
-    label: "Retrait au salon sans rendez-vous",
-    hint: "Payé en ligne, à récupérer aux heures d'ouverture du salon",
-  },
-];
+/** Libellés : `shop.product.modes.<id>`. */
+const MODES: PickupMode[] = ["rdv", "seul"];
 
 /**
  * Fiche produit (maquette Boutique-2) : photo, « Recommandé par … », catégorie ·
@@ -37,6 +32,7 @@ export default function ProductPage() {
   const salonId = params.id as string;
   const productId = params.productId as string;
   const locale = (params.locale as string) || "fr";
+  const t = useTranslations("shop.product");
   const backHref = `/${locale}/salon/${salonId}#boutique`;
 
   const { theme } = useSalonPublic(salonId);
@@ -69,9 +65,9 @@ export default function ProductPage() {
   if (!product || product.salon.id !== salonId) {
     return (
       <div data-salon-page className="flex min-h-[50vh] flex-col items-center justify-center px-4 text-center">
-        <p className="mb-4 text-neutral-700">Ce produit n&apos;est plus disponible.</p>
+        <p className="mb-4 text-neutral-700">{t("unavailable")}</p>
         <Link href={backHref} className="font-semibold text-neutral-900 underline underline-offset-2">
-          Retour à la boutique
+          {t("backToShop")}
         </Link>
       </div>
     );
@@ -80,7 +76,7 @@ export default function ProductPage() {
   const maxQuantity = Math.min(20, product.stockQuantity ?? 20);
   const soldOut = !product.inStock || maxQuantity < 1;
   const qty = Math.min(quantity, Math.max(1, maxQuantity));
-  const total = formatCents(product.priceCents * qty);
+  const total = formatCents(product.priceCents * qty, locale);
   const pro = product.salon.ownerFirstName;
   const meta = productMeta(product);
   const photos = product.photos.length ? product.photos : [];
@@ -115,14 +111,14 @@ export default function ProductPage() {
             {photo && <Image src={photo.url} alt={photo.alt ?? product.name} fill priority sizes="640px" className="object-cover" />}
             <Link
               href={backHref}
-              aria-label="Retour à la boutique"
+              aria-label={t("backToShop")}
               className="absolute left-3 top-3 grid size-11 place-items-center rounded-full bg-site-bg text-site-fg shadow-sm"
             >
               <ArrowLeft className="size-5" />
             </Link>
             {pro && (
               <span className="absolute right-3 top-[18px] rounded-full bg-site-accent px-3 py-1 text-xs font-semibold text-site-on-accent">
-                Recommandé par {pro}
+                {t("recommendedBy", { name: pro })}
               </span>
             )}
             {photos.length > 1 && (
@@ -131,7 +127,7 @@ export default function ProductPage() {
                   <button
                     key={p.id}
                     type="button"
-                    aria-label={`Photo ${i + 1} sur ${photos.length}`}
+                    aria-label={t("photoOf", { index: i + 1, count: photos.length })}
                     aria-pressed={i === photoIndex}
                     onClick={() => setPhotoIndex(i)}
                     className="grid size-6 place-items-center"
@@ -152,7 +148,7 @@ export default function ProductPage() {
               >
                 {product.name}
               </h1>
-              <p className="mt-0.5 text-xl font-bold tabular-nums">{formatCents(product.priceCents)}</p>
+              <p className="mt-0.5 text-xl font-bold tabular-nums">{formatCents(product.priceCents, locale)}</p>
             </div>
 
             {product.description && <p className="whitespace-pre-line text-sm text-site-fg-2">{product.description}</p>}
@@ -167,7 +163,9 @@ export default function ProductPage() {
                 </div>
                 <p className="text-[13px] text-site-fg-2">
                   <strong className="text-site-fg">
-                    {pro ? `Le conseil ${deName(pro)} :` : "Le conseil du salon :"}
+                    {pro
+                      ? t(startsWithVowel(pro) ? "tipNamedVowel" : "tipNamed", { name: pro })
+                      : t("tipSalon")}
                   </strong>{" "}
                   {product.tip}
                 </p>
@@ -176,22 +174,22 @@ export default function ProductPage() {
 
             {soldOut ? (
               <p className="rounded-[14px] border border-site-border px-3.5 py-3 text-sm text-site-fg-2">
-                Ce produit est en rupture de stock pour le moment.
+                {t("soldOut")}
               </p>
             ) : (
               <div role="radiogroup" aria-labelledby="pickup-title" className="flex flex-col gap-2">
                 <p id="pickup-title" className="text-sm font-semibold">
-                  Comment le récupérer ?
+                  {t("pickupQuestion")}
                 </p>
                 {MODES.map((m) => {
-                  const checked = m.id === mode;
+                  const checked = m === mode;
                   return (
                     <button
-                      key={m.id}
+                      key={m}
                       type="button"
                       role="radio"
                       aria-checked={checked}
-                      onClick={() => setMode(m.id)}
+                      onClick={() => setMode(m)}
                       className={cn(
                         "flex min-h-14 items-center gap-3 rounded-[14px] px-3.5 py-2 text-left transition-colors",
                         checked ? "border-2 border-site-accent bg-site-surface-2" : "border border-site-border bg-site-bg",
@@ -207,8 +205,8 @@ export default function ProductPage() {
                         <span className={cn("size-2.5 rounded-full", checked && "bg-site-accent")} />
                       </span>
                       <span className="flex flex-col">
-                        <span className="text-sm font-semibold">{m.label}</span>
-                        <span className="text-xs text-site-muted">{m.hint}</span>
+                        <span className="text-sm font-semibold">{t(`modes.${m}.label`)}</span>
+                        <span className="text-xs text-site-muted">{t(`modes.${m}.hint`)}</span>
                       </span>
                     </button>
                   );
@@ -219,10 +217,10 @@ export default function ProductPage() {
 
           <WebBookingStepActions>
             <div className="flex items-center gap-3">
-              <div role="group" aria-label="Quantité" className="flex shrink-0 items-center rounded-full border border-site-border-strong">
+              <div role="group" aria-label={t("quantity")} className="flex shrink-0 items-center rounded-full border border-site-border-strong">
                 <button
                   type="button"
-                  aria-label="Retirer un"
+                  aria-label={t("decrease")}
                   disabled={soldOut || qty <= 1}
                   onClick={() => setQuantity(Math.max(1, qty - 1))}
                   className="grid h-12 w-11 place-items-center disabled:opacity-40"
@@ -234,7 +232,7 @@ export default function ProductPage() {
                 </span>
                 <button
                   type="button"
-                  aria-label="Ajouter un"
+                  aria-label={t("increase")}
                   disabled={soldOut || qty >= maxQuantity}
                   onClick={() => setQuantity(Math.min(maxQuantity, qty + 1))}
                   className="grid h-12 w-11 place-items-center disabled:opacity-40"
@@ -243,7 +241,7 @@ export default function ProductPage() {
                 </button>
               </div>
               <WebBookingCta type="button" disabled={soldOut} onClick={handleCta} className="flex-1">
-                {mode === "rdv" ? `Ajouter au rendez-vous · ${total}` : `Commander · ${total}`}
+                {mode === "rdv" ? t("addToAppointment", { total }) : t("order", { total })}
               </WebBookingCta>
             </div>
           </WebBookingStepActions>

@@ -1,1 +1,151 @@
-{}
+{
+  "metadata": {
+    "fallbackTitle": "Salon de beauté",
+    "activityFallback": "beauté",
+    "title": "{name} · {activity}",
+    "titleInCity": "{name} · {activity} à {city}",
+    "discover": "Découvrez les prestations de {name}.",
+    "discoverInCity": "Découvrez les prestations de {name} à {city}.",
+    "bookOnline": "Réservez en ligne avec korí : confirmation immédiate et rappel avant le rendez-vous.",
+    "activities": {
+      "HAIRDRESSER": "Coiffure",
+      "BARBER": "Barbier",
+      "MANICURIST": "Manucure",
+      "SPA": "Spa",
+      "BEAUTY": "Institut de beauté"
+    }
+  },
+  "salonTypes": {
+    "HAIRDRESSER": "Coiffure",
+    "BARBER": "Barbier",
+    "MANICURIST": "Manucure",
+    "NAIL_SALON": "Salon de manucure",
+    "SPA": "Spa",
+    "BEAUTY": "Institut de beauté",
+    "MAQUILLAGE": "Maquillage",
+    "CILS": "Cils & sourcils",
+    "BODY_CARE": "Soins du corps"
+  },
+  "page": {
+    "loading": "Chargement du salon...",
+    "notFound": "Salon non trouvé",
+    "loadError": "Erreur lors du chargement du salon",
+    "notFoundDescription": "Ce salon n'existe pas",
+    "backHome": "Retour à l'accueil"
+  },
+  "tabs": {
+    "ariaLabel": "Sections du profil",
+    "services": "Prestations",
+    "shop": "Boutique",
+    "reviews": "Avis",
+    "about": "À propos",
+    "gallery": "Galerie"
+  },
+  "header": {
+    "reviewCount": "{count} avis",
+    "workAlt": "Réalisations de {name}",
+    "bannerAlt": "Bannière de {name}",
+    "emptyWorkLabel": "Photos de réalisations",
+    "emptyWorkHint": "Ajoutez des photos depuis l'app korí",
+    "emptyBannerLabel": "Image de bannière",
+    "emptyBannerHint": "Photo du salon · format paysage, 1200 × 600 px",
+    "emptyCompactHint": "Format paysage ou carré · jusqu'à 10 photos"
+  },
+  "carousel": {
+    "roleDescription": "carrousel",
+    "slideRoleDescription": "diapositive",
+    "photo": "Photo {index}"
+  },
+  "avatar": {
+    "logoAlt": "Logo {name}"
+  },
+  "services": {
+    "title": "Prestations",
+    "otherCategory": "Autres prestations",
+    "empty": "Aucune prestation réservable en ligne pour le moment.",
+    "categoriesAria": "Catégories",
+    "all": "Tout",
+    "enlargePhoto": "Agrandir la photo de {name}",
+    "fromPrice": "dès {price}",
+    "book": "Réserver",
+    "bookAria": "Réserver {name}",
+    "hideOptions": "Masquer",
+    "showOptions": "Options",
+    "pricesByOption": "Prix selon la formule",
+    "optionFallback": "Option {index}",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} h",
+    "durationHoursMinutes": "{hours} h {minutes}"
+  },
+  "reviews": {
+    "verifiedCount": "{count} avis vérifiés · clientes korí",
+    "noComment": "Pas encore de commentaire écrit.",
+    "anonymous": "Client·e",
+    "today": "aujourd'hui",
+    "daysAgo": "il y a {count} j",
+    "monthsAgo": "il y a {count} mois",
+    "yearsAgo": "il y a {count, plural, one {# an} other {# ans}}"
+  },
+  "about": {
+    "title": "À propos",
+    "homeService": "Service à domicile disponible",
+    "addressHidden": "L'adresse exacte vous est communiquée après la réservation."
+  },
+  "hours": {
+    "title": "Heures d'ouverture",
+    "openClosesAt": "Ouvert · ferme à {time}",
+    "closedNow": "Fermé en ce moment",
+    "closed": "Fermé",
+    "slotsHint": "Les créneaux disponibles s'affichent au moment de réserver.",
+    "days": {
+      "monday": "Lundi",
+      "tuesday": "Mardi",
+      "wednesday": "Mercredi",
+      "thursday": "Jeudi",
+      "friday": "Vendredi",
+      "saturday": "Samedi",
+      "sunday": "Dimanche"
+    }
+  },
+  "gallery": {
+    "title": "Mes réalisations",
+    "enlarge": "Agrandir la photo {index}",
+    "tapHint": "Touchez une photo pour l'agrandir."
+  },
+  "lightbox": {
+    "previous": "Photo précédente",
+    "next": "Photo suivante",
+    "close": "Fermer"
+  },
+  "footer": {
+    "poweredBy": "Propulsé par",
+    "createPage": "Créez votre page avec korí"
+  },
+  "navbar": {
+    "homeAria": "Korí — accueil",
+    "navAria": "Navigation salon",
+    "support": "Support",
+    "myAppointments": "Mes rendez-vous",
+    "mySpace": "Mon espace",
+    "signIn": "Se connecter",
+    "openMenu": "Ouvrir le menu",
+    "menu": "Menu"
+  },
+  "servicePage": {
+    "loading": "Chargement...",
+    "notFound": "Service non trouvé",
+    "loadError": "Erreur de chargement",
+    "notFoundDescription": "Ce service n'existe pas ou n'est plus disponible.",
+    "backToSalon": "Retour au salon",
+    "service": "Prestation",
+    "feesAndTaxes": "Frais de réservation et taxes",
+    "calculating": "Calcul",
+    "total": "Total",
+    "payNow": "À payer maintenant ({percent} %)",
+    "paymentNote": "La prestation est réglée au salon le jour du rendez-vous (sauf indication contraire). Le paiement en ligne couvre uniquement les frais de réservation et les taxes associées.",
+    "duration": "Durée indicative : {hours} h",
+    "bookOnline": "Réserver en ligne",
+    "downloadApp": "Télécharger l'application",
+    "bookHint": "Réservez sur le web ou depuis l'application mobile"
+  }
+}

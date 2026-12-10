@@ -1,16 +1,18 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 import type { OpeningHours } from "../types";
 
-const DAYS: Array<{ key: keyof OpeningHours; fr: string; en: string; jsDay: number }> = [
-  { key: "monday", fr: "Lundi", en: "Monday", jsDay: 1 },
-  { key: "tuesday", fr: "Mardi", en: "Tuesday", jsDay: 2 },
-  { key: "wednesday", fr: "Mercredi", en: "Wednesday", jsDay: 3 },
-  { key: "thursday", fr: "Jeudi", en: "Thursday", jsDay: 4 },
-  { key: "friday", fr: "Vendredi", en: "Friday", jsDay: 5 },
-  { key: "saturday", fr: "Samedi", en: "Saturday", jsDay: 6 },
-  { key: "sunday", fr: "Dimanche", en: "Sunday", jsDay: 0 },
+/** Libellés : `salon.hours.days.<key>`. */
+const DAYS: Array<{ key: keyof OpeningHours; jsDay: number }> = [
+  { key: "monday", jsDay: 1 },
+  { key: "tuesday", jsDay: 2 },
+  { key: "wednesday", jsDay: 3 },
+  { key: "thursday", jsDay: 4 },
+  { key: "friday", jsDay: 5 },
+  { key: "saturday", jsDay: 6 },
+  { key: "sunday", jsDay: 0 },
 ];
 
 /** Jour (0–6) et heure « HH:MM » courants dans le fuseau du salon. */
@@ -47,14 +49,13 @@ export function salonHasHours(openingHours?: OpeningHours): boolean {
 export function SalonHours({
   openingHours,
   timezone,
-  isEn,
   className,
 }: {
   openingHours?: OpeningHours;
   timezone?: string;
-  isEn: boolean;
   className?: string;
 }) {
+  const t = useTranslations("salon.hours");
   if (!salonHasHours(openingHours)) return null;
   const hours = openingHours!;
 
@@ -71,7 +72,7 @@ export function SalonHours({
           className="font-site-display text-xl font-bold"
           style={{ textTransform: "var(--site-display-transform)" as never }}
         >
-          {isEn ? "Opening hours" : "Heures d'ouverture"}
+          {t("title")}
         </h2>
         {now && (
           <span
@@ -81,11 +82,7 @@ export function SalonHours({
             )}
           >
             <span className={cn("size-2 rounded-full", isOpenNow ? "bg-site-accent" : "bg-site-border-strong")} />
-            {isOpenNow
-              ? `${isEn ? "Open · closes at" : "Ouvert · ferme à"} ${todayHours!.close}`
-              : isEn
-                ? "Closed right now"
-                : "Fermé en ce moment"}
+            {isOpenNow ? t("openClosesAt", { time: todayHours!.close }) : t("closedNow")}
           </span>
         )}
       </div>
@@ -103,14 +100,14 @@ export function SalonHours({
                 isToday ? "font-semibold text-site-accent" : open ? "text-site-fg" : "text-site-muted",
               )}
             >
-              <span>{isEn ? d.en : d.fr}</span>
-              <span className="tabular-nums">{open ? `${h!.open} – ${h!.close}` : isEn ? "Closed" : "Fermé"}</span>
+              <span>{t(`days.${d.key}`)}</span>
+              <span className="tabular-nums">{open ? `${h!.open} – ${h!.close}` : t("closed")}</span>
             </li>
           );
         })}
       </ul>
       <p className="text-[13px] text-site-muted">
-        {isEn ? "Available slots are shown when you book." : "Les créneaux disponibles s'affichent au moment de réserver."}
+        {t("slotsHint")}
       </p>
     </section>
   );

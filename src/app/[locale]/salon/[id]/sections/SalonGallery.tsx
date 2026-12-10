@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ServicePhotoLightbox } from "../components/ServicePhotoLightbox";
 import type { PublicSalon } from "../types";
 
 /** Onglet Galerie (maquette) : grille 3 colonnes des photos du salon, agrandissement au clic. */
-export function SalonGallery({ salon, isEn }: { salon: PublicSalon; isEn: boolean }) {
+export function SalonGallery({ salon }: { salon: PublicSalon }) {
+  const t = useTranslations("salon.gallery");
   const photos = (salon.photos ?? []).filter((p) => p.url);
   const [open, setOpen] = useState(false);
   const [startIndex, setStartIndex] = useState(0);
@@ -22,7 +24,7 @@ export function SalonGallery({ salon, isEn }: { salon: PublicSalon; isEn: boolea
         className="font-site-display text-[22px] font-bold"
         style={{ textTransform: "var(--site-display-transform)" as never }}
       >
-        {isEn ? "Our work" : "Mes réalisations"}
+        {t("title")}
       </h2>
       <ul className="grid grid-cols-3 gap-1 md:grid-cols-4 md:gap-2">
         {photos.map((photo, i) => (
@@ -33,7 +35,7 @@ export function SalonGallery({ salon, isEn }: { salon: PublicSalon; isEn: boolea
                 setStartIndex(i);
                 setOpen(true);
               }}
-              aria-label={isEn ? `Enlarge photo ${i + 1}` : `Agrandir la photo ${i + 1}`}
+              aria-label={t("enlarge", { index: i + 1 })}
               className="relative block aspect-square w-full overflow-hidden rounded-[10px] bg-site-media"
             >
               <Image
@@ -48,9 +50,9 @@ export function SalonGallery({ salon, isEn }: { salon: PublicSalon; isEn: boolea
         ))}
       </ul>
       <p className="text-[13px] text-site-muted">
-        {isEn ? "Tap a photo to enlarge it." : "Touchez une photo pour l'agrandir."}
+        {t("tapHint")}
       </p>
-      <ServicePhotoLightbox open={open} onClose={() => setOpen(false)} photos={ordered} title={salon.name} isEn={isEn} />
+      <ServicePhotoLightbox open={open} onClose={() => setOpen(false)} photos={ordered} title={salon.name} />
     </section>
   );
 }

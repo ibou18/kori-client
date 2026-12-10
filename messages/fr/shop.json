@@ -1,1 +1,97 @@
-{}
+{
+  "salonShop": {
+    "title": "Boutique",
+    "intro": "Les soins utilisés au salon. À récupérer pendant votre rendez-vous ou sur place.",
+    "introNamed": "Les soins que {name} utilise au salon. À récupérer pendant votre rendez-vous ou sur place.",
+    "introNamedVowel": "Les soins qu''{name} utilise au salon. À récupérer pendant votre rendez-vous ou sur place.",
+    "pickupTitle": "Retrait au salon",
+    "pickupHint": "Payé en ligne, prêt à votre arrivée"
+  },
+  "teaser": {
+    "aria": "Produits recommandés",
+    "title": "Les produits du salon",
+    "titleNamed": "Les produits de {name}",
+    "titleNamedVowel": "Les produits d''{name}",
+    "seeShop": "Voir la boutique",
+    "description": "Utilisés au salon. Ajoutez-les à votre rendez-vous, ils vous attendront sur place."
+  },
+  "card": {
+    "add": "Ajouter",
+    "added": "Ajouté",
+    "addAria": "Ajouter {name} au panier",
+    "removeAria": "Retirer {name} du panier"
+  },
+  "cartBar": {
+    "count": "{count, plural, one {# produit} other {# produits}}",
+    "pickup": "{total} · à récupérer au salon",
+    "bookWith": "Réserver avec"
+  },
+  "pageHeader": {
+    "back": "Retour"
+  },
+  "product": {
+    "unavailable": "Ce produit n'est plus disponible.",
+    "backToShop": "Retour à la boutique",
+    "recommendedBy": "Recommandé par {name}",
+    "photoOf": "Photo {index} sur {count}",
+    "tipSalon": "Le conseil du salon :",
+    "tipNamed": "Le conseil de {name} :",
+    "tipNamedVowel": "Le conseil d''{name} :",
+    "soldOut": "Ce produit est en rupture de stock pour le moment.",
+    "pickupQuestion": "Comment le récupérer ?",
+    "modes": {
+      "rdv": {
+        "label": "Pendant mon rendez-vous",
+        "hint": "Ajouté à votre réservation, prêt à votre arrivée"
+      },
+      "seul": {
+        "label": "Retrait au salon sans rendez-vous",
+        "hint": "Payé en ligne, à récupérer aux heures d'ouverture du salon"
+      }
+    },
+    "quantity": "Quantité",
+    "decrease": "Retirer un",
+    "increase": "Ajouter un",
+    "addToAppointment": "Ajouter au rendez-vous · {total}",
+    "order": "Commander · {total}"
+  },
+  "order": {
+    "titleOrder": "Votre commande",
+    "titleDetails": "Vos coordonnées",
+    "quantityPrice": "Qté {quantity} · {price}",
+    "pickupTitle": "Retrait au salon sans rendez-vous",
+    "pickupDescription": "Le salon prépare votre commande ; vous la récupérez aux heures d'ouverture.",
+    "pickupDescriptionWithAddress": "Le salon prépare votre commande ; vous la récupérez aux heures d'ouverture, {address}.",
+    "notesLabel": "Une précision pour le salon ? <muted>(facultatif)</muted>",
+    "payNowLabel": "À payer maintenant",
+    "taxNote": "Prix toutes taxes comprises, fixé par le salon.",
+    "pay": "Payer {total}",
+    "securePayment": "Paiement sécurisé et chiffré par Stripe"
+  },
+  "confirmation": {
+    "titleConfirmed": "Commande confirmée",
+    "titleOrder": "Votre commande",
+    "notFoundTitle": "Commande introuvable",
+    "notFoundText": "Si vous venez de payer, vous recevrez une confirmation par email.",
+    "confirmingTitle": "Confirmation du paiement…",
+    "confirmingText": "Nous attendons la confirmation de Stripe, cela prend quelques secondes.",
+    "verifyingTitle": "Paiement en cours de vérification",
+    "verifyingText": "Nous n'avons pas encore reçu la confirmation de Stripe. Si un débit apparaît sur votre compte, votre commande sera confirmée par email.",
+    "paidTitle": "C'est payé !",
+    "paidText": "Le salon prépare votre commande. Présentez-vous aux heures d'ouverture pour la récupérer.",
+    "toPickUp": "À récupérer au salon",
+    "paid": "Payé",
+    "totalPaid": "Total payé",
+    "backToSalon": "Retour au salon"
+  },
+  "errors": {
+    "fallback": "Une erreur est survenue. Réessayez.",
+    "PRODUCT_NOT_AVAILABLE": "Un des produits n'est plus disponible. Retirez-le de votre panier.",
+    "PRODUCT_OUT_OF_STOCK": "Un des produits n'est plus en stock en quantité suffisante.",
+    "PRODUCT_QUANTITY_TOO_HIGH": "Quantité trop élevée pour un des produits (20 maximum).",
+    "PRODUCT_SALES_UNAVAILABLE": "Ce salon ne vend pas de produits en ligne pour le moment.",
+    "PRODUCT_ORDER_EMPTY": "Votre panier est vide.",
+    "SALON_CONNECT_UNAVAILABLE": "Ce salon ne peut pas encaisser de paiement pour le moment. Réessayez plus tard.",
+    "PRODUCT_ORDER_NOT_PAYABLE": "Cette commande n'est plus en attente de paiement."
+  }
+}

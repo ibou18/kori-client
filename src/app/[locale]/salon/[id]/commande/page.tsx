@@ -7,10 +7,11 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ClientQuickAuthPanel } from "../components/web-booking/ClientQuickAuthPanel";
 import { WebBookingCta, WebBookingStepActions } from "../components/web-booking/WebBookingStepActions";
-import { formatCents, productMeta, readApiError, type PublicProductDetail } from "../shop";
+import { formatCents, productErrorMessages, productMeta, readApiError, type PublicProductDetail } from "../shop";
 import { ShopPageCard, ShopPageHeader } from "../shop/ShopPageHeader";
 import { useSalonPublic } from "../shop/useSalonPublic";
 import { formatSalonAddress } from "../types";
@@ -29,6 +30,7 @@ export default function ProductOrderPage() {
   const productId = search.get("produit") ?? "";
   const requestedQty = Math.max(1, Math.min(20, Number(search.get("qte")) || 1));
   const productHref = `/${locale}/salon/${salonId}/produit/${productId}`;
+  const t = useTranslations("shop");
 
   const { status } = useSession();
   const authenticated = status === "authenticated";
@@ -52,7 +54,7 @@ export default function ProductOrderPage() {
 
   const qty = product?.stockQuantity != null ? Math.min(requestedQty, product.stockQuantity) : requestedQty;
   const totalCents = (product?.priceCents ?? 0) * qty;
-  const summary = product ? { label: `${product.name} × ${qty}`, price: formatCents(totalCents) } : null;
+  const summary = product ? { label: `${product.name} × ${qty}`, price: formatCents(totalCents, locale) } : null;
   const salonName = salon?.name ?? product?.salon.name ?? "";
 
   const pay = async () => {
@@ -77,7 +79,7 @@ export default function ProductOrderPage() {
       if (!url) throw new Error("Paiement indisponible");
       window.location.href = url;
     } catch (e) {
-      setError(readApiError(e).message);
+      setError(readApiError(e, productErrorMessages((code) => t(`errors.${code}`)), t("errors.fallback")).message);
       setPaying(false);
     }
   };
@@ -92,9 +94,9 @@ export default function ProductOrderPage() {
   } else if (!product || product.salon.id !== salonId || !product.inStock) {
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 px-5 py-20 text-center">
-        <p className="text-site-fg-2">Ce produit n&apos;est plus disponible.</p>
+        <p className="text-site-fg-2">{t("product.unavailable")}</p>
         <Link href={`/${locale}/salon/${salonId}#boutique`} className="font-semibold underline underline-offset-2">
-          Retour à la boutique
+          {t("product.backToShop")}
         </Link>
       </div>
     );
@@ -112,26 +114,29 @@ export default function ProductOrderPage() {
               <p className="truncate font-semibold">{product.name}</p>
               {productMeta(product) && <p className="truncate text-[13px] text-site-muted">{productMeta(product)}</p>}
               <p className="text-[13px] text-site-fg-2">
-                Qté {qty} · {formatCents(product.priceCents)}
+                {t("order.quantityPrice", { quantity: qty, price: formatCents(product.priceCents, locale) })}
               </p>
             </div>
-            <span className="shrink-0 pr-1.5 font-bold tabular-nums">{formatCents(totalCents)}</span>
+            <span className="shrink-0 pr-1.5 font-bold tabular-nums">{formatCents(totalCents, locale)}</span>
           </div>
 
           <div className="flex items-start gap-3 rounded-2xl bg-site-surface-2 px-4 py-3.5 text-sm">
             <Store className="mt-0.5 size-5 shrink-0" aria-hidden />
             <div className="flex flex-col gap-0.5">
-              <p className="font-semibold">Retrait au salon sans rendez-vous</p>
+              <p className="font-semibold">{t("order.pickupTitle")}</p>
               <p className="text-site-fg-2">
-                Le salon prépare votre commande ; vous la récupérez aux heures d&apos;ouverture
-                {formatSalonAddress(salon?.address) ? `, ${formatSalonAddress(salon?.address)}` : ""}.
+                {formatSalonAddress(salon?.address)
+                  ? t("order.pickupDescriptionWithAddress", { address: formatSalonAddress(salon?.address) })
+                  : t("order.pickupDescription")}
               </p>
             </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="order-notes" className="text-sm font-medium">
-              Une précision pour le salon ? <span className="font-normal text-site-muted">(facultatif)</span>
+              {t.rich("order.notesLabel", {
+                muted: (chunks) => <span className="font-normal text-site-muted">{chunks}</span>,
+              })}
             </label>
             <textarea
               id="order-notes"
@@ -144,21 +149,21 @@ export default function ProductOrderPage() {
           </div>
 
           <div className="flex items-baseline justify-between border-t border-site-border pt-3">
-            <span className="text-base font-bold">À payer maintenant</span>
-            <span className="text-lg font-bold tabular-nums">{formatCents(totalCents)}</span>
+            <span className="text-base font-bold">{t("order.payNowLabel")}</span>
+            <span className="text-lg font-bold tabular-nums">{formatCents(totalCents, locale)}</span>
           </div>
-          <p className="-mt-3 text-[13px] text-site-muted">Prix toutes taxes comprises, fixé par le salon.</p>
+          <p className="-mt-3 text-[13px] text-site-muted">{t("order.taxNote")}</p>
 
           {error && <p className="rounded-xl border border-site-danger-border bg-site-danger-bg px-3 py-2 text-sm text-site-danger">{error}</p>}
         </div>
 
         <WebBookingStepActions>
           <WebBookingCta type="button" disabled={paying} onClick={pay}>
-            {paying ? <Loader2 className="size-5 animate-spin" /> : `Payer ${formatCents(totalCents)}`}
+            {paying ? <Loader2 className="size-5 animate-spin" /> : t("order.pay", { total: formatCents(totalCents, locale) })}
           </WebBookingCta>
           <p className="flex items-center justify-center gap-1.5 text-xs text-site-muted">
             <Lock className="size-3.5" />
-            Paiement sécurisé et chiffré par Stripe
+            {t("order.securePayment")}
           </p>
         </WebBookingStepActions>
       </>
@@ -170,7 +175,7 @@ export default function ProductOrderPage() {
       <ShopPageCard>
         <ShopPageHeader
           salonName={salonName}
-          title={authenticated || !product ? "Votre commande" : "Vos coordonnées"}
+          title={authenticated || !product ? t("order.titleOrder") : t("order.titleDetails")}
           backHref={productHref}
         />
         {body}
