@@ -1,0 +1,157 @@
+{
+  "page": {
+    "title": "My shop",
+    "noSalon": "No salon is linked to your account.",
+    "description": "Sell your products on your korí page: clients pay online and pick them up at the salon.",
+    "viewShop": "View my shop",
+    "addProduct": "Add a product",
+    "notVisible": {
+      "title": "Your shop isn't visible to clients yet",
+      "body": "Products are paid online and paid out to your account: first turn on online payments. You can already set up your catalogue here.",
+      "cta": "Set up online payments →"
+    },
+    "tabs": {
+      "products": "Products ({count})",
+      "orders": "Orders"
+    },
+    "empty": {
+      "title": "No products yet",
+      "body": "Shampoo, oil, satin bonnet… add the products you use at the salon."
+    },
+    "badges": {
+      "inactive": "Off sale",
+      "outOfStock": "Out of stock",
+      "onSale": "On sale",
+      "stock": "Stock: {count}",
+      "noPhoto": "No photo"
+    },
+    "editAria": "Edit {name}",
+    "deleteAria": "Delete {name}",
+    "deleteDialog": {
+      "title": "Delete “{name}”?",
+      "description": "If it has already been ordered, it's only taken off sale: the order history is kept and you can put it back on sale.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    }
+  },
+  "orders": {
+    "status": {
+      "pendingPayment": "Awaiting payment",
+      "paid": "Paid — to prepare",
+      "readyForPickup": "Ready",
+      "pickedUp": "Handed over",
+      "cancelled": "Abandoned",
+      "refunded": "Refunded"
+    },
+    "filters": {
+      "all": "All",
+      "paid": "To prepare",
+      "readyForPickup": "Ready",
+      "pickedUp": "Handed over",
+      "refunded": "Refunded"
+    },
+    "empty": "No orders yet.",
+    "clientFallback": "Client",
+    "withBooking": "With the appointment on {date}",
+    "pickup": "Pickup without an appointment · paid on {date}",
+    "clientNote": "Client note: ",
+    "summary": "Paid {subtotal} · korí commission {commission} · <strong>you receive {amount}</strong>",
+    "actions": {
+      "markReady": "Mark as ready",
+      "pickedUp": "Handed to client",
+      "cancelRefund": "Cancel and refund"
+    },
+    "cancelDialog": {
+      "title": "Cancel this order?",
+      "description": "The client gets a full refund ({amount}) and the stock is restored. This can't be undone.",
+      "bookingNotCancelled": "The linked appointment isn't cancelled.",
+      "keep": "Keep the order",
+      "confirm": "Cancel and refund"
+    }
+  },
+  "form": {
+    "titleEdit": "Edit product",
+    "titleCreate": "New product",
+    "description": "Price including taxes: it's the amount the client pays. korí keeps its commission on each sale.",
+    "name": {
+      "label": "Product name",
+      "placeholder": "Strengthening scalp oil"
+    },
+    "price": {
+      "label": "Price (incl. taxes, $)",
+      "placeholder": "24.00"
+    },
+    "size": {
+      "label": "Size",
+      "hint": "E.g. 30 ml, 250 g"
+    },
+    "category": {
+      "label": "Category",
+      "hint": "E.g. Scalp care, Accessory"
+    },
+    "descriptionField": {
+      "label": "Description"
+    },
+    "tip": {
+      "label": "Your tip",
+      "hint": "Shown on the product page: “Tip from …”",
+      "placeholder": "A few drops along the parts, twice a week"
+    },
+    "stock": {
+      "track": "Track stock",
+      "label": "Quantity in stock",
+      "untracked": "Stock not tracked: the product is always available. Turn on tracking so it goes out of stock automatically."
+    },
+    "services": {
+      "legend": "Suggested with these services",
+      "hint": "Suggested to clients while they book these services (“Often bought with …”)."
+    },
+    "isActive": "On sale on my page",
+    "photos": {
+      "title": "Photos",
+      "main": "Main photo",
+      "delete": "Delete photo",
+      "sending": "Uploading…",
+      "toSave": "Not saved yet",
+      "removePending": "Remove this photo",
+      "add": "Add photos",
+      "hint": "PNG, JPG or WebP, 5 MB max, up to {max} photos. The first one is the main photo. New photos are uploaded with the product when you save.",
+      "limit": "{max} photos max per product."
+    },
+    "cancel": "Cancel",
+    "savingWithPhotos": "Saving and uploading {count, plural, =1 {# photo} other {# photos}}…",
+    "saving": "Saving…",
+    "save": "Save",
+    "create": "Create product"
+  },
+  "validation": {
+    "nameRequired": "Name is required.",
+    "priceInvalid": "Invalid price (e.g. 24.00).",
+    "stockInvalid": "Enter a whole number (0 or more).",
+    "photoType": "“{name}”: format not accepted (PNG, JPG or WebP).",
+    "photoSize": "“{name}”: 5 MB max.",
+    "photoErrorsOne": "Product saved, but one photo couldn't be added: {detail}.",
+    "photoErrorsMany": "Product saved, but {count} photos couldn't be added: {detail}."
+  },
+  "toasts": {
+    "productAdded": "Product added",
+    "productSaved": "Product saved",
+    "productDeactivated": "Product already ordered: it's been taken off sale (history is kept).",
+    "productDeleted": "Product deleted",
+    "orderReady": "Order marked ready: the client can come pick it up",
+    "orderPickedUp": "Order handed to client",
+    "orderCancelled": "Order cancelled, the client gets a full refund"
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "invalidPrice": "Invalid price: enter an amount greater than 0.",
+    "invalidStock": "Invalid stock: enter a positive whole number.",
+    "invalidServices": "One of the selected services doesn't belong to your salon.",
+    "photoTooLarge": "Photo too large (5 MB max).",
+    "photoInvalidType": "Format not accepted: PNG, JPG or WebP.",
+    "photoLimitReached": "6 photos max per product.",
+    "orderInvalidStatus": "Action not possible: the order's status has changed. Reload the page.",
+    "orderNotCancellable": "Order already handed to the client: it can no longer be cancelled here.",
+    "salonUpdateForbidden": "Only the salon owner can manage the shop."
+  }
+}

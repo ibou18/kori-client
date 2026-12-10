@@ -8,17 +8,18 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AlertTriangle, Edit2, ExternalLink, Loader2, Package, Plus, Trash2 } from "lucide-react";
 import { useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { OrdersPanel } from "./OrdersPanel";
 import { ProductFormDialog } from "./ProductFormDialog";
 import type { AdminProduct } from "./types";
 import { useAdminProductOrders, useAdminProducts, useProductMutations } from "./useShopAdmin";
+import { intlLocale } from "@/i18n/format";
 
-const cad = (cents: number) =>
-  new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(cents / 100);
+const cad = (cents: number, locale: string) =>
+  new Intl.NumberFormat(intlLocale(locale), { style: "currency", currency: "CAD" }).format(cents / 100);
 
 /**
  * Espace pro — Ma boutique (kori-server docs/PRODUCT_SALES.md) : catalogue de
@@ -27,8 +28,8 @@ const cad = (cents: number) =>
  */
 export default function MaBoutiquePage() {
   const { data: session } = useSession();
-  const params = useParams();
-  const locale = (params.locale as string) || "fr";
+  const locale = useLocale();
+  const t = useTranslations("proShop.page");
   const salonId = (session?.user as { salonId?: string } | undefined)?.salonId ?? "";
 
   const { data, isLoading } = useAdminProducts(salonId);
@@ -61,27 +62,27 @@ export default function MaBoutiquePage() {
 
   if (!salonId) {
     return (
-      <PageWrapper title="Ma boutique">
-        <p className="text-sm text-muted-foreground">Aucun salon associé à votre compte.</p>
+      <PageWrapper title={t("title")}>
+        <p className="text-sm text-muted-foreground">{t("noSalon")}</p>
       </PageWrapper>
     );
   }
 
   return (
     <PageWrapper
-      title="Ma boutique"
-      description="Vendez vos produits sur votre page korí : vos clients les paient en ligne et les récupèrent au salon."
+      title={t("title")}
+      description={t("description")}
       actions={
         <div className="flex gap-2">
           <Button variant="outline" asChild>
             <Link href={`/${locale}/salon/${salonId}#boutique`} target="_blank">
               <ExternalLink className="mr-2 size-4" />
-              Voir ma boutique
+              {t("viewShop")}
             </Link>
           </Button>
           <Button onClick={openCreate}>
             <Plus className="mr-2 size-4" />
-            Ajouter un produit
+            {t("addProduct")}
           </Button>
         </div>
       }
@@ -90,16 +91,13 @@ export default function MaBoutiquePage() {
         <div className="mb-6 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
           <AlertTriangle className="mt-0.5 size-5 shrink-0" />
           <div className="flex flex-col gap-1">
-            <p className="font-semibold">Votre boutique n&apos;est pas encore visible par vos clients</p>
-            <p>
-              Les produits sont payés en ligne et versés sur votre compte : activez d&apos;abord l&apos;encaissement en
-              ligne. Vous pouvez déjà préparer votre catalogue ici.
-            </p>
+            <p className="font-semibold">{t("notVisible.title")}</p>
+            <p>{t("notVisible.body")}</p>
             <Link
               href={`/${locale}/admin/encaissement`}
               className="mt-1 inline-flex w-fit items-center gap-1 font-semibold underline-offset-2 hover:underline"
             >
-              Configurer l&apos;encaissement en ligne →
+              {t("notVisible.cta")}
             </Link>
           </div>
         </div>
@@ -107,9 +105,9 @@ export default function MaBoutiquePage() {
 
       <Tabs defaultValue="produits">
         <TabsList>
-          <TabsTrigger value="produits">Produits ({products.length})</TabsTrigger>
+          <TabsTrigger value="produits">{t("tabs.products", { count: products.length })}</TabsTrigger>
           <TabsTrigger value="commandes">
-            Commandes
+            {t("tabs.orders")}
             {toPrepare.length > 0 && (
               <Badge variant="warning" className="ml-2 px-1.5 py-0">
                 {toPrepare.length}
@@ -127,14 +125,12 @@ export default function MaBoutiquePage() {
             <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed py-14 text-center">
               <Package className="size-8 text-muted-foreground" />
               <div>
-                <p className="font-medium">Aucun produit pour le moment</p>
-                <p className="text-sm text-muted-foreground">
-                  Shampoing, huile, bonnet en satin… ajoutez les produits que vous utilisez au salon.
-                </p>
+                <p className="font-medium">{t("empty.title")}</p>
+                <p className="text-sm text-muted-foreground">{t("empty.body")}</p>
               </div>
               <Button onClick={openCreate}>
                 <Plus className="mr-2 size-4" />
-                Ajouter un produit
+                {t("addProduct")}
               </Button>
             </div>
           ) : (
@@ -153,26 +149,26 @@ export default function MaBoutiquePage() {
                     <p className="truncate text-xs text-muted-foreground">
                       {[product.category, product.size].filter(Boolean).join(" · ") || "—"}
                     </p>
-                    <p className="text-sm font-semibold tabular-nums">{cad(product.priceCents)}</p>
+                    <p className="text-sm font-semibold tabular-nums">{cad(product.priceCents, locale)}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {!product.isActive ? (
-                        <Badge variant="outline">Retiré de la vente</Badge>
+                        <Badge variant="outline">{t("badges.inactive")}</Badge>
                       ) : !product.inStock ? (
-                        <Badge variant="destructive">Rupture</Badge>
+                        <Badge variant="destructive">{t("badges.outOfStock")}</Badge>
                       ) : (
-                        <Badge variant="success">En vente</Badge>
+                        <Badge variant="success">{t("badges.onSale")}</Badge>
                       )}
                       {product.stockQuantity !== null && (
-                        <Badge variant="secondary">Stock : {product.stockQuantity}</Badge>
+                        <Badge variant="secondary">{t("badges.stock", { count: String(product.stockQuantity) })}</Badge>
                       )}
-                      {product.photos.length === 0 && <Badge variant="warning">Sans photo</Badge>}
+                      {product.photos.length === 0 && <Badge variant="warning">{t("badges.noPhoto")}</Badge>}
                     </div>
                   </div>
                   <div className="flex shrink-0 flex-col gap-1">
-                    <Button size="icon" variant="ghost" aria-label={`Modifier ${product.name}`} onClick={() => openEdit(product.id)}>
+                    <Button size="icon" variant="ghost" aria-label={t("editAria", { name: product.name })} onClick={() => openEdit(product.id)}>
                       <Edit2 className="size-4" />
                     </Button>
-                    <Button size="icon" variant="ghost" aria-label={`Supprimer ${product.name}`} onClick={() => setDeleting(product)}>
+                    <Button size="icon" variant="ghost" aria-label={t("deleteAria", { name: product.name })} onClick={() => setDeleting(product)}>
                       <Trash2 className="size-4" />
                     </Button>
                   </div>
@@ -198,15 +194,12 @@ export default function MaBoutiquePage() {
       <Dialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Supprimer « {deleting?.name} » ?</DialogTitle>
-            <DialogDescription>
-              S&apos;il a déjà été commandé, il est seulement retiré de la vente : l&apos;historique des commandes est
-              conservé et vous pourrez le remettre en vente.
-            </DialogDescription>
+            <DialogTitle>{t("deleteDialog.title", { name: deleting?.name ?? "" })}</DialogTitle>
+            <DialogDescription>{t("deleteDialog.description")}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setDeleting(null)}>
-              Annuler
+              {t("deleteDialog.cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -214,7 +207,7 @@ export default function MaBoutiquePage() {
               onClick={() => deleting && remove.mutate(deleting.id, { onSettled: () => setDeleting(null) })}
             >
               {remove.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
-              Supprimer
+              {t("deleteDialog.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

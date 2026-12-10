@@ -1,0 +1,229 @@
+{
+  "shared": {
+    "loginRequired": "Connexion requise pour accéder à cette page!",
+    "notAvailable": "N/A",
+    "atHome": "À domicile",
+    "atSalon": "Au salon",
+    "client": "Client",
+    "salon": "Salon",
+    "date": "Date",
+    "status": "Statut",
+    "filterByStatus": "Filtrer par statut"
+  },
+  "formats": {
+    "shortDate": "DD/MM/YY",
+    "mediumDate": "DD MMM YYYY",
+    "dateTime": "DD MMM YYYY à HH:mm",
+    "fullDate": "dddd DD MMMM YYYY"
+  },
+  "list": {
+    "title": "Réservations",
+    "noSalon": "Aucun salon n’est lié à votre compte. Les réservations ne peuvent pas être chargées.",
+    "deleteUnavailable": "La suppression de réservation n'est pas encore disponible",
+    "empty": "Aucune réservation trouvée",
+    "columns": {
+      "reference": "Réf.",
+      "type": "Type",
+      "payment": "Paiement",
+      "totalAmount": "Montant total",
+      "createdAt": "Créé le"
+    },
+    "filter": {
+      "all": "Toutes les réservations",
+      "draft": "Brouillons",
+      "pending": "En attente",
+      "confirmed": "Confirmées",
+      "inProgress": "En cours",
+      "completed": "Terminées",
+      "cancelledByClient": "Annulées (Client)",
+      "cancelledByProvider": "Annulées (Salon)"
+    },
+    "modal": {
+      "title": "Détails de la réservation",
+      "description": "Informations complètes sur la réservation"
+    }
+  },
+  "detail": {
+    "title": "Détails de la réservation",
+    "loadError": "Erreur lors du chargement de la réservation",
+    "notFound": "Réservation non trouvée",
+    "backToList": "Retour à la liste",
+    "back": "Retour",
+    "pageTitle": "Réservation #{reference}",
+    "general": "Informations générales",
+    "serviceType": "Type de service",
+    "time": "Heure",
+    "duration": "Durée: {minutes} min",
+    "location": "Lieu",
+    "homeService": "Service à domicile",
+    "bookingId": "ID Réservation",
+    "clientNotes": "Notes du client",
+    "salonNotes": "Notes du salon",
+    "bookedServices": "Services réservés ({count})",
+    "viewProfile": "Voir le profil",
+    "viewSalon": "Voir le salon",
+    "viewClient": "Voir le client",
+    "payment": "Paiement",
+    "paymentStatus": "Statut du paiement",
+    "undefinedStatus": "Non défini",
+    "subtotal": "Sous-total",
+    "taxes": "Taxes",
+    "total": "Total",
+    "amountPaid": "Montant payé",
+    "paidAt": "Payé le",
+    "paymentIntentId": "Payment Intent ID",
+    "stripeSessionId": "Stripe Session ID",
+    "system": "Informations système",
+    "createdAt": "Date de création",
+    "updatedAt": "Dernière modification",
+    "serviceAddressId": "Adresse de service ID",
+    "actions": "Actions"
+  },
+  "payments": {
+    "title": "Paiements",
+    "noSalon": "Aucun salon n’est lié à votre compte. Les paiements ne peuvent pas être chargés.",
+    "empty": "Aucun paiement trouvé",
+    "paid": "Payé: {amount}",
+    "total": "Total: {amount}",
+    "columns": {
+      "amount": "Montant",
+      "booking": "Réservation"
+    },
+    "filter": {
+      "all": "Tous les paiements",
+      "pending": "En attente",
+      "paid": "Payés",
+      "partiallyPaid": "Partiellement payés",
+      "refunded": "Remboursés",
+      "failed": "Échoués"
+    }
+  },
+  "encaissement": {
+    "title": "Encaissement en ligne",
+    "description": "Recevez les acomptes et les achats de vos clients directement sur votre compte bancaire.",
+    "ownerOnly": "Seul le propriétaire du salon peut configurer l'encaissement en ligne.",
+    "reopening": "Nous rouvrons la configuration de vos paiements…",
+    "retry": "Réessayer",
+    "loadError": "Impossible de récupérer l'état de votre compte de paiement.",
+    "status": {
+      "notStarted": {
+        "title": "Activez l'encaissement en ligne",
+        "text": "Encaissez des acomptes à la réservation et vendez vos produits sur votre page korí. L'argent est versé automatiquement sur votre compte bancaire.",
+        "cta": "Commencer la configuration"
+      },
+      "incomplete": {
+        "title": "Votre configuration n'est pas terminée",
+        "text": "Vous avez commencé à remplir le formulaire Stripe. Reprenez là où vous vous êtes arrêté : vos réponses sont conservées.",
+        "cta": "Reprendre la configuration"
+      },
+      "actionRequired": {
+        "title": "Stripe a besoin de quelques informations",
+        "text": "Pour activer ou garder actifs vos paiements, complétez les informations demandées par Stripe.",
+        "cta": "Compléter mes informations"
+      },
+      "inReview": {
+        "title": "Vérification en cours",
+        "text": "Stripe vérifie vos informations. C'est souvent fait en quelques minutes, parfois jusqu'à 2 jours ouvrables. Vous recevrez un courriel dès que vos paiements seront actifs."
+      },
+      "active": {
+        "title": "Vos paiements en ligne sont actifs",
+        "text": "Les paiements de vos clients sont versés automatiquement sur votre compte bancaire. Consultez votre solde et vos virements depuis votre tableau de bord Stripe."
+      }
+    },
+    "requirements": "{count, plural, one {# information à fournir} other {# informations à fournir}}",
+    "deadline": " · avant le {date}",
+    "deadlineFormat": "D MMMM YYYY",
+    "capabilities": {
+      "chargesOn": "Encaissements actifs",
+      "chargesPending": "Encaissements en attente",
+      "payoutsOn": "Virements vers votre banque actifs",
+      "payoutsPending": "Virements vers votre banque en attente"
+    },
+    "openingStripe": "Ouverture de Stripe…",
+    "stripeDashboard": "Mon tableau de bord Stripe",
+    "refresh": "Actualiser",
+    "redirectNotice": "Vous serez redirigé vers Stripe, le partenaire de paiement de korí. Vos coordonnées bancaires sont saisies chez Stripe : korí n'y a jamais accès.",
+    "returnNotice": {
+      "done": "C'est fait : votre compte de paiement est actif.",
+      "pending": "Bon retour ! Nous récupérons l'état de votre compte auprès de Stripe…",
+      "other": "Bon retour ! Voici où en est votre compte de paiement.",
+      "close": "Fermer"
+    },
+    "steps": {
+      "info": {
+        "title": "Vos informations",
+        "text": "Identité et compte bancaire, sur le formulaire sécurisé de Stripe."
+      },
+      "review": {
+        "title": "Vérification",
+        "text": "Stripe vérifie vos informations, souvent en quelques minutes."
+      },
+      "active": {
+        "title": "Paiements actifs",
+        "text": "Acomptes et ventes versés automatiquement sur votre compte."
+      }
+    },
+    "whatYouNeed": {
+      "title": "Ce dont vous aurez besoin",
+      "duration": "Environ 5 minutes",
+      "idTitle": "Une pièce d'identité",
+      "idText": "Permis de conduire, passeport ou carte d'identité.",
+      "bankTitle": "Vos coordonnées bancaires",
+      "bankText": "Numéros d'institution, de transit et de compte.",
+      "addressTitle": "Votre adresse et date de naissance",
+      "addressText": "Exigées par la réglementation financière.",
+      "resume": "Vous pouvez vous arrêter à tout moment : vos réponses sont conservées et vous reprendrez ici."
+    },
+    "unlocked": {
+      "depositsOn": "Acomptes à la réservation · activés",
+      "depositsOff": "Acomptes à la réservation · désactivés",
+      "depositsOnText": "Vos clients versent un acompte en réservant : moins de rendez-vous manqués.",
+      "depositsOffText": "Activez-les depuis la fiche de votre salon pour limiter les rendez-vous manqués.",
+      "shopTitle": "Ma boutique",
+      "shopText": "Vos produits peuvent être achetés en ligne et retirés au salon."
+    },
+    "faq": {
+      "whyStripeQ": "Pourquoi passer par Stripe ?",
+      "whyStripeA": "Stripe est le partenaire de paiement de korí. Il encaisse les paiements de vos clients, vérifie votre identité comme l'exige la réglementation, puis verse l'argent sur votre compte bancaire. korí ne voit jamais vos coordonnées bancaires.",
+      "payoutsQ": "Quand est-ce que je reçois l'argent ?",
+      "payoutsA": "Les virements vers votre compte bancaire sont automatiques, selon le calendrier de votre compte Stripe. Vous pouvez suivre votre solde et chaque virement depuis votre tableau de bord Stripe.",
+      "bankQ": "Comment changer de compte bancaire ?",
+      "bankA": "Depuis votre tableau de bord Stripe, rubrique des comptes de versement. Le bouton « Mon tableau de bord Stripe » apparaît sur cette page une fois votre formulaire envoyé.",
+      "withoutQ": "Et si je n'active pas l'encaissement en ligne ?",
+      "withoutA": "Vos clients peuvent toujours réserver. Vous ne pourrez simplement pas demander d'acompte ni vendre vos produits en ligne."
+    },
+    "banner": {
+      "notStarted": {
+        "title": "Activez l'encaissement en ligne",
+        "text": "Acomptes à la réservation et vente de produits, versés directement sur votre compte bancaire.",
+        "cta": "Activer"
+      },
+      "incomplete": {
+        "title": "Terminez la configuration de vos paiements",
+        "text": "Vos réponses sont conservées : il ne reste que quelques étapes.",
+        "cta": "Reprendre"
+      },
+      "actionRequired": {
+        "title": "Stripe a besoin d'informations",
+        "text": "Complétez-les pour activer ou garder actifs vos paiements en ligne.",
+        "cta": "Compléter"
+      },
+      "inReview": {
+        "title": "Vérification de vos paiements en cours",
+        "text": "Stripe vérifie vos informations. Vous recevrez un courriel dès que c'est actif.",
+        "cta": "Voir"
+      }
+    },
+    "errors": {
+      "salonNotFound": "Aucun salon n'est associé à votre compte.",
+      "invalidReturnUrl": "Cette adresse du site n'est pas autorisée pour la configuration des paiements. Contactez le support korí.",
+      "onboardingIncomplete": "Terminez d'abord la configuration de votre compte de paiement.",
+      "accountNotFound": "Aucun compte de paiement n'est encore configuré.",
+      "onboardingFallback": "Impossible d'ouvrir la configuration des paiements. Réessayez dans un instant.",
+      "dashboardFallback": "Impossible d'ouvrir votre tableau de bord Stripe."
+    }
+  },
+  "stripeRefresh": {
+    "refreshing": "Actualisation en cours..."
+  }
+}

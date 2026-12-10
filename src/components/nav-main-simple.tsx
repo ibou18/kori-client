@@ -1,8 +1,9 @@
 "use client";
 
 import { type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
+import { Link } from "@/i18n/navigation";
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -24,6 +25,7 @@ export function NavMainSimple({
     }[];
   }[];
 }) {
+  const t = useTranslations("pro.nav");
   const path = (usePathname() ?? "").replace(/^\/(en|fr)(?=\/|$)/, "");
   const isActive = (url: string) => path === url || path.startsWith(`${url}/`);
   // Un seul élément actif : le préfixe le plus long l'emporte
@@ -35,7 +37,7 @@ export function NavMainSimple({
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+      <SidebarGroupLabel>{t("groupLabel")}</SidebarGroupLabel>
       <SidebarMenu>
         {items.map((item) => (
           <div key={item.title}>

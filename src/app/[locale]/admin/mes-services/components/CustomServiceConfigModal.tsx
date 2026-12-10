@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Check, ChevronLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { ServiceGroup } from "./serviceForm";
 
@@ -40,6 +41,7 @@ export function CustomServiceConfigModal({
 }: Props) {
   // Les options d'épaisseur ne concernent que les coiffeurs (parité mobile)
   const showThickness = salonType === "HAIRDRESSER";
+  const t = useTranslations("proServices.custom");
 
   const [step, setStep] = useState<1 | 2>(1);
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(
@@ -81,12 +83,13 @@ export function CustomServiceConfigModal({
             {step === 2 && (
               <button
                 onClick={() => setStep(1)}
+                aria-label={t("back")}
                 className="text-slate-500 hover:text-slate-700"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
             )}
-            {step === 1 ? "Créer un service personnalisé" : "Options d'épaisseur"}
+            {step === 1 ? t("title") : t("thicknessTitle")}
           </DialogTitle>
         </DialogHeader>
 
@@ -109,15 +112,13 @@ export function CustomServiceConfigModal({
         {step === 1 ? (
           <div className="space-y-3 py-2">
             <div>
-              <p className="font-medium text-slate-900">Choisir la catégorie *</p>
-              <p className="text-sm text-slate-500">
-                Sélectionnez la catégorie à laquelle appartient votre service
-              </p>
+              <p className="font-medium text-slate-900">{t("categoryLabel")}</p>
+              <p className="text-sm text-slate-500">{t("categoryHint")}</p>
             </div>
             <div className="space-y-2">
               {categories.length === 0 && (
                 <p className="text-sm text-slate-400">
-                  Aucune catégorie disponible pour ce type de salon.
+                  {t("noCategory")}
                 </p>
               )}
               {categories.map((cat) => (
@@ -149,23 +150,22 @@ export function CustomServiceConfigModal({
         ) : (
           <div className="space-y-3 py-2">
             <div>
-              <p className="font-medium text-slate-900">Options d'épaisseur *</p>
-              <p className="text-sm text-slate-500">
-                Votre service aura-t-il des options d'épaisseur (Petit, Moyen,
-                Gros) ?
+              <p className="font-medium text-slate-900">
+                {t("thicknessLabel")}
               </p>
+              <p className="text-sm text-slate-500">{t("thicknessHint")}</p>
             </div>
             <div className="space-y-2">
               {[
                 {
                   value: true,
-                  title: "Avec options d'épaisseur",
-                  desc: "Le service aura 3 options de prix (Petit, Moyen, Gros)",
+                  title: t("withThickness"),
+                  desc: t("withThicknessDesc"),
                 },
                 {
                   value: false,
-                  title: "Sans options d'épaisseur",
-                  desc: "Le service aura un seul prix",
+                  title: t("withoutThickness"),
+                  desc: t("withoutThicknessDesc"),
                 },
               ].map((opt) => (
                 <button
@@ -204,7 +204,7 @@ export function CustomServiceConfigModal({
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Annuler
+            {t("cancel")}
           </Button>
           {step === 1 ? (
             <Button
@@ -212,7 +212,7 @@ export function CustomServiceConfigModal({
               disabled={!selectedCategory}
               className="bg-[#53745D] hover:bg-[#3a5a47] text-white"
             >
-              {showThickness ? "Suivant" : "Continuer"}
+              {showThickness ? t("next") : t("continue")}
             </Button>
           ) : (
             <Button
@@ -220,7 +220,7 @@ export function CustomServiceConfigModal({
               disabled={hasThickness === null}
               className="bg-[#53745D] hover:bg-[#3a5a47] text-white"
             >
-              Continuer
+              {t("continue")}
             </Button>
           )}
         </DialogFooter>

@@ -19,6 +19,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -32,10 +33,10 @@ import {
   EMPTY_FORM,
   ExistingPhoto,
   ServiceGroup,
-  THICKNESS_LABELS,
   buildCreatePayload,
   buildUpdatePayload,
   formatHours,
+  getThicknessLabel,
   useServiceForm,
 } from "./serviceForm";
 
@@ -76,9 +77,13 @@ interface Props {
   onDone: () => void;
 }
 
-const LOCATION_OPTIONS: { value: "SALON_ONLY" | "HOME_ONLY"; label: string }[] = [
-  { value: "SALON_ONLY", label: "Au salon" },
-  { value: "HOME_ONLY", label: "À domicile" },
+/** Libellé : clé `proServices.form.location.*`. */
+const LOCATION_OPTIONS: {
+  value: "SALON_ONLY" | "HOME_ONLY";
+  label: "salon" | "home";
+}[] = [
+  { value: "SALON_ONLY", label: "salon" },
+  { value: "HOME_ONLY", label: "home" },
 ];
 
 export function ServiceFormView({
@@ -90,6 +95,8 @@ export function ServiceFormView({
   onDone,
 }: Props) {
   const isEdit = !!editingService;
+  const tServices = useTranslations("proServices");
+  const t = useTranslations("proServices.form");
 
   const {
     formData,
@@ -251,13 +258,13 @@ export function ServiceFormView({
   };
 
   const handleSubmit = () => {
-    const { isValid, errors } = validateForm();
+    const { isValid, errors } = validateForm(tServices);
     if (!isValid) {
-      toast.error(errors[0] ?? "Formulaire invalide");
+      toast.error(errors[0] ?? t("invalid"));
       return;
     }
     if (!finalCategoryId) {
-      toast.error("Veuillez sélectionner une catégorie");
+      toast.error(t("categoryRequired"));
       return;
     }
 
@@ -297,19 +304,17 @@ export function ServiceFormView({
   if (view === "select" && !isEdit) {
     return (
       <div className="mx-auto max-w-2xl space-y-4">
-        <p className="text-sm text-slate-500">
-          Choisissez un service prédéfini (pré-rempli) ou créez le vôtre.
-        </p>
+        <p className="text-sm text-slate-500">{t("select.intro")}</p>
         <button
           onClick={() => setShowSelectionModal(true)}
           className="flex w-full items-center justify-between rounded-xl border border-slate-200 p-4 text-left transition-colors hover:border-[#53745D]/50 hover:bg-[#F0F4F1]"
         >
           <div>
             <p className="font-semibold text-slate-900">
-              Choisir un service par défaut
+              {t("select.defaultTitle")}
             </p>
             <p className="text-sm text-slate-500">
-              Parcourez le catalogue par catégorie
+              {t("select.defaultSubtitle")}
             </p>
           </div>
           <Plus className="h-5 w-5 text-[#53745D]" />
@@ -320,10 +325,10 @@ export function ServiceFormView({
         >
           <div>
             <p className="font-semibold text-slate-900">
-              Créer un service personnalisé
+              {t("select.customTitle")}
             </p>
             <p className="text-sm text-slate-500">
-              Définissez votre propre service
+              {t("select.customSubtitle")}
             </p>
           </div>
           <Plus className="h-5 w-5 text-[#53745D]" />
@@ -331,7 +336,7 @@ export function ServiceFormView({
 
         <div className="pt-2">
           <Button variant="outline" onClick={onDone}>
-            Annuler
+            {t("cancel")}
           </Button>
         </div>
 
@@ -360,26 +365,28 @@ export function ServiceFormView({
         <div className="flex items-center justify-between rounded-lg bg-[#F0F4F1] px-3 py-2 text-sm">
           <span className="text-[#53745D]">
             {formData.selectedDefaultService
-              ? `Service par défaut : ${formData.selectedDefaultService.name}`
-              : "Service personnalisé"}
+              ? t("banner.default", {
+                  name: formData.selectedDefaultService.name,
+                })
+              : t("banner.custom")}
           </span>
           <button
             onClick={() => setView("select")}
             className="flex items-center gap-1 text-xs font-medium text-[#53745D] hover:underline"
           >
-            <RefreshCw className="h-3 w-3" /> Changer
+            <RefreshCw className="h-3 w-3" /> {t("banner.change")}
           </button>
         </div>
       )}
 
       {/* Nom */}
       <div>
-        <Label htmlFor="svc-name">Nom du service *</Label>
+        <Label htmlFor="svc-name">{t("name.label")}</Label>
         <Input
           id="svc-name"
           value={formData.name}
           onChange={(e) => updateFormData({ name: e.target.value })}
-          placeholder="Ex: Coupe femme"
+          placeholder={t("name.placeholder")}
           className="mt-1"
           disabled={!!formData.selectedDefaultService && !isEdit}
         />
@@ -388,12 +395,12 @@ export function ServiceFormView({
       {/* Description (selon type de salon) */}
       {showDescription && (
         <div>
-          <Label htmlFor="svc-desc">Description</Label>
+          <Label htmlFor="svc-desc">{t("description.label")}</Label>
           <Textarea
             id="svc-desc"
             value={formData.description}
             onChange={(e) => updateFormData({ description: e.target.value })}
-            placeholder="Décrivez le service…"
+            placeholder={t("description.placeholder")}
             className="mt-1 resize-none"
             rows={2}
           />
@@ -403,7 +410,11 @@ export function ServiceFormView({
       {/* Prix / Options */}
       <div>
         <div className="mb-2 flex items-center justify-between">
-          <Label>{group === "WITH_OPTIONS" ? "Options & prix" : "Prix"}</Label>
+          <Label>
+            {group === "WITH_OPTIONS"
+              ? t("pricing.labelWithOptions")
+              : t("pricing.label")}
+          </Label>
           {group === "WITH_OPTIONS" && (
             <Button
               type="button"
@@ -412,7 +423,7 @@ export function ServiceFormView({
               className="h-7 gap-1 text-xs text-[#53745D]"
               onClick={handleAddOption}
             >
-              <Plus className="h-3.5 w-3.5" /> Ajouter
+              <Plus className="h-3.5 w-3.5" /> {t("pricing.add")}
             </Button>
           )}
         </div>
@@ -429,7 +440,7 @@ export function ServiceFormView({
                   size="icon"
                   className="absolute right-2 top-2 h-8 w-8 text-red-400 hover:bg-red-50"
                   onClick={() => handleRemoveOption(opt.id)}
-                  aria-label="Supprimer cette option"
+                  aria-label={t("pricing.removeOption")}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
@@ -437,7 +448,7 @@ export function ServiceFormView({
 
               {opt.thickness && (
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#53745D]">
-                  {THICKNESS_LABELS[opt.thickness]}
+                  {getThicknessLabel(opt.thickness, tServices)}
                 </p>
               )}
 
@@ -447,11 +458,11 @@ export function ServiceFormView({
                     htmlFor={`opt-name-${opt.id}`}
                     className="text-xs font-medium text-slate-700"
                   >
-                    Nom de l&apos;option
+                    {t("pricing.optionName")}
                   </Label>
                   <Input
                     id={`opt-name-${opt.id}`}
-                    placeholder="Ex. Taille moyenne"
+                    placeholder={t("pricing.optionNamePlaceholder")}
                     value={opt.name}
                     onChange={(e) =>
                       handleUpdateOption(opt.id, "name", e.target.value)
@@ -467,7 +478,8 @@ export function ServiceFormView({
                     htmlFor={`opt-base-${opt.id}`}
                     className="text-xs font-medium text-slate-700"
                   >
-                    Prix de base <span className="text-red-500">*</span>
+                    {t("pricing.basePrice")}{" "}
+                    <span className="text-red-500">*</span>
                   </Label>
                   <div className="relative">
                     <Input
@@ -495,7 +507,7 @@ export function ServiceFormView({
                     </span>
                   </div>
                   <p className="text-[11px] leading-snug text-slate-500">
-                    Tarif habituel affiché aux clientes
+                    {t("pricing.basePriceHint")}
                   </p>
                 </div>
 
@@ -504,9 +516,9 @@ export function ServiceFormView({
                     htmlFor={`opt-promo-${opt.id}`}
                     className="text-xs font-medium text-slate-700"
                   >
-                    Prix promo{" "}
+                    {t("pricing.promoPrice")}{" "}
                     <span className="font-normal text-slate-400">
-                      (optionnel)
+                      {t("pricing.optional")}
                     </span>
                   </Label>
                   <div className="relative">
@@ -531,15 +543,14 @@ export function ServiceFormView({
                     </span>
                   </div>
                   <p className="text-[11px] leading-snug text-slate-500">
-                    Prix réduit ; laissez vide si pas de promotion
+                    {t("pricing.promoPriceHint")}
                   </p>
                 </div>
               </div>
             </div>
           ))}
           <p className="text-xs text-slate-500">
-            Montants en dollars canadiens. Le prix promo doit être inférieur ou
-            égal au prix de base.
+            {t("pricing.currencyNote")}
           </p>
         </div>
       </div>
@@ -548,10 +559,8 @@ export function ServiceFormView({
       {showExtension && (
         <div className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
           <div>
-            <p className="text-sm font-medium">Mèche / rallonge incluse</p>
-            <p className="text-xs text-slate-500">
-              Le service inclut-il les rallonges ?
-            </p>
+            <p className="text-sm font-medium">{t("extension.label")}</p>
+            <p className="text-xs text-slate-500">{t("extension.hint")}</p>
           </div>
           <Switch
             checked={formData.extension === "Incluse"}
@@ -564,7 +573,7 @@ export function ServiceFormView({
 
       {/* Durée */}
       <div>
-        <Label>Durée</Label>
+        <Label>{t("duration.label")}</Label>
         <div className="mt-1 flex items-center justify-between rounded-lg border border-slate-200 p-2">
           <Button
             type="button"
@@ -581,7 +590,10 @@ export function ServiceFormView({
               {formatHours(durationHours)}
             </p>
             <p className="text-xs text-slate-500">
-              {durationHours.toFixed(1)} heure{durationHours !== 1 ? "s" : ""}
+              {t(
+                durationHours !== 1 ? "duration.hoursOther" : "duration.hoursOne",
+                { hours: durationHours.toFixed(1) },
+              )}
             </p>
           </div>
           <Button
@@ -598,7 +610,7 @@ export function ServiceFormView({
 
       {/* Lieu */}
       <div>
-        <Label>Lieu</Label>
+        <Label>{t("location.label")}</Label>
         <div className="mt-1 flex gap-2">
           {LOCATION_OPTIONS.map((loc) => {
             const active = formData.availableLocations.includes(loc.value);
@@ -613,7 +625,7 @@ export function ServiceFormView({
                     : "border-slate-200 text-slate-600 hover:bg-slate-50"
                 }`}
               >
-                {loc.label}
+                {t(`location.${loc.label}`)}
               </button>
             );
           })}
@@ -623,7 +635,7 @@ export function ServiceFormView({
       {/* Frais de déplacement (si domicile) */}
       {formData.availableLocations.includes("HOME_ONLY") && (
         <div>
-          <Label htmlFor="svc-travel">Frais de déplacement ($) *</Label>
+          <Label htmlFor="svc-travel">{t("travelFees")}</Label>
           <Input
             id="svc-travel"
             type="number"
@@ -638,30 +650,31 @@ export function ServiceFormView({
 
       {/* Particularités */}
       <div>
-        <Label htmlFor="svc-part">Particularités</Label>
+        <Label htmlFor="svc-part">{t("specifics.label")}</Label>
         <Input
           id="svc-part"
           value={formData.specifics}
           onChange={(e) => updateFormData({ specifics: e.target.value })}
-          placeholder="Ex: Inclut shampooing et coiffage"
+          placeholder={t("specifics.placeholder")}
           className="mt-1"
         />
       </div>
 
       {/* Photo */}
       <div>
-        <Label>Photo du service</Label>
+        <Label>{t("photo.label")}</Label>
         <div className="mt-1">
           {imagePreview ? (
             <div className="relative h-48 w-full overflow-hidden rounded-lg border border-slate-200">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={imagePreview}
-                alt="Aperçu"
+                alt={t("photo.previewAlt")}
                 className="h-full w-full object-cover"
               />
               <button
                 type="button"
+                aria-label={t("photo.remove")}
                 onClick={() => {
                   setImageFile(null);
                   setImagePreview(null);
@@ -675,7 +688,7 @@ export function ServiceFormView({
                 className="absolute bottom-2 right-2 flex cursor-pointer items-center gap-1.5 rounded-md bg-black/50 px-2 py-1 text-xs text-white transition-colors hover:bg-black/70"
               >
                 <ImagePlus className="h-3.5 w-3.5" />
-                Changer
+                {t("photo.change")}
                 <input
                   id="svc-image"
                   type="file"
@@ -691,10 +704,8 @@ export function ServiceFormView({
               className="flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-200 py-8 text-slate-400 transition-colors hover:border-[#53745D]/50 hover:text-[#53745D]"
             >
               <ImagePlus className="h-8 w-8" />
-              <span className="text-sm font-medium">Ajouter une photo</span>
-              <span className="text-xs text-slate-400">
-                JPG, PNG, WebP — max 5 Mo
-              </span>
+              <span className="text-sm font-medium">{t("photo.add")}</span>
+              <span className="text-xs text-slate-400">{t("photo.hint")}</span>
               <input
                 id="svc-image"
                 type="file"
@@ -710,7 +721,7 @@ export function ServiceFormView({
       {/* Actions */}
       <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
         <Button variant="outline" onClick={onDone} disabled={saving}>
-          Annuler
+          {t("cancel")}
         </Button>
         <Button
           onClick={handleSubmit}
@@ -718,7 +729,7 @@ export function ServiceFormView({
           className="bg-[#53745D] hover:bg-[#3a5a47] text-white"
         >
           {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {isEdit ? "Enregistrer" : "Créer"}
+          {isEdit ? t("save") : t("create")}
         </Button>
       </div>
 

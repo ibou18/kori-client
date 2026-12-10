@@ -1,0 +1,149 @@
+{
+  "salonTypes": {
+    "hairdresser": "Coiffure",
+    "barber": "Barbier",
+    "nailSalon": "Manucure",
+    "makeup": "Maquillage",
+    "lashes": "Cils et sourcils",
+    "bodyCare": "Soins corporels"
+  },
+  "thickness": {
+    "small": "Petit",
+    "medium": "Moyen",
+    "large": "Gros"
+  },
+  "list": {
+    "title": "Mes services",
+    "noSalon": "Aucun salon associé à votre compte.",
+    "searchPlaceholder": "Rechercher un service…",
+    "filters": {
+      "all": "Tous",
+      "active": "Actifs",
+      "inactive": "Inactifs"
+    },
+    "serviceCount": "{count, plural, =1 {# service} other {# services}}",
+    "emptySection": "Aucun service dans cette catégorie.",
+    "addService": "Ajouter un service",
+    "inactive": "Inactif",
+    "reactivate": "Réactiver",
+    "deleteDialog": {
+      "title": "Supprimer ce service ?",
+      "body": "Cette action est irréversible. Les réservations existantes ne seront pas affectées.",
+      "cancel": "Annuler",
+      "confirm": "Supprimer"
+    }
+  },
+  "new": {
+    "title": "Nouveau service",
+    "titleWithType": "Nouveau service – {type}"
+  },
+  "edit": {
+    "title": "Modifier le service",
+    "notFound": "Service introuvable. Il a peut-être été supprimé."
+  },
+  "backToServices": "Retour aux services",
+  "form": {
+    "select": {
+      "intro": "Choisissez un service prédéfini (pré-rempli) ou créez le vôtre.",
+      "defaultTitle": "Choisir un service par défaut",
+      "defaultSubtitle": "Parcourez le catalogue par catégorie",
+      "customTitle": "Créer un service personnalisé",
+      "customSubtitle": "Définissez votre propre service"
+    },
+    "banner": {
+      "default": "Service par défaut : {name}",
+      "custom": "Service personnalisé",
+      "change": "Changer"
+    },
+    "name": {
+      "label": "Nom du service *",
+      "placeholder": "Ex: Coupe femme"
+    },
+    "description": {
+      "label": "Description",
+      "placeholder": "Décrivez le service…"
+    },
+    "pricing": {
+      "labelWithOptions": "Options & prix",
+      "label": "Prix",
+      "add": "Ajouter",
+      "removeOption": "Supprimer cette option",
+      "optionName": "Nom de l'option",
+      "optionNamePlaceholder": "Ex. Taille moyenne",
+      "basePrice": "Prix de base",
+      "basePriceHint": "Tarif habituel affiché aux clientes",
+      "promoPrice": "Prix promo",
+      "optional": "(optionnel)",
+      "promoPriceHint": "Prix réduit ; laissez vide si pas de promotion",
+      "currencyNote": "Montants en dollars canadiens. Le prix promo doit être inférieur ou égal au prix de base."
+    },
+    "extension": {
+      "label": "Mèche / rallonge incluse",
+      "hint": "Le service inclut-il les rallonges ?"
+    },
+    "duration": {
+      "label": "Durée",
+      "hoursOne": "{hours} heure",
+      "hoursOther": "{hours} heures"
+    },
+    "location": {
+      "label": "Lieu",
+      "salon": "Au salon",
+      "home": "À domicile"
+    },
+    "travelFees": "Frais de déplacement ($) *",
+    "specifics": {
+      "label": "Particularités",
+      "placeholder": "Ex: Inclut shampooing et coiffage"
+    },
+    "photo": {
+      "label": "Photo du service",
+      "previewAlt": "Aperçu",
+      "remove": "Retirer la photo",
+      "change": "Changer",
+      "add": "Ajouter une photo",
+      "hint": "JPG, PNG, WebP — max 5 Mo"
+    },
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "create": "Créer",
+    "invalid": "Formulaire invalide",
+    "categoryRequired": "Veuillez sélectionner une catégorie"
+  },
+  "validation": {
+    "selectService": "Veuillez sélectionner un service par défaut ou créer un service personnalisé",
+    "nameRequired": "Le nom du service est requis",
+    "optionRequired": "Au moins une option de prix est requise",
+    "optionLabel": "Option {index}",
+    "priceRequired": "Le prix régulier de \"{label}\" est requis et doit être supérieur à 0",
+    "durationRequired": "La durée est requise et doit être supérieure à 0",
+    "travelFeesRequired": "Les frais de déplacement sont requis pour un service à domicile"
+  },
+  "selection": {
+    "title": "Choisir un service",
+    "searchPlaceholder": "Rechercher un service…",
+    "allCategories": "Toutes les catégories",
+    "empty": "Aucun service par défaut dans cette catégorie",
+    "groups": {
+      "withOptions": "Avec options",
+      "simple": "Simple"
+    }
+  },
+  "custom": {
+    "title": "Créer un service personnalisé",
+    "thicknessTitle": "Options d'épaisseur",
+    "back": "Retour",
+    "categoryLabel": "Choisir la catégorie *",
+    "categoryHint": "Sélectionnez la catégorie à laquelle appartient votre service",
+    "noCategory": "Aucune catégorie disponible pour ce type de salon.",
+    "thicknessLabel": "Options d'épaisseur *",
+    "thicknessHint": "Votre service aura-t-il des options d'épaisseur (Petit, Moyen, Gros) ?",
+    "withThickness": "Avec options d'épaisseur",
+    "withThicknessDesc": "Le service aura 3 options de prix (Petit, Moyen, Gros)",
+    "withoutThickness": "Sans options d'épaisseur",
+    "withoutThicknessDesc": "Le service aura un seul prix",
+    "cancel": "Annuler",
+    "next": "Suivant",
+    "continue": "Continuer"
+  }
+}

@@ -4,7 +4,9 @@ import PageWrapper from "@/app/components/block/PageWrapper";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft } from "lucide-react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
+import { useParams, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import {
   EditableService,
@@ -14,6 +16,7 @@ import { useMesServicesData } from "../../components/useMesServicesData";
 
 export default function EditServicePage() {
   const router = useRouter();
+  const t = useTranslations("proServices");
   const params = useParams();
   const searchParams = useSearchParams();
   const serviceId = params?.id as string;
@@ -51,17 +54,17 @@ export default function EditServicePage() {
   }, [services, serviceId]);
 
   return (
-    <PageWrapper title="Modifier le service">
+    <PageWrapper title={t("edit.title")}>
       <div className="mb-4">
         <Button variant="ghost" onClick={goBack} className="gap-2">
           <ArrowLeft className="h-4 w-4" />
-          Retour aux services
+          {t("backToServices")}
         </Button>
       </div>
 
       {!salonId ? (
         <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          Aucun salon associé à votre compte.
+          {t("list.noSalon")}
         </p>
       ) : isLoadingServices ? (
         <div className="mx-auto max-w-2xl space-y-4">
@@ -71,7 +74,7 @@ export default function EditServicePage() {
         </div>
       ) : !editingService ? (
         <p className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-          Service introuvable. Il a peut-être été supprimé.
+          {t("edit.notFound")}
         </p>
       ) : (
         <ServiceFormView

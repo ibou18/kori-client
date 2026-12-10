@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { ImagePlus, Loader2, Star, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -77,6 +78,9 @@ export function ProductFormDialog({
   services: { id: string; name: string }[];
 }) {
   const { create, update, deletePhoto } = useProductMutations(salonId);
+  const tShop = useTranslations("proShop");
+  const t = useTranslations("proShop.form");
+  const locale = useLocale();
   const [form, setForm] = useState<ProductFormValues>(EMPTY_PRODUCT_FORM);
   const [errors, setErrors] = useState<Partial<Record<keyof ProductFormValues, string>>>({});
   const [pending, setPending] = useState<PendingPhoto[]>([]);
@@ -94,7 +98,7 @@ export function ProductFormDialog({
   // Réinitialise à l'ouverture (et seulement à l'ouverture : pas à chaque relecture de la liste).
   useEffect(() => {
     if (!open) return;
-    setForm(product ? productToForm(product) : EMPTY_PRODUCT_FORM);
+    setForm(product ? productToForm(product, locale === "en" ? "." : ",") : EMPTY_PRODUCT_FORM);
     setErrors({});
     setPhotoError(null);
     clearPending();
@@ -126,10 +130,10 @@ export function ProductFormDialog({
     const refused: string[] = [];
     for (const file of Array.from(fileList)) {
       if (accepted.length >= remainingSlots) {
-        refused.push(`${PRODUCT_PHOTO_MAX} photos maximum par produit.`);
+        refused.push(t("photos.limit", { max: PRODUCT_PHOTO_MAX }));
         break;
       }
-      const problem = checkProductPhoto(file);
+      const problem = checkProductPhoto(file, tShop);
       if (problem) {
         refused.push(problem);
         continue;
@@ -158,7 +162,7 @@ export function ProductFormDialog({
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const result = formToPayload(form);
+    const result = formToPayload(form, tShop);
     if (!result.ok) {
       setErrors(result.errors);
       return;
@@ -176,40 +180,37 @@ export function ProductFormDialog({
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{productId ? "Modifier le produit" : "Nouveau produit"}</DialogTitle>
-          <DialogDescription>
-            Prix toutes taxes comprises : c&apos;est le montant payé par le client. korí retient sa commission sur
-            chaque vente.
-          </DialogDescription>
+          <DialogTitle>{productId ? t("titleEdit") : t("titleCreate")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
 
         <form id="product-form" onSubmit={submit} className="flex flex-col gap-4">
-          <Field label="Nom du produit" htmlFor="p-name" error={errors.name}>
+          <Field label={t("name.label")} htmlFor="p-name" error={errors.name}>
             <Input
               id="p-name"
               value={form.name}
               maxLength={120}
               onChange={(e) => set("name", e.target.value)}
-              placeholder="Huile fortifiante cuir chevelu"
+              placeholder={t("name.placeholder")}
             />
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Prix (TTC, $)" htmlFor="p-price" error={errors.price}>
+            <Field label={t("price.label")} htmlFor="p-price" error={errors.price}>
               <Input
                 id="p-price"
                 inputMode="decimal"
                 value={form.price}
                 onChange={(e) => set("price", e.target.value)}
-                placeholder="24,00"
+                placeholder={t("price.placeholder")}
               />
             </Field>
-            <Field label="Format" htmlFor="p-size" hint="Ex. 30 ml, 250 g">
+            <Field label={t("size.label")} htmlFor="p-size" hint={t("size.hint")}>
               <Input id="p-size" value={form.size} maxLength={80} onChange={(e) => set("size", e.target.value)} />
             </Field>
           </div>
 
-          <Field label="Catégorie" htmlFor="p-category" hint="Ex. Soin du cuir chevelu, Accessoire">
+          <Field label={t("category.label")} htmlFor="p-category" hint={t("category.hint")}>
             <Input
               id="p-category"
               value={form.category}
@@ -218,7 +219,7 @@ export function ProductFormDialog({
             />
           </Field>
 
-          <Field label="Description" htmlFor="p-description">
+          <Field label={t("descriptionField.label")} htmlFor="p-description">
             <textarea
               id="p-description"
               rows={3}
@@ -229,14 +230,14 @@ export function ProductFormDialog({
             />
           </Field>
 
-          <Field label="Votre conseil" htmlFor="p-tip" hint="Affiché sur la fiche produit : « Le conseil de … »">
+          <Field label={t("tip.label")} htmlFor="p-tip" hint={t("tip.hint")}>
             <textarea
               id="p-tip"
               rows={2}
               maxLength={2000}
               value={form.tip}
               onChange={(e) => set("tip", e.target.value)}
-              placeholder="Quelques gouttes sur les raies, deux fois par semaine"
+              placeholder={t("tip.placeholder")}
               className={textareaClass}
             />
           </Field>
@@ -249,10 +250,10 @@ export function ProductFormDialog({
                 onChange={(e) => set("trackStock", e.target.checked)}
                 className="size-4"
               />
-              Suivre le stock
+              {t("stock.track")}
             </label>
             {form.trackStock ? (
-              <Field label="Quantité en stock" htmlFor="p-stock" error={errors.stock}>
+              <Field label={t("stock.label")} htmlFor="p-stock" error={errors.stock}>
                 <Input
                   id="p-stock"
                   type="number"
@@ -263,19 +264,14 @@ export function ProductFormDialog({
                 />
               </Field>
             ) : (
-              <p className="text-xs text-muted-foreground">
-                Stock non suivi : le produit reste toujours disponible. Activez le suivi pour qu&apos;il passe en
-                rupture automatiquement.
-              </p>
+              <p className="text-xs text-muted-foreground">{t("stock.untracked")}</p>
             )}
           </div>
 
           {services.length > 0 && (
             <fieldset className="flex flex-col gap-2">
-              <legend className="text-sm font-medium">Proposé avec les prestations</legend>
-              <p className="text-xs text-muted-foreground">
-                Suggéré au client pendant la réservation de ces prestations (« Souvent pris avec … »).
-              </p>
+              <legend className="text-sm font-medium">{t("services.legend")}</legend>
+              <p className="text-xs text-muted-foreground">{t("services.hint")}</p>
               <div className="mt-1 flex flex-wrap gap-2">
                 {services.map((service) => {
                   const checked = form.recommendedServiceIds.includes(service.id);
@@ -305,24 +301,24 @@ export function ProductFormDialog({
               onChange={(e) => set("isActive", e.target.checked)}
               className="size-4"
             />
-            En vente sur ma page
+            {t("isActive")}
           </label>
         </form>
 
         <div className="flex flex-col gap-2 border-t pt-4">
-          <p className="text-sm font-medium">Photos</p>
+          <p className="text-sm font-medium">{t("photos.title")}</p>
           <div className="flex flex-wrap gap-2">
             {photos.map((photo) => (
               <div key={photo.id} className="relative size-20 overflow-hidden rounded-lg border bg-muted">
                 <Image src={photo.url} alt="" fill sizes="80px" className="object-cover" />
                 {photo.isMain && (
-                  <span className="absolute left-1 top-1 rounded bg-black/70 p-0.5 text-white" title="Photo principale">
+                  <span className="absolute left-1 top-1 rounded bg-black/70 p-0.5 text-white" title={t("photos.main")}>
                     <Star className="size-3" />
                   </span>
                 )}
                 <button
                   type="button"
-                  aria-label="Supprimer la photo"
+                  aria-label={t("photos.delete")}
                   disabled={deletePhoto.isPending || saving}
                   onClick={() => productId && deletePhoto.mutate({ id: productId, photoId: photo.id })}
                   className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-black/70 text-white"
@@ -337,17 +333,17 @@ export function ProductFormDialog({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.previewUrl} alt="" className="size-full object-cover" />
                 {photos.length === 0 && i === 0 && (
-                  <span className="absolute left-1 top-1 rounded bg-black/70 p-0.5 text-white" title="Photo principale">
+                  <span className="absolute left-1 top-1 rounded bg-black/70 p-0.5 text-white" title={t("photos.main")}>
                     <Star className="size-3" />
                   </span>
                 )}
                 <span className="absolute inset-x-0 bottom-0 bg-black/60 py-0.5 text-center text-[10px] font-medium text-white">
-                  {saving ? "Envoi…" : "À enregistrer"}
+                  {saving ? t("photos.sending") : t("photos.toSave")}
                 </span>
                 {!saving && (
                   <button
                     type="button"
-                    aria-label="Retirer cette photo"
+                    aria-label={t("photos.removePending")}
                     onClick={() => removePending(p.key)}
                     className="absolute right-1 top-1 grid size-6 place-items-center rounded-full bg-black/70 text-white"
                   >
@@ -358,7 +354,7 @@ export function ProductFormDialog({
             ))}
             {remainingSlots > 0 && (
               <label
-                aria-label="Ajouter des photos"
+                aria-label={t("photos.add")}
                 aria-disabled={saving}
                 className={cn(
                   "grid size-20 cursor-pointer place-items-center rounded-lg border border-dashed text-muted-foreground hover:bg-accent focus-within:ring-2 focus-within:ring-ring",
@@ -384,26 +380,23 @@ export function ProductFormDialog({
           {photoError ? (
             <p className="text-xs text-red-600">{photoError}</p>
           ) : (
-            <p className="text-xs text-muted-foreground">
-              PNG, JPG ou WebP, 5 Mo maximum, {PRODUCT_PHOTO_MAX} photos au plus. La première est la photo
-              principale. Les nouvelles photos sont envoyées avec le produit quand vous enregistrez.
-            </p>
+            <p className="text-xs text-muted-foreground">{t("photos.hint", { max: PRODUCT_PHOTO_MAX })}</p>
           )}
         </div>
 
         <DialogFooter className="gap-2">
           <Button type="button" variant="outline" onClick={close} disabled={saving}>
-            Annuler
+            {t("cancel")}
           </Button>
           <Button type="submit" form="product-form" disabled={saving}>
             {saving && <Loader2 className="mr-2 size-4 animate-spin" />}
             {saving
               ? pending.length
-                ? `Enregistrement et envoi de ${pending.length} photo${pending.length > 1 ? "s" : ""}…`
-                : "Enregistrement…"
+                ? t("savingWithPhotos", { count: pending.length })
+                : t("saving")
               : productId
-                ? "Enregistrer"
-                : "Créer le produit"}
+                ? t("save")
+                : t("create")}
           </Button>
         </DialogFooter>
       </DialogContent>

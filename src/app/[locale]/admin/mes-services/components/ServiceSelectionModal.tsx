@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ChevronRight, Clock, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import {
@@ -22,10 +23,11 @@ interface Props {
   onSelect: (service: DefaultService) => void;
 }
 
-const GROUP_LABEL: Record<string, string> = {
-  WITH_OPTIONS: "Avec options",
-  SIMPLE: "Simple",
-};
+/** Libellé : clé `proServices.selection.groups.*`. */
+const GROUP_KEYS = {
+  WITH_OPTIONS: "withOptions",
+  SIMPLE: "simple",
+} as const;
 
 export function ServiceSelectionModal({
   open,
@@ -33,6 +35,7 @@ export function ServiceSelectionModal({
   services,
   onSelect,
 }: Props) {
+  const t = useTranslations("proServices.selection");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [search, setSearch] = useState("");
 
@@ -58,7 +61,7 @@ export function ServiceSelectionModal({
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="flex h-[min(90vh,720px)] max-h-[90vh] w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
         <DialogHeader className="shrink-0 border-b border-slate-100 px-5 py-4 pr-12">
-          <DialogTitle>Choisir un service</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
 
         {/* Recherche + filtres catégories (zone fixe, non écrasée par la liste) */}
@@ -66,7 +69,7 @@ export function ServiceSelectionModal({
           <div className="relative">
             <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
-              placeholder="Rechercher un service…"
+              placeholder={t("searchPlaceholder")}
               className="pl-8 text-sm"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -85,7 +88,7 @@ export function ServiceSelectionModal({
                     : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                 }`}
               >
-                {cat === "all" ? "Toutes les catégories" : cat}
+                {cat === "all" ? t("allCategories") : cat}
               </button>
             ))}
           </div>
@@ -95,7 +98,7 @@ export function ServiceSelectionModal({
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 pt-2">
           {filtered.length === 0 ? (
             <p className="py-10 text-center text-sm text-slate-400">
-              Aucun service par défaut dans cette catégorie
+              {t("empty")}
             </p>
           ) : (
             <ul className="divide-y divide-slate-100">
@@ -126,7 +129,11 @@ export function ServiceSelectionModal({
                             <Clock className="h-3 w-3" />
                             {formatHours((service.duration || 0) / 60)}
                           </span>
-                          <span>{GROUP_LABEL[service.group] ?? service.group}</span>
+                          <span>
+                            {service.group in GROUP_KEYS
+                              ? t(`groups.${GROUP_KEYS[service.group]}`)
+                              : service.group}
+                          </span>
                         </div>
                       </div>
                       <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />

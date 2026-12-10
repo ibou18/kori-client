@@ -7,9 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft } from "lucide-react";
 import { useSession } from "next-auth/react";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 
 export default function EditSalonPage() {
+  const t = useTranslations("proSalon");
   const { data: session } = useSession();
   const router = useRouter();
   const params = useParams();
@@ -23,9 +26,9 @@ export default function EditSalonPage() {
 
   if (!session) {
     return (
-      <PageWrapper title="Modifier le salon">
+      <PageWrapper title={t("salonEdit.title")}>
         <p className="text-center mt-10">
-          Connexion requise pour accéder à cette page!
+          {t("shared.loginRequired")}
         </p>
       </PageWrapper>
     );
@@ -33,7 +36,7 @@ export default function EditSalonPage() {
 
   if (isLoading) {
     return (
-      <PageWrapper title="Modifier le salon">
+      <PageWrapper title={t("salonEdit.title")}>
         <div className="space-y-6">
           <Skeleton className="h-32 w-full" />
           <Skeleton className="h-64 w-full" />
@@ -45,19 +48,17 @@ export default function EditSalonPage() {
 
   if (error || !salon) {
     return (
-      <PageWrapper title="Modifier le salon">
+      <PageWrapper title={t("salonEdit.title")}>
         <div className="text-center mt-10">
           <p className="text-red-600 mb-4">
-            {error
-              ? "Erreur lors du chargement du salon"
-              : "Salon non trouvé"}
+            {error ? t("shared.loadError") : t("shared.notFound")}
           </p>
           <Button
             onClick={() => router.push("/admin/salons")}
             variant="outline"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Retour à la liste
+            {t("shared.backToList")}
           </Button>
         </div>
       </PageWrapper>
@@ -80,15 +81,15 @@ export default function EditSalonPage() {
 
   return (
     <PageWrapper
-      title={`Modifier le salon: ${salon.name}`}
-      description="Modifiez les informations du salon"
+      title={t("salonEdit.titleNamed", { name: salon.name })}
+      description={t("salonEdit.description")}
       actions={
         <Button
           variant="outline"
           onClick={() => router.push(`/admin/salons/${salonId}`)}
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
-          Retour
+          {t("shared.back")}
         </Button>
       }
     >

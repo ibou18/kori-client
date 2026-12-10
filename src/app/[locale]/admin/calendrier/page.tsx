@@ -5,8 +5,8 @@ import { BookingDetailsModal } from "@/app/components/BookingDetailsModal";
 import { GenericModal } from "@/app/components/GenericModal";
 import { useGetSalon, useGetSalonBookings } from "@/app/data/hooks";
 import { Button } from "@/components/ui/button";
+import { dayjsLocale } from "@/i18n/format";
 import dayjs from "dayjs";
-import "dayjs/locale/fr";
 import isBetween from "dayjs/plugin/isBetween";
 import isoWeek from "dayjs/plugin/isoWeek";
 import {
@@ -19,13 +19,13 @@ import {
   User,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Calendar as BigCalendar, dayjsLocalizer } from "react-big-calendar";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
 dayjs.extend(isBetween);
 dayjs.extend(isoWeek);
-dayjs.locale("fr");
 
 const localizer = dayjsLocalizer(dayjs);
 
@@ -42,22 +42,6 @@ const EMPLOYEE_PALETTE = [
 ];
 
 const STATUS_DEFAULT_COLOR = "#94A3B8";
-
-const MESSAGES_FR = {
-  allDay: "Journée",
-  previous: "Précédent",
-  next: "Suivant",
-  today: "Aujourd'hui",
-  month: "Mois",
-  week: "Semaine",
-  day: "Jour",
-  agenda: "Agenda",
-  date: "Date",
-  time: "Heure",
-  event: "Événement",
-  noEventsInRange: "Aucun rendez-vous sur cette période",
-  showMore: (total: number) => `+${total} de plus`,
-};
 
 interface Employee {
   id: string;
@@ -112,6 +96,12 @@ function EmployeeChip({
 }
 
 export default function CalendrierPage() {
+  const t = useTranslations("proSalon.calendar");
+  const locale = useLocale();
+  // Langue dayjs de la page : noms de jours / mois et premier jour de la semaine
+  // (lundi en français, dimanche en anglais canadien), pour l'affichage comme
+  // pour la période chargée.
+  const dl = dayjsLocale(locale);
   const { data: session } = useSession();
   const user = session?.user as { role?: string; salonId?: string } | undefined;
   const salonId = user?.salonId ?? "";
@@ -153,17 +143,17 @@ export default function CalendrierPage() {
     if (view === "month")
       return dayjs(currentDate).startOf("month").subtract(7, "day").format("YYYY-MM-DD");
     if (view === "week")
-      return dayjs(currentDate).startOf("isoWeek").format("YYYY-MM-DD");
+      return dayjs(currentDate).locale(dl).startOf("week").format("YYYY-MM-DD");
     return dayjs(currentDate).format("YYYY-MM-DD");
-  }, [currentDate, view]);
+  }, [currentDate, view, dl]);
 
   const rangeEnd = useMemo(() => {
     if (view === "month")
       return dayjs(currentDate).endOf("month").add(7, "day").format("YYYY-MM-DD");
     if (view === "week")
-      return dayjs(currentDate).endOf("isoWeek").format("YYYY-MM-DD");
+      return dayjs(currentDate).locale(dl).endOf("week").format("YYYY-MM-DD");
     return dayjs(currentDate).add(1, "day").format("YYYY-MM-DD");
-  }, [currentDate, view]);
+  }, [currentDate, view, dl]);
 
   const { data: bookingsRes, isLoading } = useGetSalonBookings(salonId, {
     startDate: rangeStart,
@@ -184,7 +174,7 @@ export default function CalendrierPage() {
       bookings.map((b: any) => {
         const clientName = b.client
           ? `${b.client.firstName} ${b.client.lastName}`
-          : "Client";
+          : t("client");
         const employeeName = b.employee
           ? `${b.employee.firstName} ${b.employee.lastName}`
           : null;
@@ -196,7 +186,7 @@ export default function CalendrierPage() {
           resource: b,
         };
       }),
-    [bookings],
+    [bookings, t],
   );
 
   const eventPropGetter = (event: any) => {
@@ -222,27 +212,47 @@ export default function CalendrierPage() {
   };
 
   const periodLabel = useMemo(() => {
-    if (view === "month") return dayjs(currentDate).format("MMMM YYYY");
+    const current = dayjs(currentDate).locale(dl);
+    if (view === "month") return current.format(t("formats.month"));
     if (view === "week") {
-      const start = dayjs(currentDate).startOf("isoWeek");
-      const end = dayjs(currentDate).endOf("isoWeek");
-      return `${start.format("D MMM")} – ${end.format("D MMM YYYY")}`;
+      const start = current.startOf("week");
+      const end = current.endOf("week");
+      return `${start.format(t("formats.weekStart"))} – ${end.format(t("formats.weekEnd"))}`;
     }
-    return dayjs(currentDate).format("dddd D MMMM YYYY");
-  }, [currentDate, view]);
+    return current.format(t("formats.day"));
+  }, [currentDate, view, dl, t]);
+
+  const calendarMessages = useMemo(
+    () => ({
+      allDay: t("bigCalendar.allDay"),
+      previous: t("bigCalendar.previous"),
+      next: t("bigCalendar.next"),
+      today: t("bigCalendar.today"),
+      month: t("bigCalendar.month"),
+      week: t("bigCalendar.week"),
+      day: t("bigCalendar.day"),
+      agenda: t("bigCalendar.agenda"),
+      date: t("bigCalendar.date"),
+      time: t("bigCalendar.time"),
+      event: t("bigCalendar.event"),
+      noEventsInRange: t("bigCalendar.noEventsInRange"),
+      showMore: (total: number) => t("bigCalendar.showMore", { count: total }),
+    }),
+    [t],
+  );
 
   if (!salonId) {
     return (
-      <PageWrapper title="Calendrier">
+      <PageWrapper title={t("title")}>
         <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900 text-sm">
-          Aucun salon associé à votre compte.
+          {t("noSalon")}
         </p>
       </PageWrapper>
     );
   }
 
   return (
-    <PageWrapper title="Calendrier des rendez-vous">
+    <PageWrapper title={t("pageTitle")}>
       {/* Toolbar navigation */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -251,7 +261,7 @@ export default function CalendrierPage() {
             size="sm"
             onClick={() => setCurrentDate(new Date())}
           >
-            Aujourd&apos;hui
+            {t("today")}
           </Button>
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate(-1)}>
             <ChevronLeft className="h-4 w-4" />
@@ -277,7 +287,7 @@ export default function CalendrierPage() {
               {v === "day" && <Clock className="h-3 w-3" />}
               {v === "week" && <List className="h-3 w-3" />}
               {v === "month" && <LayoutGrid className="h-3 w-3" />}
-              {v === "day" ? "Jour" : v === "week" ? "Semaine" : "Mois"}
+              {t(`views.${v}`)}
             </button>
           ))}
         </div>
@@ -288,7 +298,7 @@ export default function CalendrierPage() {
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
             <User className="h-3.5 w-3.5" />
-            Employé :
+            {t("employeeFilter")}
           </span>
           {/* Chip "Tous" */}
           <button
@@ -299,7 +309,7 @@ export default function CalendrierPage() {
                 : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
             }`}
           >
-            Tous
+            {t("all")}
             {selectedEmployeeId === null && bookings.length > 0 && (
               <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] tabular-nums">
                 {bookings.length}
@@ -328,7 +338,7 @@ export default function CalendrierPage() {
           {/* Légende couleurs (mode "Tous") */}
           {selectedEmployeeId === null && employees.length > 1 && (
             <span className="ml-2 text-xs text-slate-400">
-              — chaque couleur représente un employé
+              {t("colorLegend")}
             </span>
           )}
         </div>
@@ -350,7 +360,7 @@ export default function CalendrierPage() {
           <div className="flex h-[600px] items-center justify-center text-slate-400">
             <div className="text-center">
               <Calendar className="mx-auto mb-2 h-8 w-8 animate-pulse" />
-              <p className="text-sm">Chargement des rendez-vous…</p>
+              <p className="text-sm">{t("loading")}</p>
             </div>
           </div>
         ) : (
@@ -366,8 +376,8 @@ export default function CalendrierPage() {
               setIsModalOpen(true);
             }}
             eventPropGetter={eventPropGetter}
-            messages={MESSAGES_FR}
-            culture="fr"
+            messages={calendarMessages}
+            culture={dl}
             style={{ height: 650, padding: "8px" }}
             popup
             tooltipAccessor={(event: any) => {
@@ -392,7 +402,7 @@ export default function CalendrierPage() {
             setSelectedBooking(null);
           }
         }}
-        title="Détails du rendez-vous"
+        title={t("detailsTitle")}
         size="2xl"
       >
         <BookingDetailsModal booking={selectedBooking} />

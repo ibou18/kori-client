@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BookingStatusBadge, PaymentStatusBadge } from "@/utils/statusUtils";
+import { dayjsLocale, intlLocale } from "@/i18n/format";
+import { useRouter } from "@/i18n/navigation";
 import dayjs from "dayjs";
 import {
   ArrowLeft,
@@ -23,7 +25,8 @@ import {
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
-import { useParams, useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 
 interface BookedService {
   serviceName: string;
@@ -88,8 +91,8 @@ interface Booking {
   actualPaidAmount?: number;
 }
 
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat("fr-CA", {
+const formatCurrencyFor = (amount: number, locale: string) => {
+  return new Intl.NumberFormat(intlLocale(locale), {
     style: "currency",
     currency: "CAD",
   }).format(amount / 100);
@@ -98,6 +101,12 @@ const formatCurrency = (amount: number) => {
 export default function BookingDetailPage() {
   const { data: session } = useSession();
   const router = useRouter();
+  const t = useTranslations("proBookings");
+  const tb = useTranslations("booking");
+  const locale = useLocale();
+  const formatCurrency = (amount: number) => formatCurrencyFor(amount, locale);
+  const formatDate = (value: string, template: string) =>
+    dayjs(value).locale(dayjsLocale(locale)).format(template);
   const params = useParams();
   const bookingId = params?.id as string;
 
@@ -108,17 +117,15 @@ export default function BookingDetailPage() {
 
   if (!session) {
     return (
-      <PageWrapper title="Détails de la réservation">
-        <p className="text-center mt-10">
-          Connexion requise pour accéder à cette page!
-        </p>
+      <PageWrapper title={t("detail.title")}>
+        <p className="text-center mt-10">{t("shared.loginRequired")}</p>
       </PageWrapper>
     );
   }
 
   if (isLoading) {
     return (
-      <PageWrapper title="Détails de la réservation">
+      <PageWrapper title={t("detail.title")}>
         <div className="space-y-6">
           <Skeleton className="h-32 w-full" />
           <Skeleton className="h-64 w-full" />
@@ -130,19 +137,19 @@ export default function BookingDetailPage() {
 
   if (error || !booking) {
     return (
-      <PageWrapper title="Détails de la réservation">
+      <PageWrapper title={t("detail.title")}>
         <div className="text-center mt-10">
           <p className="text-red-600 mb-4">
             {error
-              ? "Erreur lors du chargement de la réservation"
-              : "Réservation non trouvée"}
+              ? t("detail.loadError")
+              : t("detail.notFound")}
           </p>
           <Button
             onClick={() => router.push("/admin/bookings")}
             variant="outline"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Retour à la liste
+            {t("detail.backToList")}
           </Button>
         </div>
       </PageWrapper>
@@ -157,8 +164,8 @@ export default function BookingDetailPage() {
 
   return (
     <PageWrapper
-      title={`Réservation #${booking.id.substring(0, 8)}`}
-      description={`Détails de la réservation`}
+      title={t("detail.pageTitle", { reference: booking.id.substring(0, 8) })}
+      description={t("detail.title")}
       actions={
         <div className="flex gap-2">
           <Button
@@ -166,7 +173,7 @@ export default function BookingDetailPage() {
             onClick={() => router.push("/admin/bookings")}
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Retour
+            {t("detail.back")}
           </Button>
         </div>
       }
@@ -179,19 +186,19 @@ export default function BookingDetailPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calendar className="h-5 w-5" />
-                Informations générales
+                {t("detail.general")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500">Statut</p>
+                  <p className="text-sm text-gray-500">{t("shared.status")}</p>
                   <div className="mt-1">
-                    <BookingStatusBadge status={booking.status} />
+                    <BookingStatusBadge status={booking.status} t={tb} />
                   </div>
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500">Type de service</p>
+                  <p className="text-sm text-gray-500">{t("detail.serviceType")}</p>
                   <Badge
                     variant="outline"
                     className={`mt-1 ${
@@ -200,7 +207,7 @@ export default function BookingDetailPage() {
                         : "bg-blue-50 text-blue-700 border-blue-200"
                     }`}
                   >
-                    {booking.isHomeService ? "À domicile" : "Au salon"}
+                    {booking.isHomeService ? t("shared.atHome") : t("shared.atSalon")}
                   </Badge>
                 </div>
               </div>
@@ -209,10 +216,11 @@ export default function BookingDetailPage() {
                 <div className="flex items-start gap-3">
                   <Calendar className="h-5 w-5 text-gray-400 mt-0.5" />
                   <div>
-                    <p className="text-sm text-gray-500">Date</p>
+                    <p className="text-sm text-gray-500">{t("shared.date")}</p>
                     <p className="font-medium">
-                      {dayjs(booking.appointmentStartDateTime).format(
-                        "dddd DD MMMM YYYY"
+                      {formatDate(
+                        booking.appointmentStartDateTime,
+                        t("formats.fullDate")
                       )}
                     </p>
                   </div>
@@ -221,13 +229,13 @@ export default function BookingDetailPage() {
                 <div className="flex items-start gap-3">
                   <Clock className="h-5 w-5 text-gray-400 mt-0.5" />
                   <div>
-                    <p className="text-sm text-gray-500">Heure</p>
+                    <p className="text-sm text-gray-500">{t("detail.time")}</p>
                     <p className="font-medium">
-                      {dayjs(booking.appointmentStartDateTime).format("HH:mm")}{" "}
-                      - {dayjs(booking.appointmentEndDateTime).format("HH:mm")}
+                      {formatDate(booking.appointmentStartDateTime, "HH:mm")}{" "}
+                      - {formatDate(booking.appointmentEndDateTime, "HH:mm")}
                     </p>
                     <p className="text-xs text-gray-500 mt-1">
-                      Durée: {totalDuration} min
+                      {t("detail.duration", { minutes: totalDuration })}
                     </p>
                   </div>
                 </div>
@@ -235,9 +243,9 @@ export default function BookingDetailPage() {
                 <div className="flex items-start gap-3">
                   <MapPin className="h-5 w-5 text-gray-400 mt-0.5" />
                   <div>
-                    <p className="text-sm text-gray-500">Lieu</p>
+                    <p className="text-sm text-gray-500">{t("detail.location")}</p>
                     {booking.isHomeService ? (
-                      <p className="font-medium">Service à domicile</p>
+                      <p className="font-medium">{t("detail.homeService")}</p>
                     ) : booking.salon?.address ? (
                       <div>
                         <p className="font-medium">{booking.salon.name}</p>
@@ -253,7 +261,7 @@ export default function BookingDetailPage() {
                       </div>
                     ) : (
                       <p className="font-medium">
-                        {booking.salon?.name || "N/A"}
+                        {booking.salon?.name || t("shared.notAvailable")}
                       </p>
                     )}
                   </div>
@@ -262,7 +270,7 @@ export default function BookingDetailPage() {
                 <div className="flex items-start gap-3">
                   <FileText className="h-5 w-5 text-gray-400 mt-0.5" />
                   <div>
-                    <p className="text-sm text-gray-500">ID Réservation</p>
+                    <p className="text-sm text-gray-500">{t("detail.bookingId")}</p>
                     <p className="font-mono text-sm font-medium break-all">
                       {booking.id}
                     </p>
@@ -272,7 +280,9 @@ export default function BookingDetailPage() {
 
               {booking.clientNotes && (
                 <div className="pt-4 border-t">
-                  <p className="text-sm text-gray-500 mb-2">Notes du client</p>
+                  <p className="text-sm text-gray-500 mb-2">
+                    {t("detail.clientNotes")}
+                  </p>
                   <p className="text-sm bg-gray-50 p-3 rounded-lg">
                     {booking.clientNotes}
                   </p>
@@ -281,7 +291,9 @@ export default function BookingDetailPage() {
 
               {booking.salonNotes && (
                 <div className="pt-4 border-t">
-                  <p className="text-sm text-gray-500 mb-2">Notes du salon</p>
+                  <p className="text-sm text-gray-500 mb-2">
+                    {t("detail.salonNotes")}
+                  </p>
                   <p className="text-sm bg-gray-50 p-3 rounded-lg">
                     {booking.salonNotes}
                   </p>
@@ -296,7 +308,9 @@ export default function BookingDetailPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <FileText className="h-5 w-5" />
-                  Services réservés ({booking.bookedServices.length})
+                  {t("detail.bookedServices", {
+                    count: booking.bookedServices.length,
+                  })}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -326,7 +340,7 @@ export default function BookingDetailPage() {
                         )}
                         <div className="flex items-center gap-4 mt-2">
                           <p className="text-xs text-gray-500">
-                            Durée: {service.duration} min
+                            {t("detail.duration", { minutes: service.duration })}
                           </p>
                         </div>
                       </div>
@@ -359,7 +373,7 @@ export default function BookingDetailPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <User className="h-5 w-5" />
-                  Client
+                  {t("shared.client")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -408,7 +422,7 @@ export default function BookingDetailPage() {
                       router.push(`/admin/users/${booking.clientId}`)
                     }
                   >
-                    Voir le profil
+                    {t("detail.viewProfile")}
                   </Button>
                 </div>
               </CardContent>
@@ -421,7 +435,7 @@ export default function BookingDetailPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Building2 className="h-5 w-5" />
-                  Salon
+                  {t("shared.salon")}
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -473,7 +487,7 @@ export default function BookingDetailPage() {
                       router.push(`/admin/salons/${booking.salonId}`)
                     }
                   >
-                    Voir le salon
+                    {t("detail.viewSalon")}
                   </Button>
                 </div>
               </CardContent>
@@ -488,17 +502,19 @@ export default function BookingDetailPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CreditCard className="h-5 w-5" />
-                Paiement
+                {t("detail.payment")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <p className="text-sm text-gray-500 mb-2">Statut du paiement</p>
+                <p className="text-sm text-gray-500 mb-2">
+                  {t("detail.paymentStatus")}
+                </p>
                 {booking.paymentStatus ? (
-                  <PaymentStatusBadge status={booking.paymentStatus} />
+                  <PaymentStatusBadge status={booking.paymentStatus} t={tb} />
                 ) : (
                   <Badge variant="outline" className="bg-gray-50 text-gray-700">
-                    Non défini
+                    {t("detail.undefinedStatus")}
                   </Badge>
                 )}
               </div>
@@ -507,14 +523,18 @@ export default function BookingDetailPage() {
                 <>
                   <div className="space-y-2 pt-2 border-t">
                     <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-600">Sous-total</span>
+                      <span className="text-sm text-gray-600">
+                        {t("detail.subtotal")}
+                      </span>
                       <span className="text-sm font-medium text-gray-900">
                         {formatCurrency(booking.payment.subtotal)}
                       </span>
                     </div>
                     {booking.payment.tax > 0 && (
                       <div className="flex justify-between items-center">
-                        <span className="text-sm text-gray-600">Taxes</span>
+                        <span className="text-sm text-gray-600">
+                          {t("detail.taxes")}
+                        </span>
                         <span className="text-sm font-medium text-gray-900">
                           {formatCurrency(booking.payment.tax)}
                         </span>
@@ -522,7 +542,7 @@ export default function BookingDetailPage() {
                     )}
                     <div className="flex justify-between items-center pt-2 border-t">
                       <span className="text-sm font-semibold text-gray-900">
-                        Total
+                        {t("detail.total")}
                       </span>
                       <span className="text-lg font-bold text-[#53745D]">
                         {formatCurrency(booking.payment.total)}
@@ -537,7 +557,7 @@ export default function BookingDetailPage() {
                   <div className="pt-2 border-t">
                     <div className="flex justify-between items-center">
                       <span className="text-sm font-medium text-[#53745D]">
-                        Montant payé
+                        {t("detail.amountPaid")}
                       </span>
                       <span className="text-lg font-bold text-[#53745D]">
                         {formatCurrency(booking.actualPaidAmount)}
@@ -548,16 +568,18 @@ export default function BookingDetailPage() {
 
               {booking.paidAt && (
                 <div className="pt-2 border-t">
-                  <p className="text-xs text-gray-500">Payé le</p>
+                  <p className="text-xs text-gray-500">{t("detail.paidAt")}</p>
                   <p className="text-sm font-medium">
-                    {dayjs(booking.paidAt).format("DD MMM YYYY à HH:mm")}
+                    {formatDate(booking.paidAt, t("formats.dateTime"))}
                   </p>
                 </div>
               )}
 
               {booking.paymentIntentId && (
                 <div className="pt-2 border-t">
-                  <p className="text-xs text-gray-500">Payment Intent ID</p>
+                  <p className="text-xs text-gray-500">
+                    {t("detail.paymentIntentId")}
+                  </p>
                   <p className="text-xs font-mono break-all">
                     {booking.paymentIntentId}
                   </p>
@@ -566,7 +588,9 @@ export default function BookingDetailPage() {
 
               {booking.stripeSessionId && (
                 <div className="pt-2 border-t">
-                  <p className="text-xs text-gray-500">Stripe Session ID</p>
+                  <p className="text-xs text-gray-500">
+                    {t("detail.stripeSessionId")}
+                  </p>
                   <p className="text-xs font-mono break-all">
                     {booking.stripeSessionId}
                   </p>
@@ -578,24 +602,26 @@ export default function BookingDetailPage() {
           {/* Informations système */}
           <Card>
             <CardHeader>
-              <CardTitle>Informations système</CardTitle>
+              <CardTitle>{t("detail.system")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div>
-                <p className="text-sm text-gray-500">Date de création</p>
+                <p className="text-sm text-gray-500">{t("detail.createdAt")}</p>
                 <p className="text-sm font-medium">
-                  {dayjs(booking.createdAt).format("DD MMM YYYY à HH:mm")}
+                  {formatDate(booking.createdAt, t("formats.dateTime"))}
                 </p>
               </div>
               <div>
-                <p className="text-sm text-gray-500">Dernière modification</p>
+                <p className="text-sm text-gray-500">{t("detail.updatedAt")}</p>
                 <p className="text-sm font-medium">
-                  {dayjs(booking.updatedAt).format("DD MMM YYYY à HH:mm")}
+                  {formatDate(booking.updatedAt, t("formats.dateTime"))}
                 </p>
               </div>
               {booking.serviceAddressId && (
                 <div>
-                  <p className="text-sm text-gray-500">Adresse de service ID</p>
+                  <p className="text-sm text-gray-500">
+                    {t("detail.serviceAddressId")}
+                  </p>
                   <p className="text-xs font-mono break-all">
                     {booking.serviceAddressId}
                   </p>
@@ -607,7 +633,7 @@ export default function BookingDetailPage() {
           {/* Actions rapides */}
           <Card>
             <CardHeader>
-              <CardTitle>Actions</CardTitle>
+              <CardTitle>{t("detail.actions")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               <Button
@@ -616,7 +642,7 @@ export default function BookingDetailPage() {
                 onClick={() => router.push("/admin/bookings")}
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Retour à la liste
+                {t("detail.backToList")}
               </Button>
               {booking.clientId && (
                 <Button
@@ -627,7 +653,7 @@ export default function BookingDetailPage() {
                   }
                 >
                   <User className="h-4 w-4 mr-2" />
-                  Voir le client
+                  {t("detail.viewClient")}
                 </Button>
               )}
               {booking.salonId && (
@@ -639,7 +665,7 @@ export default function BookingDetailPage() {
                   }
                 >
                   <Building2 className="h-4 w-4 mr-2" />
-                  Voir le salon
+                  {t("detail.viewSalon")}
                 </Button>
               )}
             </CardContent>

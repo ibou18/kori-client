@@ -28,6 +28,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Edit, Eye, Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 interface Column<T> {
@@ -96,8 +97,8 @@ export function AdminListLayout<T extends { id: string }>({
   onView,
   onEdit,
   onDelete,
-  addButtonLabel = "Ajouter",
-  emptyMessage = "Aucun élément trouvé",
+  addButtonLabel,
+  emptyMessage,
   itemsPerPage = 10,
   filterComponent,
   totalItems,
@@ -111,6 +112,7 @@ export function AdminListLayout<T extends { id: string }>({
   onSearchChange,
   headerActions,
 }: AdminListLayoutProps<T>) {
+  const t = useTranslations("pro.listLayout");
   const [deleteItem, setDeleteItem] = useState<T | null>(null);
 
   // Recherche locale, sauf si le parent pilote (ex. recherche côté API server-side)
@@ -197,7 +199,7 @@ export function AdminListLayout<T extends { id: string }>({
   return (
     <PageWrapper
       title={title}
-      buttonTitle={onAdd ? addButtonLabel : undefined}
+      buttonTitle={onAdd ? (addButtonLabel ?? t("add")) : undefined}
       handleClick={onAdd}
       icon={<Plus className="h-4 w-4" />}
       actions={headerActions}
@@ -214,7 +216,7 @@ export function AdminListLayout<T extends { id: string }>({
               onChange={setSearchQuery}
               placeholder={
                 searchPlaceholder ??
-                `Rechercher dans ${title.toLowerCase()}...`
+                t("searchIn", { title: title.toLowerCase() })
               }
             />
           </div>
@@ -240,7 +242,7 @@ export function AdminListLayout<T extends { id: string }>({
           </div>
         ) : currentItems.length === 0 ? (
           <div className="p-12 text-center">
-            <p className="text-gray-500 text-lg">{emptyMessage}</p>
+            <p className="text-gray-500 text-lg">{emptyMessage ?? t("empty")}</p>
           </div>
         ) : (
           <>
@@ -252,7 +254,7 @@ export function AdminListLayout<T extends { id: string }>({
                     {/* Œil en tête de ligne : ouvrir la fiche sans scroller jusqu'aux actions */}
                     {onView && (
                       <TableHead className="w-[44px] px-2">
-                        <span className="sr-only">Ouvrir</span>
+                        <span className="sr-only">{t("open")}</span>
                       </TableHead>
                     )}
                     {columns.map((column) => (
@@ -262,7 +264,7 @@ export function AdminListLayout<T extends { id: string }>({
                     ))}
                     {(onView || onEdit || onDelete) && (
                       <TableHead className="text-right w-[120px]">
-                        Actions
+                        {t("actions")}
                       </TableHead>
                     )}
                   </TableRow>
@@ -276,8 +278,8 @@ export function AdminListLayout<T extends { id: string }>({
                             variant="ghost"
                             size="sm"
                             onClick={() => onView(item)}
-                            aria-label="Ouvrir"
-                            title="Ouvrir"
+                            aria-label={t("open")}
+                            title={t("open")}
                             className="h-8 w-8 p-0 hover:bg-[#F0F4F1] hover:text-[#53745D]"
                           >
                             <Eye className="h-4 w-4" />
@@ -330,22 +332,21 @@ export function AdminListLayout<T extends { id: string }>({
                                 <AlertDialogContent>
                                   <AlertDialogHeader>
                                     <AlertDialogTitle>
-                                      Confirmer la suppression
+                                      {t("confirmDeleteTitle")}
                                     </AlertDialogTitle>
                                     <AlertDialogDescription>
-                                      Êtes-vous sûr de vouloir supprimer cet
-                                      élément ? Cette action est irréversible.
+                                      {t("confirmDeleteDescription")}
                                     </AlertDialogDescription>
                                   </AlertDialogHeader>
                                   <AlertDialogFooter>
                                     <AlertDialogCancel>
-                                      Annuler
+                                      {t("cancel")}
                                     </AlertDialogCancel>
                                     <AlertDialogAction
                                       onClick={confirmDelete}
                                       className="bg-red-600 hover:bg-red-700"
                                     >
-                                      Supprimer
+                                      {t("delete")}
                                     </AlertDialogAction>
                                   </AlertDialogFooter>
                                 </AlertDialogContent>
@@ -393,7 +394,7 @@ export function AdminListLayout<T extends { id: string }>({
                             className="h-9 px-3 hover:bg-[#F0F4F1] hover:text-[#53745D]"
                           >
                             <Eye className="h-4 w-4 mr-2" />
-                            Voir
+                            {t("view")}
                           </Button>
                         )}
                         {onEdit && (
@@ -404,7 +405,7 @@ export function AdminListLayout<T extends { id: string }>({
                             className="h-9 px-3 hover:bg-[#F0F4F1] hover:text-[#53745D]"
                           >
                             <Edit className="h-4 w-4 mr-2" />
-                            Modifier
+                            {t("edit")}
                           </Button>
                         )}
                         {onDelete && (
@@ -417,26 +418,25 @@ export function AdminListLayout<T extends { id: string }>({
                                 className="h-9 px-3 hover:bg-red-50 hover:text-red-600"
                               >
                                 <Trash2 className="h-4 w-4 mr-2" />
-                                Supprimer
+                                {t("delete")}
                               </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                               <AlertDialogHeader>
                                 <AlertDialogTitle>
-                                  Confirmer la suppression
+                                  {t("confirmDeleteTitle")}
                                 </AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  Êtes-vous sûr de vouloir supprimer cet élément
-                                  ? Cette action est irréversible.
+                                  {t("confirmDeleteDescription")}
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
-                                <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
                                 <AlertDialogAction
                                   onClick={confirmDelete}
                                   className="bg-red-600 hover:bg-red-700"
                                 >
-                                  Supprimer
+                                  {t("delete")}
                                 </AlertDialogAction>
                               </AlertDialogFooter>
                             </AlertDialogContent>

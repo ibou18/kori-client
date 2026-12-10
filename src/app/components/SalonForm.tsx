@@ -27,11 +27,25 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { intlLocale } from "@/i18n/format";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { DAYS, SALON_TYPES, TIMEZONES } from "@/utils/constants";
+
+type SalonFormTranslator = ReturnType<typeof useTranslations<"proSalon">>;
+
+/** Nom du jour dans la langue de la page, avec majuscule (« Lundi », « Monday »). */
+function weekdayLabel(index: number, locale: string) {
+  // 1er janvier 2024 = un lundi.
+  const name = new Intl.DateTimeFormat(intlLocale(locale), {
+    weekday: "long",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(2024, 0, 1 + index)));
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
 
 const OPENING_HOUR_KEYS = [
   "monday",
@@ -114,15 +128,17 @@ const CANCELLATION_NOTICE_HOURS_MAX = 168;
 const CANCELLATION_NOTICE_PRESETS = [12, 24, 48, 72];
 const CANCELLATION_REFUND_PRESETS = [0, 25, 50, 100];
 
-const salonFormSchema = z.object({
-  name: z.string().min(1, "Le nom est requis"),
+/** Schéma du formulaire ; `t` traduit les messages de validation (namespace proSalon). */
+const buildSalonFormSchema = (t: SalonFormTranslator) =>
+  z.object({
+  name: z.string().min(1, t("salonForm.validation.nameRequired")),
   description: z.string().optional(),
-  phone: z.string().min(1, "Le téléphone est requis"),
-  email: z.string().email("Email invalide"),
-  website: z.string().url("URL invalide").optional().or(z.literal("")),
+  phone: z.string().min(1, t("salonForm.validation.phoneRequired")),
+  email: z.string().email(t("salonForm.validation.emailInvalid")),
+  website: z.string().url(t("salonForm.validation.urlInvalid")).optional().or(z.literal("")),
   salonTypes: z
     .array(z.string())
-    .min(1, "Au moins un type de salon est requis"),
+    .min(1, t("salonForm.validation.salonTypesRequired")),
   // "auto" (ou vide) ⇒ le serveur déduit le fuseau depuis l'adresse (geo-tz)
   timezone: z.string().optional(),
   offersHomeService: z.boolean().default(false),
@@ -142,7 +158,12 @@ const salonFormSchema = z.object({
           Number.isFinite(n) && n >= DEPOSIT_PERCENT_MIN && n <= DEPOSIT_PERCENT_MAX
         );
       },
-      { message: `Entre ${DEPOSIT_PERCENT_MIN} % et ${DEPOSIT_PERCENT_MAX} %` }
+      {
+        message: t("salonForm.validation.depositRange", {
+          min: DEPOSIT_PERCENT_MIN,
+          max: DEPOSIT_PERCENT_MAX,
+        }),
+      }
     ),
   // Politique d'annulation (kori-server docs/CANCELLATION_POLICY.md) : délai en heures et part de
   // l'acompte remboursée après ce délai. Désactivée = règle Kori (les deux champs envoyés à null).
@@ -156,7 +177,11 @@ const salonFormSchema = z.object({
         const n = Number(v);
         return Number.isInteger(n) && n >= 1 && n <= CANCELLATION_NOTICE_HOURS_MAX;
       },
-      { message: `Entre 1 et ${CANCELLATION_NOTICE_HOURS_MAX} heures` }
+      {
+        message: t("salonForm.validation.noticeRange", {
+          max: CANCELLATION_NOTICE_HOURS_MAX,
+        }),
+      }
     ),
   cancellationLateRefundPercent: z
     .string()
@@ -167,16 +192,16 @@ const salonFormSchema = z.object({
         const n = Number(v);
         return Number.isInteger(n) && n >= 0 && n <= 100;
       },
-      { message: "Entre 0 et 100 %" }
+      { message: t("salonForm.validation.refundRange") }
     ),
   isActive: z.boolean().default(true),
   isVerified: z.boolean().default(false),
   address: z.object({
-    street: z.string().min(1, "La rue est requise"),
-    city: z.string().min(1, "La ville est requise"),
+    street: z.string().min(1, t("salonForm.validation.streetRequired")),
+    city: z.string().min(1, t("salonForm.validation.cityRequired")),
     postalCode: z.string().optional(),
     province: z.string().optional(),
-    country: z.string().min(1, "Le pays est requis"),
+    country: z.string().min(1, t("salonForm.validation.countryRequired")),
     latitude: z.number().optional(),
     longitude: z.number().optional(),
   }),
@@ -195,7 +220,7 @@ const salonFormSchema = z.object({
   ),
 });
 
-export type SalonFormValues = z.infer<typeof salonFormSchema>;
+export type SalonFormValues = z.infer<ReturnType<typeof buildSalonFormSchema>>;
 
 interface SalonFormProps {
   salon?: any;
@@ -208,6 +233,9 @@ export function SalonForm({
   onSubmit,
   isSubmitting = false,
 }: SalonFormProps) {
+  const t = useTranslations("proSalon");
+  const locale = useLocale();
+  const salonFormSchema = useMemo(() => buildSalonFormSchema(t), [t]);
   const { data: platformConfigData } = useGetPlatformConfig();
   const platformDepositPercent = Math.round(
     ((platformConfigData?.data?.depositPercentage ??
@@ -356,7 +384,7 @@ export function SalonForm({
         {/* Informations générales */}
         <Card>
           <CardHeader>
-            <CardTitle>Informations générales</CardTitle>
+            <CardTitle>{t("salonForm.general.title")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <FormField
@@ -364,9 +392,9 @@ export function SalonForm({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nom du salon *</FormLabel>
+                  <FormLabel>{t("salonForm.general.name")}</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder="Nom du salon" />
+                    <Input {...field} placeholder={t("salonForm.general.namePlaceholder")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -378,11 +406,11 @@ export function SalonForm({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("salonForm.general.description")}</FormLabel>
                   <FormControl>
                     <Textarea
                       {...field}
-                      placeholder="Description du salon"
+                      placeholder={t("salonForm.general.descriptionPlaceholder")}
                       rows={4}
                     />
                   </FormControl>
@@ -397,7 +425,7 @@ export function SalonForm({
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Téléphone *</FormLabel>
+                    <FormLabel>{t("salonForm.general.phone")}</FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="+1 (514) 123-4567" />
                     </FormControl>
@@ -411,7 +439,7 @@ export function SalonForm({
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email *</FormLabel>
+                    <FormLabel>{t("salonForm.general.email")}</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -430,7 +458,7 @@ export function SalonForm({
               name="website"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Site web</FormLabel>
+                  <FormLabel>{t("salonForm.general.website")}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -439,7 +467,7 @@ export function SalonForm({
                     />
                   </FormControl>
                   <FormDescription>
-                    URL du site web du salon (optionnel)
+                    {t("salonForm.general.websiteHint")}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -453,10 +481,10 @@ export function SalonForm({
                 <FormItem>
                   <div className="mb-4">
                     <FormLabel className="text-base">
-                      Types de salon *
+                      {t("salonForm.general.salonTypes")}
                     </FormLabel>
                     <FormDescription>
-                      Sélectionnez au moins un type de salon
+                      {t("salonForm.general.salonTypesHint")}
                     </FormDescription>
                   </div>
                   {SALON_TYPES.map((type) => (
@@ -489,7 +517,7 @@ export function SalonForm({
                               />
                             </FormControl>
                             <FormLabel className="font-normal">
-                              {type.label}
+                              {t(`salonTypes.${type.value}`)}
                             </FormLabel>
                           </FormItem>
                         );
@@ -506,15 +534,15 @@ export function SalonForm({
         {/* Adresse */}
         <Card>
           <CardHeader>
-            <CardTitle>Adresse</CardTitle>
+            <CardTitle>{t("salonForm.address.title")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {/* Recherche d'adresse (Google Places) : capture les coordonnées GPS
                 pour déterminer automatiquement le bon fuseau horaire côté serveur. */}
             <GoogleAddressAutocomplete
               id="salon-address-search"
-              label="Rechercher l'adresse"
-              placeholder="Commencez à taper l'adresse du salon…"
+              label={t("salonForm.address.search")}
+              placeholder={t("salonForm.address.searchPlaceholder")}
               value={form.watch("address.street")}
               onAddressSelect={(addr: AddressData) => {
                 form.setValue("address.street", addr.street, {
@@ -532,8 +560,7 @@ export function SalonForm({
               }}
             />
             <FormDescription>
-              Sélectionnez une suggestion pour renseigner l'adresse et localiser
-              le salon (fuseau horaire déterminé automatiquement).
+              {t("salonForm.address.searchHint")}
             </FormDescription>
 
             <FormField
@@ -541,9 +568,9 @@ export function SalonForm({
               name="address.street"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Rue *</FormLabel>
+                  <FormLabel>{t("salonForm.address.street")}</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder="123 Rue Example" />
+                    <Input {...field} placeholder={t("salonForm.address.streetPlaceholder")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -556,9 +583,9 @@ export function SalonForm({
                 name="address.city"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Ville *</FormLabel>
+                    <FormLabel>{t("salonForm.address.city")}</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Montréal" />
+                      <Input {...field} placeholder={t("salonForm.address.cityPlaceholder")} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -570,7 +597,7 @@ export function SalonForm({
                 name="address.postalCode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Code postal</FormLabel>
+                    <FormLabel>{t("salonForm.address.postalCode")}</FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="H1A 1A1" />
                     </FormControl>
@@ -585,7 +612,7 @@ export function SalonForm({
               form.watch("address.longitude") != null && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormItem>
-                    <FormLabel>Latitude</FormLabel>
+                    <FormLabel>{t("salonForm.address.latitude")}</FormLabel>
                     <FormControl>
                       <Input
                         value={form.watch("address.latitude") ?? ""}
@@ -595,7 +622,7 @@ export function SalonForm({
                     </FormControl>
                   </FormItem>
                   <FormItem>
-                    <FormLabel>Longitude</FormLabel>
+                    <FormLabel>{t("salonForm.address.longitude")}</FormLabel>
                     <FormControl>
                       <Input
                         value={form.watch("address.longitude") ?? ""}
@@ -613,9 +640,9 @@ export function SalonForm({
                 name="address.province"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Province</FormLabel>
+                    <FormLabel>{t("salonForm.address.province")}</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Québec" />
+                      <Input {...field} placeholder={t("salonForm.address.provincePlaceholder")} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -627,9 +654,9 @@ export function SalonForm({
                 name="address.country"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Pays *</FormLabel>
+                    <FormLabel>{t("salonForm.address.country")}</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Canada" />
+                      <Input {...field} placeholder={t("salonForm.address.countryPlaceholder")} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -644,12 +671,12 @@ export function SalonForm({
                 <FormItem className="flex flex-row items-center justify-between gap-4 rounded-lg border p-4">
                   <div className="space-y-0.5">
                     <FormLabel className="text-base">
-                      Afficher l&apos;adresse complète
+                      {t("salonForm.address.showFull")}
                     </FormLabel>
                     <FormDescription>
                       {field.value
-                        ? "Les clientes voient la rue sur votre page et dans la recherche."
-                        : "Seuls la ville et le code postal sont affichés. L'adresse complète est communiquée à la cliente après sa réservation."}
+                        ? t("salonForm.address.showFullOn")
+                        : t("salonForm.address.showFullOff")}
                     </FormDescription>
                   </div>
                   <FormControl>
@@ -667,17 +694,19 @@ export function SalonForm({
         {/* Horaires d'ouverture */}
         <Card>
           <CardHeader>
-            <CardTitle>Horaires d'ouverture</CardTitle>
+            <CardTitle>{t("salonForm.openingHours.title")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            {DAYS.map((day) => {
+            {DAYS.map((day, dayIndex) => {
               const dayValue = form.watch(`openingHours.${day.key}` as any);
               const isEnabled = isDayScheduleEnabled(dayValue);
 
               return (
                 <div key={day.key} className="flex items-center gap-4">
                   <div className="w-24">
-                    <label className="text-sm font-medium">{day.label}</label>
+                    <label className="text-sm font-medium">
+                      {weekdayLabel(dayIndex, locale)}
+                    </label>
                   </div>
                   <div className="flex-1 grid grid-cols-2 gap-2">
                     <FormField
@@ -747,7 +776,7 @@ export function SalonForm({
         {/* Options */}
         <Card>
           <CardHeader>
-            <CardTitle>Options</CardTitle>
+            <CardTitle>{t("salonForm.options.title")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <FormField
@@ -755,7 +784,7 @@ export function SalonForm({
               name="timezone"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Fuseau horaire</FormLabel>
+                  <FormLabel>{t("salonForm.options.timezone")}</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
@@ -763,12 +792,12 @@ export function SalonForm({
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Automatique (selon l'adresse)" />
+                        <SelectValue placeholder={t("salonForm.options.timezoneAuto")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       <SelectItem value="auto">
-                        Automatique (selon l'adresse)
+                        {t("salonForm.options.timezoneAuto")}
                       </SelectItem>
                       {TIMEZONES.map((tz) => (
                         <SelectItem key={tz.value} value={tz.value}>
@@ -779,8 +808,10 @@ export function SalonForm({
                   </Select>
                   <FormDescription>
                     {salon?.timezone
-                      ? `Déterminé automatiquement depuis l'adresse. Fuseau actuel : ${salon.timezone}. Choisissez une valeur pour forcer un fuseau.`
-                      : "Déterminé automatiquement depuis l'adresse du salon. Choisissez une valeur pour forcer un fuseau."}
+                      ? t("salonForm.options.timezoneHintCurrent", {
+                          timezone: salon.timezone,
+                        })
+                      : t("salonForm.options.timezoneHint")}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -795,10 +826,10 @@ export function SalonForm({
                   <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                     <div className="space-y-0.5">
                       <FormLabel className="text-base">
-                        Service à domicile
+                        {t("salonForm.options.homeService")}
                       </FormLabel>
                       <FormDescription>
-                        Le salon propose des services à domicile
+                        {t("salonForm.options.homeServiceHint")}
                       </FormDescription>
                     </div>
                     <FormControl>
@@ -817,9 +848,11 @@ export function SalonForm({
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                     <div className="space-y-0.5">
-                      <FormLabel className="text-base">Actif</FormLabel>
+                      <FormLabel className="text-base">
+                        {t("salonForm.options.active")}
+                      </FormLabel>
                       <FormDescription>
-                        Le salon est actif et visible
+                        {t("salonForm.options.activeHint")}
                       </FormDescription>
                     </div>
                     <FormControl>
@@ -838,9 +871,11 @@ export function SalonForm({
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                     <div className="space-y-0.5">
-                      <FormLabel className="text-base">Vérifié</FormLabel>
+                      <FormLabel className="text-base">
+                        {t("salonForm.options.verified")}
+                      </FormLabel>
                       <FormDescription>
-                        Le salon a été vérifié par l'administration
+                        {t("salonForm.options.verifiedHint")}
                       </FormDescription>
                     </div>
                     <FormControl>
@@ -859,7 +894,7 @@ export function SalonForm({
         {/* Acompte : carte dédiée pour rendre le pourcentage lisible d'un coup d'œil */}
         <Card>
           <CardHeader>
-            <CardTitle>Acompte à la réservation</CardTitle>
+            <CardTitle>{t("salonForm.deposit.title")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <FormField
@@ -869,11 +904,10 @@ export function SalonForm({
                 <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                   <div className="space-y-0.5">
                     <FormLabel className="text-base">
-                      Collecte d&apos;acompte
+                      {t("salonForm.deposit.enabled")}
                     </FormLabel>
                     <FormDescription>
-                      Un acompte est demandé en ligne à la réservation, le solde
-                      est réglé sur place. Nécessite un compte Stripe finalisé.
+                      {t("salonForm.deposit.enabledHint")}
                     </FormDescription>
                   </div>
                   <FormControl>
@@ -895,11 +929,13 @@ export function SalonForm({
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
                         <FormLabel className="text-base">
-                          Pourcentage de l&apos;acompte
+                          {t("salonForm.deposit.percentage")}
                         </FormLabel>
                         <FormDescription>
-                          Part du prix de la prestation demandée en ligne, entre
-                          {" "}{DEPOSIT_PERCENT_MIN} % et {DEPOSIT_PERCENT_MAX} %.
+                          {t("salonForm.deposit.percentageHint", {
+                            min: DEPOSIT_PERCENT_MIN,
+                            max: DEPOSIT_PERCENT_MAX,
+                          })}
                         </FormDescription>
                       </div>
                       <div className="text-right">
@@ -908,8 +944,8 @@ export function SalonForm({
                         </p>
                         <p className="text-xs text-muted-foreground mt-1">
                           {usesPlatformRate
-                            ? "taux plateforme (par défaut)"
-                            : "taux choisi par le salon"}
+                            ? t("salonForm.deposit.platformRate")
+                            : t("salonForm.deposit.salonRate")}
                         </p>
                       </div>
                     </div>
@@ -935,7 +971,9 @@ export function SalonForm({
                         variant={usesPlatformRate ? "default" : "ghost"}
                         onClick={() => field.onChange("")}
                       >
-                        Par défaut ({platformDepositPercent} %)
+                        {t("salonForm.deposit.default", {
+                          percent: platformDepositPercent,
+                        })}
                       </Button>
                     </div>
 
@@ -957,8 +995,7 @@ export function SalonForm({
                         </div>
                       </FormControl>
                       <p className="text-sm text-muted-foreground">
-                        Autre valeur : saisissez librement. Laisser vide = taux
-                        plateforme.
+                        {t("salonForm.deposit.customHint")}
                       </p>
                     </div>
 
@@ -968,8 +1005,7 @@ export function SalonForm({
               />
             ) : (
               <p className="text-sm text-muted-foreground px-1">
-                Collecte désactivée : aucun acompte n&apos;est demandé, le client
-                paie seulement les frais de service en ligne.
+                {t("salonForm.deposit.disabled")}
               </p>
             )}
           </CardContent>
@@ -978,7 +1014,7 @@ export function SalonForm({
         {/* Politique d'annulation : délai et part de l'acompte remboursée (docs/CANCELLATION_POLICY.md) */}
         <Card>
           <CardHeader>
-            <CardTitle>Politique d&apos;annulation</CardTitle>
+            <CardTitle>{t("salonForm.cancellation.title")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <FormField
@@ -988,13 +1024,10 @@ export function SalonForm({
                 <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                   <div className="space-y-0.5">
                     <FormLabel className="text-base">
-                      Politique personnalisée
+                      {t("salonForm.cancellation.custom")}
                     </FormLabel>
                     <FormDescription>
-                      Fixez le délai d&apos;annulation et la part de l&apos;acompte
-                      remboursée après ce délai. Désactivée : règle Kori (les
-                      frais de service sont remboursés jusqu&apos;à 24 h avant,
-                      l&apos;acompte reste au salon).
+                      {t("salonForm.cancellation.customHint")}
                     </FormDescription>
                   </div>
                   <FormControl>
@@ -1016,11 +1049,10 @@ export function SalonForm({
                     <FormItem className="rounded-lg border p-4 space-y-3">
                       <div>
                         <FormLabel className="text-base">
-                          Délai avant le rendez-vous
+                          {t("salonForm.cancellation.notice")}
                         </FormLabel>
                         <FormDescription>
-                          Jusqu&apos;à ce délai, l&apos;acompte est remboursé en
-                          entier.
+                          {t("salonForm.cancellation.noticeHint")}
                         </FormDescription>
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -1032,7 +1064,9 @@ export function SalonForm({
                             variant={String(preset) === (field.value ?? "") ? "default" : "outline"}
                             onClick={() => field.onChange(String(preset))}
                           >
-                            {preset >= 48 ? `${preset / 24} jours` : `${preset} h`}
+                            {preset >= 48
+                              ? t("salonForm.cancellation.presetDays", { days: preset / 24 })
+                              : t("salonForm.cancellation.presetHours", { hours: preset })}
                           </Button>
                         ))}
                       </div>
@@ -1048,7 +1082,9 @@ export function SalonForm({
                             {...field}
                             value={field.value ?? ""}
                           />
-                          <span className="text-base text-muted-foreground">heures</span>
+                          <span className="text-base text-muted-foreground">
+                            {t("salonForm.cancellation.hoursUnit")}
+                          </span>
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -1063,11 +1099,10 @@ export function SalonForm({
                     <FormItem className="rounded-lg border p-4 space-y-3">
                       <div>
                         <FormLabel className="text-base">
-                          Remboursement après ce délai
+                          {t("salonForm.cancellation.lateRefund")}
                         </FormLabel>
                         <FormDescription>
-                          Part de l&apos;acompte rendue au client s&apos;il annule
-                          trop tard. 0 % = aucun remboursement.
+                          {t("salonForm.cancellation.lateRefundHint")}
                         </FormDescription>
                       </div>
                       <div className="flex flex-wrap gap-2">
@@ -1104,24 +1139,25 @@ export function SalonForm({
                 />
 
                 <p className="text-sm text-muted-foreground md:col-span-2 px-1">
-                  Affiché au client au moment du paiement :{" "}
+                  {t("salonForm.cancellation.previewLabel")}{" "}
                   <span className="text-foreground">
-                    « Acompte remboursé si vous annulez plus de{" "}
-                    {cancellationNoticeInput || "…"} h avant le rendez-vous ;
-                    ensuite,{" "}
-                    {Number(cancellationRefundInput) >= 100
-                      ? "l'acompte reste remboursé en entier"
-                      : Number(cancellationRefundInput) > 0
-                        ? `${cancellationRefundInput} % de l'acompte est remboursé`
-                        : "l'acompte n'est pas remboursé"}
-                    . »
+                    {t("salonForm.cancellation.preview", {
+                      hours: cancellationNoticeInput || "…",
+                      refund:
+                        Number(cancellationRefundInput) >= 100
+                          ? t("salonForm.cancellation.refundFull")
+                          : Number(cancellationRefundInput) > 0
+                            ? t("salonForm.cancellation.refundPartial", {
+                                percent: cancellationRefundInput ?? "",
+                              })
+                            : t("salonForm.cancellation.refundNone"),
+                    })}
                   </span>
                 </p>
               </div>
             ) : (
               <p className="text-sm text-muted-foreground px-1">
-                Règle Kori appliquée : annulation gratuite jusqu&apos;à 24 h avant
-                le rendez-vous.
+                {t("salonForm.cancellation.koriRule")}
               </p>
             )}
           </CardContent>
@@ -1130,10 +1166,10 @@ export function SalonForm({
         <div className="flex justify-end gap-4">
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting
-              ? "Enregistrement..."
+              ? t("salonForm.submitting")
               : salon
-                ? "Mettre à jour"
-                : "Créer"}
+                ? t("salonForm.update")
+                : t("salonForm.create")}
           </Button>
         </div>
       </form>

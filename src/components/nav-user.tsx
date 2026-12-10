@@ -25,7 +25,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import LogoutButton from "@/app/components/LogoutButton";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 
 export function NavUser({
   user,
@@ -37,6 +38,7 @@ export function NavUser({
   };
 }) {
   const { isMobile } = useSidebar();
+  const t = useTranslations("pro");
 
   return (
     <SidebarMenu>
@@ -93,7 +95,7 @@ export function NavUser({
                   className="flex items-center space-x-2 gap-2"
                 >
                   <BadgeCheck />
-                  Account
+                  {t("shell.navUserAccount")}
                 </Link>
               </DropdownMenuItem>
 

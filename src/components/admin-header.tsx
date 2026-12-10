@@ -14,7 +14,6 @@ import {
 import { LocaleSwitch } from "@/components/locale-switch";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { useLocaleContext } from "@/lib/LocaleProvider";
 import { cn } from "@/lib/utils";
 import { ADMIN, EMPLOYEE, OWNER } from "@/shared/constantes";
 import {
@@ -24,49 +23,57 @@ import {
   ExternalLink,
   UserRound,
 } from "lucide-react";
+import { stripLocale } from "@/i18n/config";
+import { intlLocale } from "@/i18n/format";
+import type { Messages } from "@/i18n/messages";
+import { Link } from "@/i18n/navigation";
 import { useSession } from "next-auth/react";
-import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import NextLink from "next/link";
 import { usePathname } from "next/navigation";
+
+type PageTitleKey = keyof Messages["pro"]["pageTitles"];
 
 /**
  * Titre affiché dans le fil d'Ariane, par préfixe de chemin (sans la locale).
  * L'ordre compte : le premier préfixe qui correspond gagne.
  */
-const PAGE_TITLES: [prefix: string, title: string][] = [
-  ["/admin/dashboard", "Tableau de bord"],
-  ["/admin/mon-site", "Mon mini-site"],
-  ["/admin/calendrier", "Calendrier"],
-  ["/admin/bookings", "Réservations"],
-  ["/admin/mes-services", "Mes services"],
-  ["/admin/ma-boutique", "Ma boutique"],
-  ["/admin/payments", "Paiements"],
-  ["/admin/encaissement", "Encaissement en ligne"],
-  ["/admin/users", "Utilisateurs"],
-  ["/admin/prospect", "Prospects"],
-  ["/admin/salons", "Salons"],
-  ["/admin/crm", "Relances CRM"],
-  ["/admin/services", "Services"],
-  ["/admin/stats", "Statistiques"],
-  ["/admin/config", "Configuration"],
-  ["/admin/maps", "Cartes"],
-  ["/admin/shortlinks", "Liens courts"],
-  ["/admin/campagnes", "Campagnes"],
-  ["/admin/account", "Mon compte"],
-  ["/admin/support", "Support"],
+const PAGE_TITLES: [prefix: string, titleKey: PageTitleKey][] = [
+  ["/admin/dashboard", "dashboard"],
+  ["/admin/mon-site", "myMiniSite"],
+  ["/admin/calendrier", "calendar"],
+  ["/admin/bookings", "bookings"],
+  ["/admin/mes-services", "myServices"],
+  ["/admin/ma-boutique", "myShop"],
+  ["/admin/payments", "payments"],
+  ["/admin/encaissement", "onlineCheckout"],
+  ["/admin/users", "users"],
+  ["/admin/prospect", "prospects"],
+  ["/admin/salons", "salons"],
+  ["/admin/crm", "crm"],
+  ["/admin/services", "services"],
+  ["/admin/stats", "stats"],
+  ["/admin/config", "config"],
+  ["/admin/maps", "maps"],
+  ["/admin/shortlinks", "shortlinks"],
+  ["/admin/campagnes", "campaigns"],
+  ["/admin/account", "account"],
+  ["/admin/support", "support"],
 ];
 
-const ROLE_LABELS: Record<string, string> = {
-  [ADMIN]: "Administrateur",
-  [OWNER]: "Propriétaire",
-  [EMPLOYEE]: "Employé",
-};
+const ROLE_KEYS = {
+  [ADMIN]: "ADMIN",
+  [OWNER]: "OWNER",
+  [EMPLOYEE]: "EMPLOYEE",
+} as Record<string, keyof Messages["pro"]["roles"] | undefined>;
 
-const stripLocale = (pathname: string) =>
-  pathname.replace(/^\/(en|fr)(?=\/|$)/, "") || "/";
-
-function resolveTitle(path: string, role?: string, salonId?: string) {
+function resolveTitleKey(
+  path: string,
+  role?: string,
+  salonId?: string,
+): PageTitleKey | null {
   if (role === OWNER && salonId && path.startsWith(`/admin/salons/${salonId}`)) {
-    return "Mon salon";
+    return "mySalon";
   }
   return PAGE_TITLES.find(([prefix]) => path.startsWith(prefix))?.[1] ?? null;
 }
@@ -77,7 +84,9 @@ function resolveTitle(path: string, role?: string, salonId?: string) {
  */
 export function AdminHeader() {
   const { data: session }: any = useSession();
-  const { locale } = useLocaleContext();
+  const locale = useLocale();
+  const t = useTranslations("pro");
+  // usePathname de next/navigation : chemin AVEC la langue, retirée ci-dessous.
   const pathname = usePathname() ?? "";
 
   const user = session?.user;
@@ -85,8 +94,10 @@ export function AdminHeader() {
   const salonId = user?.salonId as string | undefined;
 
   const path = stripLocale(pathname);
-  const title = resolveTitle(path, role, salonId);
-  const shellLabel = role === ADMIN ? "Administration" : "Espace professionnel";
+  const titleKey = resolveTitleKey(path, role, salonId);
+  const title = titleKey ? t(`pageTitles.${titleKey}`) : null;
+  const shellLabel = role === ADMIN ? t("shell.admin") : t("shell.pro");
+  const roleKey = role ? ROLE_KEYS[role] : undefined;
   const homeUrl = role === EMPLOYEE ? "/admin/calendrier" : "/admin/dashboard";
 
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
@@ -96,7 +107,7 @@ export function AdminHeader() {
       .join("")
       .toUpperCase() || "K";
 
-  const today = new Intl.DateTimeFormat(locale === "en" ? "en-CA" : "fr-CA", {
+  const today = new Intl.DateTimeFormat(intlLocale(locale), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -109,7 +120,7 @@ export function AdminHeader() {
 
       {/* Fil d'Ariane : espace › page courante */}
       <nav
-        aria-label="Fil d'Ariane"
+        aria-label={t("shell.breadcrumb")}
         className="flex min-w-0 flex-1 items-center gap-1.5 text-sm"
       >
         <Link
@@ -138,16 +149,16 @@ export function AdminHeader() {
         </span>
 
         {role === OWNER && salonId && (
-          <Link
+          <NextLink
             href={`/${locale}/salon/${salonId}`}
             target="_blank"
             rel="noopener noreferrer"
-            title="Voir mon site"
+            title={t("shell.viewMySite")}
             className="inline-flex items-center gap-1.5 rounded-full border border-[#53745D]/30 px-3 py-1.5 text-xs font-semibold text-[#3a5a47] transition-colors hover:bg-[#F0F4F1]"
           >
             <ExternalLink className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Voir mon site</span>
-          </Link>
+            <span className="hidden md:inline">{t("shell.viewMySite")}</span>
+          </NextLink>
         )}
 
         <LocaleSwitch />
@@ -166,11 +177,11 @@ export function AdminHeader() {
               </Avatar>
               <span className="hidden text-left leading-tight sm:block">
                 <span className="block max-w-[10rem] truncate text-sm font-semibold text-slate-900">
-                  {user?.firstName ?? "Compte"}
+                  {user?.firstName ?? t("shell.account")}
                 </span>
-                {role && ROLE_LABELS[role] && (
+                {roleKey && (
                   <span className="block text-[11px] text-slate-500">
-                    {ROLE_LABELS[role]}
+                    {t(`roles.${roleKey}`)}
                   </span>
                 )}
               </span>
@@ -180,7 +191,7 @@ export function AdminHeader() {
           <DropdownMenuContent align="end" sideOffset={8} className="w-60">
             <DropdownMenuLabel className="font-normal">
               <p className="truncate text-sm font-semibold">
-                {fullName || "Compte"}
+                {fullName || t("shell.account")}
               </p>
               {user?.email && (
                 <p className="truncate text-xs text-muted-foreground">
@@ -192,7 +203,7 @@ export function AdminHeader() {
             <DropdownMenuItem asChild>
               <Link href="/admin/account" className="cursor-pointer gap-2">
                 <UserRound className="h-4 w-4" />
-                Mon compte
+                {t("shell.myAccount")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
