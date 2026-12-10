@@ -275,7 +275,7 @@
       },
       "payments": {
         "question": "How do payments work?",
-        "answer": "Each booking includes a 15% deposit paid to the provider and a 6% booking fee collected by Kori (plus taxes). The remaining 79% is paid directly to the provider on the day of the appointment. All amounts are clearly shown before you confirm."
+        "answer": "When you book, you pay Kori's service fee online. Some salons also ask for a deposit, which is deducted from the price of the service. The rest is paid directly to the salon on the day of the appointment. All amounts are clearly shown before you confirm."
       },
       "cancel": {
         "question": "Can I cancel my booking?",
@@ -307,7 +307,7 @@
       },
       "fees": {
         "question": "What are the service fees?",
-        "answer": "Kori charges 6% of the service amount as a booking fee (plus 5% HST + 9.975% QST). This fee covers system management, customer support and technical maintenance. The 15% deposit goes directly to the provider and is not taxed by Kori."
+        "answer": "Kori charges a service fee calculated as a percentage of the service price. No tax is added to this fee. It covers system management, customer support and technical maintenance. The exact amount is shown before you confirm your booking."
       }
     }
   }

@@ -275,7 +275,7 @@
       },
       "payments": {
         "question": "Comment fonctionnent les paiements ?",
-        "answer": "Chaque réservation comprend un acompte de 15% versé au prestataire et des frais de réservation de 6% perçus par Kori (avec taxes). Le solde de 79% est payé directement au prestataire le jour du rendez-vous. Tous les montants sont clairement affichés avant confirmation."
+        "answer": "Au moment de réserver, vous payez en ligne les frais de service Kori. Certains salons demandent aussi un acompte, qui est déduit du prix de la prestation. Le reste est payé directement au salon le jour du rendez-vous. Tous les montants sont clairement affichés avant confirmation."
       },
       "cancel": {
         "question": "Puis-je annuler ma réservation ?",
@@ -307,7 +307,7 @@
       },
       "fees": {
         "question": "Quels sont les frais de service ?",
-        "answer": "Kori perçoit 6% du montant de la prestation à titre de frais de réservation (avec TVH 5% + TVQ 9,975%). Ces frais couvrent la gestion du système, le support client et la maintenance technique. L'acompte de 15% va directement au prestataire et n'est pas taxé par Kori."
+        "answer": "Kori perçoit des frais de service calculés en pourcentage du prix de la prestation. Aucune taxe n'est ajoutée à ces frais. Ils couvrent la gestion du système, le support client et la maintenance technique. Le montant exact est affiché avant que vous confirmiez la réservation."
       }
     }
   }
