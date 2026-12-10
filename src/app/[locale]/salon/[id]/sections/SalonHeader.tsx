@@ -1,36 +1,38 @@
 "use client";
 
 import { MapPin, Star } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { formatRating } from "../shop/format";
 import { useSalonTheme } from "../theme/SalonThemeProvider";
-import { getSalonTypeLabel, type PublicSalon } from "../types";
+import { isKnownSalonType, type PublicSalon } from "../types";
 import { SalonAvatar } from "./SalonAvatar";
 import { SalonPhotoCarousel, type CarouselPhoto } from "./SalonPhotoCarousel";
 
 interface SalonHeaderProps {
   salon: PublicSalon;
-  isEn: boolean;
   /** Ouvre l'onglet Avis (clic sur la note). */
   onShowReviews?: () => void;
 }
 
 /** Données d'identité communes aux trois gabarits. */
-function useIdentity(salon: PublicSalon, isEn: boolean) {
+function useIdentity(salon: PublicSalon) {
   const theme = useSalonTheme();
-  const types = (salon.salonTypes ?? []).slice(0, 3).map(getSalonTypeLabel);
+  const t = useTranslations("salon");
+  const locale = useLocale();
+  const typeLabel = (type: string) => (isKnownSalonType(type) ? t(`salonTypes.${type}`) : type);
+  const types = (salon.salonTypes ?? []).slice(0, 3).map(typeLabel);
   const overline = theme.tagline ?? types.join(" · ");
   const location = salon.address
     ? [salon.address.city, salon.address.province].filter(Boolean).join(", ")
     : "";
   const hasRating = (salon.reviewCount ?? 0) > 0 && salon.rating !== undefined;
-  const ratingLabel = hasRating ? salon.rating!.toFixed(1).replace(".", isEn ? "." : ",") : "";
-  const reviewsLabel = hasRating
-    ? `${salon.reviewCount} ${isEn ? (salon.reviewCount === 1 ? "review" : "reviews") : "avis"}`
-    : "";
+  const ratingLabel = hasRating ? formatRating(salon.rating!, locale) : "";
+  const reviewsLabel = hasRating ? t("header.reviewCount", { count: salon.reviewCount! }) : "";
   const photos: CarouselPhoto[] = (salon.photos ?? [])
     .filter((p) => p.url)
     .sort((a, b) => Number(b.isMain ?? false) - Number(a.isMain ?? false) || (a.order ?? 0) - (b.order ?? 0))
     .slice(0, 10);
-  return { theme, overline, location, hasRating, ratingLabel, reviewsLabel, photos };
+  return { t, theme, overline, location, hasRating, ratingLabel, reviewsLabel, photos };
 }
 
 function RatingButton({
@@ -65,11 +67,10 @@ function RatingButton({
  */
 function CenteredIdentity({
   salon,
-  isEn,
   onShowReviews,
   avatarSize,
 }: SalonHeaderProps & { avatarSize: number }) {
-  const { theme, overline, location, hasRating, ratingLabel, reviewsLabel } = useIdentity(salon, isEn);
+  const { theme, overline, location, hasRating, ratingLabel, reviewsLabel } = useIdentity(salon);
   return (
     <section className="flex flex-col items-center gap-2.5 bg-site-surface px-5 pb-7 text-center">
       {theme.showLogo ? (
@@ -104,18 +105,18 @@ function CenteredIdentity({
 
 /** Gabarit 1 · Carrousel : les réalisations défilent en haut, puis l'identité centrée. */
 function CarouselHeader(props: SalonHeaderProps) {
-  const { theme, photos } = useIdentity(props.salon, props.isEn);
+  const { t, theme, photos } = useIdentity(props.salon);
   return (
     <>
       <SalonPhotoCarousel
         photos={photos}
-        altBase={props.isEn ? `${props.salon.name} work` : `Réalisations de ${props.salon.name}`}
+        altBase={t("header.workAlt", { name: props.salon.name })}
         className={photos.length ? "h-[284px] md:h-[380px]" : "h-[150px] md:h-[200px]"}
         fadeTo="var(--site-surface)"
         dotsOffsetClass={theme.showLogo ? "bottom-[66px]" : "bottom-[38px]"}
         priority
-        emptyLabel={props.isEn ? "Photos of your work" : "Photos de réalisations"}
-        emptyHint={props.isEn ? "Add photos from the korí app" : "Ajoutez des photos depuis l'app korí"}
+        emptyLabel={t("header.emptyWorkLabel")}
+        emptyHint={t("header.emptyWorkHint")}
       />
       <CenteredIdentity {...props} avatarSize={68} />
     </>
@@ -124,18 +125,18 @@ function CarouselHeader(props: SalonHeaderProps) {
 
 /** Gabarit 2 · Bannière : une photo fixe du salon en bandeau, puis l'identité centrée. */
 function BannerHeader(props: SalonHeaderProps) {
-  const { photos } = useIdentity(props.salon, props.isEn);
+  const { t, photos } = useIdentity(props.salon);
   const banner = photos[0];
   return (
     <>
       <SalonPhotoCarousel
         photos={banner ? [banner] : []}
-        altBase={props.isEn ? `${props.salon.name} banner` : `Bannière de ${props.salon.name}`}
+        altBase={t("header.bannerAlt", { name: props.salon.name })}
         className={banner ? "h-[200px] md:h-[300px]" : "h-[150px] md:h-[200px]"}
         fadeTo="var(--site-surface)"
         priority
-        emptyLabel={props.isEn ? "Banner image" : "Image de bannière"}
-        emptyHint={props.isEn ? "Salon photo · landscape, 1200 × 600 px" : "Photo du salon · format paysage, 1200 × 600 px"}
+        emptyLabel={t("header.emptyBannerLabel")}
+        emptyHint={t("header.emptyBannerHint")}
       />
       <CenteredIdentity {...props} avatarSize={72} />
     </>
@@ -143,8 +144,8 @@ function BannerHeader(props: SalonHeaderProps) {
 }
 
 /** Gabarit 3 · Compact : logo et nom en ligne, puis un carrousel arrondi et des pastilles. */
-function CompactHeader({ salon, isEn, onShowReviews }: SalonHeaderProps) {
-  const { theme, overline, location, hasRating, ratingLabel, reviewsLabel, photos } = useIdentity(salon, isEn);
+function CompactHeader({ salon, onShowReviews }: SalonHeaderProps) {
+  const { t, theme, overline, location, hasRating, ratingLabel, reviewsLabel, photos } = useIdentity(salon);
   return (
     <>
       <header className="flex items-center gap-3 px-5 pb-4 pt-5">
@@ -165,14 +166,14 @@ function CompactHeader({ salon, isEn, onShowReviews }: SalonHeaderProps) {
       <div className="px-5">
         <SalonPhotoCarousel
           photos={photos}
-          altBase={isEn ? `${salon.name} work` : `Réalisations de ${salon.name}`}
+          altBase={t("header.workAlt", { name: salon.name })}
           className="h-[300px] md:h-[400px]"
           rounded
           dotsOffsetClass="bottom-2"
           priority
           sizes="(min-width: 1024px) 960px, 100vw"
-          emptyLabel={isEn ? "Photos of your work" : "Photos de réalisations"}
-          emptyHint={isEn ? "Landscape or square · up to 10 photos" : "Format paysage ou carré · jusqu'à 10 photos"}
+          emptyLabel={t("header.emptyWorkLabel")}
+          emptyHint={t("header.emptyCompactHint")}
         />
       </div>
       <section className="flex flex-wrap gap-2 px-5 pb-5 pt-4">

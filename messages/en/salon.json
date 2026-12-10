@@ -1,0 +1,151 @@
+{
+  "metadata": {
+    "fallbackTitle": "Beauty salon",
+    "activityFallback": "beauty",
+    "title": "{name} · {activity}",
+    "titleInCity": "{name} · {activity} in {city}",
+    "discover": "Discover the services offered by {name}.",
+    "discoverInCity": "Discover the services offered by {name} in {city}.",
+    "bookOnline": "Book online with korí: instant confirmation and a reminder before your appointment.",
+    "activities": {
+      "HAIRDRESSER": "Hair salon",
+      "BARBER": "Barber",
+      "MANICURIST": "Nails",
+      "SPA": "Spa",
+      "BEAUTY": "Beauty salon"
+    }
+  },
+  "salonTypes": {
+    "HAIRDRESSER": "Hair salon",
+    "BARBER": "Barber",
+    "MANICURIST": "Manicure",
+    "NAIL_SALON": "Nail salon",
+    "SPA": "Spa",
+    "BEAUTY": "Beauty salon",
+    "MAQUILLAGE": "Makeup",
+    "CILS": "Lashes & brows",
+    "BODY_CARE": "Body care"
+  },
+  "page": {
+    "loading": "Loading salon…",
+    "notFound": "Salon not found",
+    "loadError": "Could not load the salon",
+    "notFoundDescription": "This salon does not exist",
+    "backHome": "Back to home"
+  },
+  "tabs": {
+    "ariaLabel": "Profile sections",
+    "services": "Services",
+    "shop": "Shop",
+    "reviews": "Reviews",
+    "about": "About",
+    "gallery": "Gallery"
+  },
+  "header": {
+    "reviewCount": "{count, plural, one {# review} other {# reviews}}",
+    "workAlt": "{name} work",
+    "bannerAlt": "{name} banner",
+    "emptyWorkLabel": "Photos of your work",
+    "emptyWorkHint": "Add photos from the korí app",
+    "emptyBannerLabel": "Banner image",
+    "emptyBannerHint": "Salon photo · landscape, 1200 × 600 px",
+    "emptyCompactHint": "Landscape or square · up to 10 photos"
+  },
+  "carousel": {
+    "roleDescription": "carousel",
+    "slideRoleDescription": "slide",
+    "photo": "Photo {index}"
+  },
+  "avatar": {
+    "logoAlt": "{name} logo"
+  },
+  "services": {
+    "title": "Services",
+    "otherCategory": "Other services",
+    "empty": "No services can be booked online yet.",
+    "categoriesAria": "Categories",
+    "all": "All",
+    "enlargePhoto": "Enlarge photo of {name}",
+    "fromPrice": "from {price}",
+    "book": "Book",
+    "bookAria": "Book {name}",
+    "hideOptions": "Hide",
+    "showOptions": "Options",
+    "pricesByOption": "Prices by option",
+    "optionFallback": "Option {index}",
+    "durationMinutes": "{minutes} min",
+    "durationHours": "{hours} hr",
+    "durationHoursMinutes": "{hours} hr {minutes} min"
+  },
+  "reviews": {
+    "verifiedCount": "{count, plural, one {# verified review} other {# verified reviews}} · korí clients",
+    "noComment": "No written reviews yet.",
+    "anonymous": "Client",
+    "today": "today",
+    "daysAgo": "{count, plural, one {# day ago} other {# days ago}}",
+    "monthsAgo": "{count, plural, one {# month ago} other {# months ago}}",
+    "yearsAgo": "{count, plural, one {# year ago} other {# years ago}}"
+  },
+  "about": {
+    "title": "About",
+    "homeService": "Home service available",
+    "addressHidden": "The exact address is shared once you book."
+  },
+  "hours": {
+    "title": "Opening hours",
+    "openClosesAt": "Open · closes at {time}",
+    "closedNow": "Closed right now",
+    "closed": "Closed",
+    "slotsHint": "Available time slots are shown when you book.",
+    "days": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    }
+  },
+  "gallery": {
+    "title": "My work",
+    "enlarge": "Enlarge photo {index}",
+    "tapHint": "Tap a photo to enlarge it."
+  },
+  "lightbox": {
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "close": "Close"
+  },
+  "footer": {
+    "poweredBy": "Powered by",
+    "createPage": "Create your page with korí"
+  },
+  "navbar": {
+    "homeAria": "Korí — home",
+    "navAria": "Salon navigation",
+    "support": "Support",
+    "myAppointments": "My appointments",
+    "mySpace": "My dashboard",
+    "signIn": "Sign in",
+    "openMenu": "Open menu",
+    "menu": "Menu"
+  },
+  "servicePage": {
+    "loading": "Loading…",
+    "notFound": "Service not found",
+    "loadError": "Could not load the service",
+    "notFoundDescription": "This service does not exist or is no longer available.",
+    "backToSalon": "Back to salon",
+    "service": "Service",
+    "feesAndTaxes": "Booking fee and taxes",
+    "calculating": "Calculating",
+    "total": "Total",
+    "payNow": "Pay now ({percent}%)",
+    "paymentNote": "The service is paid at the salon on the day of your appointment (unless stated otherwise). The online payment only covers the booking fee and applicable taxes.",
+    "duration": "Approximate duration: {hours} hr",
+    "bookOnline": "Book online",
+    "downloadApp": "Download the app",
+    "bookHint": "Book on the web or in the mobile app"
+  }
+}

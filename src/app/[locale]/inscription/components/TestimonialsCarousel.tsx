@@ -2,62 +2,29 @@
 
 import { motion } from "framer-motion";
 import { Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface Testimonial {
   id: number;
   name: string;
-  comment: string;
+  /** Clé `auth.testimonials.<key>` (rôle et commentaire traduits). */
+  key: "sophie" | "marie" | "julie" | "camille" | "emilie";
   rating: number;
-  role?: string;
 }
 
 const testimonials: Testimonial[] = [
-  {
-    id: 1,
-    name: "Sophie M.",
-    role: "Propriétaire de salon",
-    comment:
-      "Kori a transformé ma façon de gérer mon salon. Les réservations sont maintenant simples et mes clients adorent l'expérience !",
-    rating: 5,
-  },
-  {
-    id: 2,
-    name: "Marie L.",
-    role: "Coiffeuse indépendante",
-    comment:
-      "Une application intuitive qui m'a permis d'augmenter mes réservations de 40% en seulement 3 mois. Je recommande vivement !",
-    rating: 5,
-  },
-  {
-    id: 3,
-    name: "Julie D.",
-    role: "Esthéticienne",
-    comment:
-      "Gérer mes clients et mes rendez-vous n'a jamais été aussi facile. L'interface est magnifique et tout fonctionne parfaitement.",
-    rating: 5,
-  },
-  {
-    id: 4,
-    name: "Camille R.",
-    role: "Propriétaire de salon",
-    comment:
-      "Mes clients apprécient la facilité de réservation. L'application est vraiment professionnelle et m'a fait gagner beaucoup de temps.",
-    rating: 5,
-  },
-  {
-    id: 5,
-    name: "Émilie T.",
-    role: "Maquilleuse",
-    comment:
-      "Rejoindre Kori a été la meilleure décision pour mon activité. Je reçois maintenant des réservations régulières et mes revenus ont augmenté.",
-    rating: 5,
-  },
+  { id: 1, name: "Sophie M.", key: "sophie", rating: 5 },
+  { id: 2, name: "Marie L.", key: "marie", rating: 5 },
+  { id: 3, name: "Julie D.", key: "julie", rating: 5 },
+  { id: 4, name: "Camille R.", key: "camille", rating: 5 },
+  { id: 5, name: "Émilie T.", key: "emilie", rating: 5 },
 ];
 
 // Dupliquer les témoignages pour créer une boucle infinie
 const duplicatedTestimonials = [...testimonials, ...testimonials];
 
 export function TestimonialsCarousel() {
+  const t = useTranslations("auth.testimonials");
   return (
     <div className="relative overflow-hidden py-0 px-4 bg-gradient-to-b from-transparent to-white/50">
       <div className="max-w-7xl mx-auto">
@@ -71,7 +38,7 @@ export function TestimonialsCarousel() {
             Rejoignez des milliers de professionnels satisfaits
           </h3> */}
           <h4 className="text-gray-600 text-sm md:text-sm">
-            Découvrez pourquoi nos utilisateurs recommandent Kori
+            {t("heading")}
           </h4>
         </motion.div>
 
@@ -109,7 +76,7 @@ export function TestimonialsCarousel() {
 
                   {/* Commentaire */}
                   <p className="text-gray-700 text-xs md:text-sm leading-relaxed mb-3 line-clamp-3">
-                    &quot;{testimonial.comment}&quot;
+                    &quot;{t(`${testimonial.key}.comment`)}&quot;
                   </p>
 
                   {/* Auteur */}
@@ -123,11 +90,9 @@ export function TestimonialsCarousel() {
                       <p className="font-semibold text-gray-900 text-xs truncate">
                         {testimonial.name}
                       </p>
-                      {testimonial.role && (
-                        <p className="text-[10px] text-gray-500 truncate">
-                          {testimonial.role}
-                        </p>
-                      )}
+                      <p className="text-[10px] text-gray-500 truncate">
+                        {t(`${testimonial.key}.role`)}
+                      </p>
                     </div>
                   </div>
                 </div>

@@ -34,9 +34,9 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { Link, useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { PersonalInfoStep } from "./steps/PersonalInfoStep";
@@ -98,9 +98,9 @@ interface FormData {
 }
 
 const STEPS = [
-  { id: "personal", title: "Informations personnelles" },
-  { id: "salon-info", title: "Informations du salon" },
-  { id: "salon-resume", title: "Résumé" },
+  { id: "personal" },
+  { id: "salon-info" },
+  { id: "salon-resume" },
 ];
 
 /** Paramètre commun des événements publicitaires de ce formulaire. */
@@ -121,6 +121,8 @@ const DAYS: FormData["salonHours"] = [
 
 export function ProviderRegisterForm() {
   const router = useRouter();
+  const t = useTranslations("auth.register");
+  const tErrors = useTranslations("auth.validation.providerErrors");
   const [currentStep, setCurrentStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionStep, setSubmissionStep] = useState("");
@@ -319,15 +321,15 @@ export function ProviderRegisterForm() {
 
   const handleFinalSubmit = async () => {
     if (!formData.salonName?.trim()) {
-      toast.error("Veuillez indiquer le nom de votre salon", {
-        description: "Le nom du salon est obligatoire pour créer votre compte.",
+      toast.error(t("submit.nameRequiredTitle"), {
+        description: t("submit.nameRequiredDescription"),
         duration: 5000,
       });
       return;
     }
 
     setIsSubmitting(true);
-    setSubmissionStep("Création du salon...");
+    setSubmissionStep(t("submit.creating"));
 
     try {
       const salonPayload = {
@@ -353,23 +355,25 @@ export function ProviderRegisterForm() {
           setIsSubmitting(false);
 
           // Extraire le message d'erreur de manière intelligente
-          const errorMessage = getProviderRegisterErrorMessage(error);
+          const errorMessage = getProviderRegisterErrorMessage(error, (key) =>
+            tErrors(key),
+          );
 
           if (isAccountAlreadyExistsError(error)) {
             // Compte déjà existant : retour à l'étape 1 pour corriger, ou connexion directe.
             setCurrentStep(0);
-            toast.error("Ce compte existe déjà", {
+            toast.error(t("submit.accountExists"), {
               description: errorMessage,
               duration: 10000,
               action: {
-                label: "Se connecter",
+                label: t("submit.signIn"),
                 onClick: () => router.push("/auth/signin"),
               },
             });
             return;
           }
 
-          toast.error("Erreur lors de l'inscription", {
+          toast.error(t("submit.error"), {
             description: errorMessage,
             duration: 6000,
           });
@@ -379,8 +383,10 @@ export function ProviderRegisterForm() {
       console.error("❌ Erreur:", error);
       setIsSubmitting(false);
 
-      const errorMessage = getProviderRegisterErrorMessage(error);
-      toast.error("Erreur inattendue", {
+      const errorMessage = getProviderRegisterErrorMessage(error, (key) =>
+        tErrors(key),
+      );
+      toast.error(t("submit.unexpected"), {
         description: errorMessage,
         duration: 6000,
       });
@@ -431,9 +437,9 @@ export function ProviderRegisterForm() {
   };
 
   const trustPoints = [
-    "0 $ d'abonnement",
-    "Sans engagement",
-    "Aucune carte bancaire",
+    t("trustPoints.noSubscription"),
+    t("trustPoints.noCommitment"),
+    t("trustPoints.noCard"),
   ];
 
   return (
@@ -453,21 +459,21 @@ export function ProviderRegisterForm() {
           <div className="flex items-center gap-4">
             <span className="hidden items-center gap-2 rounded-full border border-primary/20 bg-white/70 px-3 py-1 text-xs font-semibold text-primary sm:inline-flex">
               <Sparkles className="size-3.5" />
-              Gratuit pour les pros · 0 $
+              {t("header.freeBadge")}
             </span>
             {currentStep === 0 ? (
               <Link
                 href="/auth/signin"
                 className="text-sm font-medium text-gray-600 transition-colors hover:text-gray-900"
               >
-                Déjà un compte ?{" "}
-                <span className="text-primary">Se connecter</span>
+                {t("header.hasAccount")}{" "}
+                <span className="text-primary">{t("header.signIn")}</span>
               </Link>
             ) : (
               <button
                 onClick={() => router.push("/")}
                 className="flex size-9 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-white hover:text-gray-900"
-                aria-label="Quitter l'inscription"
+                aria-label={t("header.quit")}
               >
                 <X className="size-5" />
               </button>
@@ -507,13 +513,16 @@ export function ProviderRegisterForm() {
             >
               <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
                 <span className="size-1.5 rounded-full bg-primary" />
-                Inscription gratuite · 2 minutes
+                {t("hero.badge")}
               </span>
               <h1 className="mt-4 text-balance text-3xl font-semibold tracking-tight text-gray-900 sm:mt-5 sm:text-5xl lg:text-6xl">
-                Développez votre activité,{" "}
+                {t("hero.titleStart")}{" "}
                 <span className="relative inline-block">
-                  rejoignez la communauté{" "}
-                  <span className="text-primary">korí.</span>
+                  {t.rich("hero.titleCommunity", {
+                    brand: (chunks) => (
+                      <span className="text-primary">{chunks}</span>
+                    ),
+                  })}
                   <motion.span
                     aria-hidden
                     className="absolute -bottom-1 left-0 h-[0.12em] w-full origin-left rounded-full bg-[#D9A441]/70"
@@ -524,8 +533,7 @@ export function ProviderRegisterForm() {
                 </span>
               </h1>
               <p className="mt-4 max-w-2xl text-pretty text-base text-gray-600 sm:mt-5 sm:text-lg">
-                Créez votre profil professionnel et commencez à recevoir des
-                réservations. Agenda, rappels, acomptes : tout est inclus.
+                {t("hero.intro")}
               </p>
               <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-700">
                 {trustPoints.map((item) => (
@@ -540,7 +548,7 @@ export function ProviderRegisterForm() {
                 onClick={scrollToForm}
                 className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-primary px-6 text-base font-semibold text-white shadow-[0_12px_30px_-10px_rgba(83,116,93,0.7)] transition-transform hover:-translate-y-0.5 lg:hidden"
               >
-                Créer mon compte gratuit
+                {t("hero.cta")}
                 <ArrowDown className="size-4" />
               </button>
             </motion.div>
@@ -556,9 +564,8 @@ export function ProviderRegisterForm() {
         {draftRestored && currentStep === 0 && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D9A441]/40 bg-[#D9A441]/10 px-4 py-3 text-sm text-gray-800">
             <span>
-              <span className="font-semibold">Bon retour !</span> Nous avons
-              retrouvé votre inscription en cours : il ne reste que le mot de
-              passe à saisir.
+              <span className="font-semibold">{t("draft.welcomeBack")}</span>{" "}
+              {t("draft.restored")}
             </span>
             <button
               type="button"
@@ -566,7 +573,7 @@ export function ProviderRegisterForm() {
               className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-600 underline-offset-4 hover:underline"
             >
               <RotateCcw className="size-3.5" />
-              Recommencer à zéro
+              {t("draft.restart")}
             </button>
           </div>
         )}
@@ -601,17 +608,17 @@ export function ProviderRegisterForm() {
               />
               <Image src={icon} alt="" width={40} height={40} className="size-10" />
               <p className="mt-4 text-4xl font-semibold tracking-tight">
-                0&nbsp;$
+                {t("aside.price")}
                 <span className="ml-2 text-sm font-normal text-white/60">
-                  / mois, pour toujours
+                  {t("aside.perMonth")}
                 </span>
               </p>
               <ul className="mt-5 space-y-2.5 text-sm text-white/85">
                 {[
-                  "Agenda en ligne et rappels SMS",
-                  "Acompte sécurisé à la réservation",
-                  "Page salon partageable en un lien",
-                  "Gestion de votre équipe",
+                  t("aside.features.agenda"),
+                  t("aside.features.deposit"),
+                  t("aside.features.sharePage"),
+                  t("aside.features.team"),
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
                     <Check className="mt-0.5 size-4 shrink-0 text-[#D9A441]" />
@@ -622,16 +629,16 @@ export function ProviderRegisterForm() {
             </div>
             <div className="rounded-3xl border border-gray-900/5 bg-white p-5">
               <p className="text-sm font-semibold text-gray-900">
-                Une question avant de commencer ?
+                {t("aside.questionTitle")}
               </p>
               <p className="mt-1 text-sm text-gray-600">
-                Notre équipe vous répond rapidement.
+                {t("aside.questionText")}
               </p>
               <Link
                 href="/support"
                 className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
               >
-                Contacter le support
+                {t("aside.contactSupport")}
                 <ArrowRight className="size-3.5" />
               </Link>
             </div>
@@ -646,21 +653,24 @@ export function ProviderRegisterForm() {
       <footer className="mt-auto border-t border-gray-900/5 bg-white/60 backdrop-blur-sm">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <p className="text-center text-sm text-gray-600">
-            En créant un compte, vous acceptez nos{" "}
-            <Link
-              href="/terms/cgu-pro"
-              className="text-primary hover:underline"
-            >
-              conditions d&apos;utilisation
-            </Link>{" "}
-            et notre{" "}
-            <Link
-              href="/terms/privacy-policy"
-              className="text-primary hover:underline"
-            >
-              politique de confidentialité
-            </Link>
-            .
+            {t.rich("footer", {
+              terms: (chunks) => (
+                <Link
+                  href="/terms/cgu-pro"
+                  className="text-primary hover:underline"
+                >
+                  {chunks}
+                </Link>
+              ),
+              privacy: (chunks) => (
+                <Link
+                  href="/terms/privacy-policy"
+                  className="text-primary hover:underline"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
         </div>
       </footer>

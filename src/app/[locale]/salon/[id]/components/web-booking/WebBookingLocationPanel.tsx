@@ -3,10 +3,11 @@
 import { GoogleAddressAutocomplete, type AddressData } from "@/components/ui/GoogleAddressAutocomplete";
 import { cn } from "@/lib/utils";
 import { Home, Store } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
+import { formatDollars } from "../../shop/format";
 import { getCombinedAvailableLocations } from "./bookingLocation";
 import { getBookingTravelFeeDollars } from "./bookingSelection";
-import { formatSalonPriceDollars } from "./pricing";
 import type { WebBookingSelectedService } from "./types";
 import { WebBookingCta, WebBookingStepActions, type WebBookingFooterSummary } from "./WebBookingStepActions";
 
@@ -33,6 +34,8 @@ export function WebBookingLocationPanel({
   onContinue,
   summary,
 }: WebBookingLocationPanelProps) {
+  const t = useTranslations("booking");
+  const locale = useLocale();
   const combined = getCombinedAvailableLocations(lines.map((l) => l.service));
   const canSalon = combined.includes("SALON_ONLY");
   const canHome = salonOffersHomeService && combined.includes("HOME_ONLY");
@@ -40,8 +43,10 @@ export function WebBookingLocationPanel({
   const travelFee = getBookingTravelFeeDollars(lines, true);
   const travelFeeLabel =
     travelFee > 0
-      ? `+ ${formatSalonPriceDollars(travelFee)} $${lines.length > 1 ? " (une fois pour la réservation)" : ""}`
-      : "Sans frais";
+      ? t(lines.length > 1 ? "location.travelFeeOnce" : "location.travelFee", {
+          price: formatDollars(travelFee, locale),
+        })
+      : t("location.free");
 
   const homeAddressOk =
     !isHomeService ||
@@ -93,14 +98,14 @@ export function WebBookingLocationPanel({
   return (
     <>
       <div className="flex flex-1 flex-col gap-5 px-5 pb-5 pt-5">
-        <div role="radiogroup" aria-label="Lieu du rendez-vous" className="flex flex-col gap-2.5">
+        <div role="radiogroup" aria-label={t("location.groupLabel")} className="flex flex-col gap-2.5">
           {locationMode === "choice" && (
             <Option
               active={!isHomeService}
               icon={<Store className="size-[18px]" />}
-              title="Au salon"
-              hint="Vous vous déplacez au salon"
-              meta="Sans frais"
+              title={t("shared.atSalon")}
+              hint={t("location.salonHint")}
+              meta={t("location.free")}
               onClick={() => {
                 onIsHomeServiceChange(false);
                 onHomeServiceAddressChange(null);
@@ -111,8 +116,8 @@ export function WebBookingLocationPanel({
             <Option
               active={isHomeService}
               icon={<Home className="size-[18px]" />}
-              title="À domicile"
-              hint="La prestataire se déplace chez vous"
+              title={t("shared.atHome")}
+              hint={t("location.homeHint")}
               meta={travelFeeLabel}
               onClick={() => onIsHomeServiceChange(true)}
             />
@@ -123,15 +128,15 @@ export function WebBookingLocationPanel({
           <div className="flex flex-col gap-1.5">
             <GoogleAddressAutocomplete
               id="wb-home-address"
-              label="Votre adresse"
+              label={t("location.addressLabel")}
               value={homeServiceAddress?.formattedAddress ?? ""}
               onAddressSelect={(addr) => onHomeServiceAddressChange(addr)}
-              placeholder="Rechercher votre adresse…"
+              placeholder={t("location.addressPlaceholder")}
               required
               variant="site"
             />
             <p className="text-xs text-site-muted">
-              Saisie assistée par Google : choisissez une suggestion pour valider l&apos;adresse.
+              {t("location.addressHelp")}
             </p>
           </div>
         )}
@@ -139,7 +144,7 @@ export function WebBookingLocationPanel({
 
       <WebBookingStepActions summary={summary}>
         <WebBookingCta type="button" disabled={!homeAddressOk} onClick={onContinue}>
-          Continuer vers le créneau
+          {t("flow.continueToSlot")}
         </WebBookingCta>
       </WebBookingStepActions>
     </>

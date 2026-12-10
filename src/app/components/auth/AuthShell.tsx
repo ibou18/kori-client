@@ -4,14 +4,11 @@ import logoBlack from "@/assets/logo-black.png";
 import logoWhite from "@/assets/logo-white.png";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, BadgeCheck, Star } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
 
-const highlights = [
-  "0 $ d'abonnement, pour toujours",
-  "Agenda, rappels SMS et acomptes inclus",
-  "Page salon partageable en un lien",
-];
+const highlights = ["noSubscription", "included", "sharePage"] as const;
 
 interface AuthShellProps {
   children: React.ReactNode;
@@ -26,6 +23,7 @@ interface AuthShellProps {
  */
 export function AuthShell({ children, footer }: AuthShellProps) {
   const reduce = useReducedMotion();
+  const t = useTranslations("auth.shell");
 
   return (
     <div className="-my-2 min-h-screen bg-[#F7F1E8] font-[family-name:var(--font-geist-sans)] lg:grid lg:grid-cols-[1.05fr_1fr]">
@@ -47,7 +45,7 @@ export function AuthShell({ children, footer }: AuthShellProps) {
         />
 
         <div className="relative">
-          <Link href="/" aria-label="Retour à l'accueil korí">
+          <Link href="/" aria-label={t("homeAriaLabel")}>
             <Image
               src={logoWhite}
               alt="korí"
@@ -67,16 +65,16 @@ export function AuthShell({ children, footer }: AuthShellProps) {
         >
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-white/80">
             <span className="size-1.5 rounded-full bg-[#D9A441]" />
-            Espace professionnel
+            {t("badge")}
           </span>
           <h2 className="mt-6 text-balance text-4xl font-semibold leading-tight tracking-tight xl:text-5xl">
-            Votre salon, vos rendez-vous,{" "}
-            <span className="text-[#D9A441]">sans abonnement.</span>
+            {t.rich("title", {
+              accent: (chunks) => (
+                <span className="text-[#D9A441]">{chunks}</span>
+              ),
+            })}
           </h2>
-          <p className="mt-4 text-pretty text-white/70">
-            korí connecte votre salon à des clients qui réservent seuls, à
-            toute heure. Vous gardez le contrôle de votre agenda.
-          </p>
+          <p className="mt-4 text-pretty text-white/70">{t("intro")}</p>
           <ul className="mt-8 space-y-3">
             {highlights.map((item, i) => (
               <motion.li
@@ -89,7 +87,7 @@ export function AuthShell({ children, footer }: AuthShellProps) {
                 <span className="flex size-7 items-center justify-center rounded-full bg-white/10 text-[#D9A441]">
                   <BadgeCheck className="size-4" />
                 </span>
-                {item}
+                {t(`highlights.${item}`)}
               </motion.li>
             ))}
           </ul>
@@ -107,11 +105,10 @@ export function AuthShell({ children, footer }: AuthShellProps) {
             ))}
           </div>
           <blockquote className="mt-3 text-sm text-white/80">
-            « korí m&apos;apporte de nouveaux clients chaque semaine. Et je ne
-            paie rien. »
+            {t("testimonial.quote")}
           </blockquote>
           <figcaption className="mt-3 text-xs text-white/50">
-            Marie-Claire N&apos;Diaye · Coiffeuse
+            {t("testimonial.author")}
           </figcaption>
         </motion.figure>
       </aside>
@@ -119,7 +116,7 @@ export function AuthShell({ children, footer }: AuthShellProps) {
       {/* Colonne formulaire */}
       <main className="flex min-h-screen flex-col px-6 py-6 sm:px-10">
         <div className="flex items-center justify-between">
-          <Link href="/" className="lg:hidden" aria-label="Accueil korí">
+          <Link href="/" className="lg:hidden" aria-label={t("homeMobileAriaLabel")}>
             <Image
               src={logoBlack}
               alt="korí"
@@ -134,7 +131,7 @@ export function AuthShell({ children, footer }: AuthShellProps) {
             className="ml-auto inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 transition-colors hover:text-gray-900"
           >
             <ArrowLeft className="size-4" />
-            Retour au site
+            {t("backToSite")}
           </Link>
         </div>
 

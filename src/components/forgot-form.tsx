@@ -8,13 +8,15 @@ import { useForgotPassword } from "@/app/data/hooks";
 import { Button } from "@/components/ui/button";
 import { message } from "antd";
 import { ArrowLeft, ArrowRight, Loader2, Mail } from "lucide-react";
+import { Link, useRouter } from "@/i18n/navigation";
 import { useSession } from "next-auth/react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 export function ForgotForm() {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations("auth");
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -27,39 +29,37 @@ export function ForgotForm() {
     await forgotPassword(email, {
       onSuccess: () => {
         setLoading(false);
-        message.success(
-          "Un email de réinitialisation a été envoyé à votre adresse : " + email
-        );
+        message.success(t("forgot.success", { email }));
         router.push("/auth/signin");
       },
       onError: () => {
         setLoading(false);
-        message.error("Erreur lors de l'envoi de l'email de réinitialisation");
+        message.error(t("forgot.error"));
       },
     });
   };
 
   useEffect(() => {
     if (session?.user.role === "ADMIN") {
-      window.location.replace("/admin/dashboard");
+      window.location.replace(`/${locale}/admin/dashboard`);
     }
-  }, [session]);
+  }, [session, locale]);
 
   return (
     <AuthShell>
       <AuthCard
-        eyebrow="Mot de passe oublié"
-        title="On vous renvoie un lien."
-        description="Entrez l'adresse email de votre compte. Vous recevrez un lien pour choisir un nouveau mot de passe."
+        eyebrow={t("forgot.eyebrow")}
+        title={t("forgot.title")}
+        description={t("forgot.description")}
       >
         <form onSubmit={handleSubmit} className="space-y-5">
           <AuthField
             id="email"
-            label="Email"
+            label={t("fields.email")}
             icon={Mail}
             type="email"
             autoComplete="email"
-            placeholder="votre@email.com"
+            placeholder={t("fields.emailPlaceholder")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -74,11 +74,11 @@ export function ForgotForm() {
             {loading ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Envoi…
+                {t("forgot.submitting")}
               </>
             ) : (
               <>
-                Envoyer le lien
+                {t("forgot.submit")}
                 <ArrowRight className="size-4" />
               </>
             )}
@@ -90,7 +90,7 @@ export function ForgotForm() {
           className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 transition-colors hover:text-gray-900"
         >
           <ArrowLeft className="size-4" />
-          Retour à la connexion
+          {t("forgot.backToLogin")}
         </Link>
       </AuthCard>
     </AuthShell>

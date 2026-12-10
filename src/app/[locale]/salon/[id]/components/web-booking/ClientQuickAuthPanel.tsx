@@ -5,6 +5,7 @@ import { FormattedPhoneInput } from "@/components/ui/FormattedPhoneInput";
 import { cn } from "@/lib/utils";
 import { getSession, signIn } from "next-auth/react";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, type InputHTMLAttributes } from "react";
 
 import {
@@ -60,6 +61,7 @@ function Field({
  * formulaire visible).
  */
 export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAuthPanelProps) {
+  const t = useTranslations("booking");
   const [mode, setMode] = useState<Mode>("register");
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
@@ -106,7 +108,7 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
       }
       await finishAuth();
     } catch {
-      setError("Connexion impossible. Réessayez.");
+      setError(t("quickAuth.loginFailed"));
     } finally {
       setLoading(false);
     }
@@ -118,19 +120,19 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
     setForgotSuccess(false);
     const email = forgotEmail.trim();
     if (!email) {
-      setError("Veuillez saisir votre adresse courriel.");
+      setError(t("quickAuth.emailRequired"));
       return;
     }
     setLoading(true);
     try {
       const result = await forgotPasswordApi(email);
       if (!result) {
-        setError("Erreur lors de l'envoi du courriel de réinitialisation.");
+        setError(t("quickAuth.resetEmailError"));
         return;
       }
       setForgotSuccess(true);
     } catch {
-      setError("Erreur lors de l'envoi du courriel de réinitialisation.");
+      setError(t("quickAuth.resetEmailError"));
     } finally {
       setLoading(false);
     }
@@ -142,12 +144,12 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
     setPhoneFieldError(undefined);
     setLoading(true);
     try {
-      const nameError = validateClientRegistrationNames(firstName, lastName);
+      const nameError = validateClientRegistrationNames(t, firstName, lastName);
       if (nameError) {
         setError(nameError);
         return;
       }
-      const phoneErr = validateOptionalRegistrationPhone(phoneDialCode, phoneLocal);
+      const phoneErr = validateOptionalRegistrationPhone(t, phoneDialCode, phoneLocal);
       if (phoneErr) {
         setPhoneFieldError(phoneErr);
         setError(phoneErr);
@@ -172,17 +174,17 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
 
       const result = await registerApi(payload);
       if (!result?.token) {
-        setError((result as { message?: string })?.message || "Inscription refusée. Vérifiez vos informations.");
+        setError((result as { message?: string })?.message || t("quickAuth.registerRefused"));
         return;
       }
       const sign = await signIn("credentials", { redirect: false, email: regEmail.trim(), password: regPassword });
       if (sign?.error) {
-        setError("Compte créé mais connexion automatique échouée. Connectez-vous manuellement.");
+        setError(t("quickAuth.autoLoginFailed"));
         return;
       }
       await finishAuth();
     } catch (err: unknown) {
-      setError(getRegisterErrorMessage(err));
+      setError(getRegisterErrorMessage(t, err));
     } finally {
       setLoading(false);
     }
@@ -190,31 +192,31 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
 
   const activeFormId = showForgotPassword ? "wb-forgot-form" : mode === "register" ? "wb-register-form" : "wb-login-form";
   const ctaLabel = showForgotPassword
-    ? "Envoyer le lien"
+    ? t("quickAuth.sendLink")
     : mode === "register"
-      ? "Créer mon compte et continuer"
-      : "Se connecter et continuer";
+      ? t("quickAuth.createAndContinue")
+      : t("quickAuth.loginAndContinue");
 
   return (
     <>
       <div className="flex flex-1 flex-col gap-3.5 px-5 pb-5 pt-5">
         {!showForgotPassword && (
-          <div role="tablist" aria-label="Type de compte" className="flex rounded-full bg-site-surface p-1">
+          <div role="tablist" aria-label={t("quickAuth.accountType")} className="flex rounded-full bg-site-surface p-1">
             {(
               [
-                { key: "register", label: "Créer un compte" },
-                { key: "login", label: "Se connecter" },
+                { key: "register", label: t("quickAuth.tabRegister") },
+                { key: "login", label: t("quickAuth.tabLogin") },
               ] as { key: Mode; label: string }[]
-            ).map((t) => {
-              const selected = mode === t.key;
+            ).map((tab) => {
+              const selected = mode === tab.key;
               return (
                 <button
-                  key={t.key}
+                  key={tab.key}
                   type="button"
                   role="tab"
                   aria-selected={selected}
                   onClick={() => {
-                    setMode(t.key);
+                    setMode(tab.key);
                     setError(null);
                   }}
                   className={cn(
@@ -222,7 +224,7 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
                     selected ? "bg-site-bg font-semibold text-site-fg shadow-sm" : "font-medium text-site-fg-2",
                   )}
                 >
-                  {t.label}
+                  {tab.label}
                 </button>
               );
             })}
@@ -231,8 +233,7 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
 
         {forgotSuccess && (
           <p className="rounded-xl border border-site-success-border bg-site-success-bg px-3 py-2 text-sm text-site-success">
-            Si un compte existe pour cette adresse, un courriel de réinitialisation a été envoyé. Consultez votre boîte
-            de réception puis reconnectez-vous ici.
+            {t("quickAuth.resetSent")}
           </p>
         )}
         {error && <p className="rounded-xl border border-site-danger-border bg-site-danger-bg px-3 py-2 text-sm text-site-danger">{error}</p>}
@@ -240,11 +241,11 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
         {showForgotPassword ? (
           <form id="wb-forgot-form" onSubmit={handleForgotPassword} className="flex flex-col gap-3.5">
             <p className="text-[13px] text-site-muted">
-              Saisissez le courriel de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.
+              {t("quickAuth.forgotIntro")}
             </p>
             <Field
               id="wb-forgot-email"
-              label="Courriel"
+              label={t("quickAuth.email")}
               type="email"
               autoComplete="email"
               value={forgotEmail}
@@ -257,22 +258,22 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
               onClick={closeForgotPassword}
               className="flex min-h-11 items-center self-start text-sm font-semibold text-site-fg hover:underline"
             >
-              Retour à la connexion
+              {t("quickAuth.backToLogin")}
             </button>
           </form>
         ) : mode === "register" ? (
           <form id="wb-register-form" onSubmit={handleRegister} className="flex flex-col gap-3.5">
             <p className="-mt-1 text-[13px] text-site-fg">
-              Créez votre compte <b>korí</b> pour retrouver vos rendez-vous et réserver plus vite la prochaine fois.
+              {t.rich("quickAuth.registerIntro", { b: (chunks) => <b>{chunks}</b> })}
             </p>
             <div className="grid grid-cols-2 gap-2.5">
-              <Field id="wb-reg-fn" label="Prénom" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
-              <Field id="wb-reg-ln" label="Nom" autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
+              <Field id="wb-reg-fn" label={t("quickAuth.firstName")} autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+              <Field id="wb-reg-ln" label={t("quickAuth.lastName")} autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
             </div>
             <div className="flex flex-col gap-1.5">
               <FormattedPhoneInput
                 id="wb-reg-phone"
-                label="Téléphone"
+                label={t("quickAuth.phone")}
                 required={false}
                 value={phoneLocal}
                 countryCode={phoneDialCode}
@@ -290,27 +291,26 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
                 inputClassName={cn(inputClass, "shadow-none md:text-[15px]")}
                 labelClassName="text-sm font-medium text-site-fg"
                 className="space-y-1.5"
-                dialCodeOnly
               />
-              <p className="text-xs text-site-muted">Optionnel. Utile pour le rappel par texto la veille.</p>
+              <p className="text-xs text-site-muted">{t("quickAuth.phoneHint")}</p>
             </div>
             <Field
               id="wb-reg-email"
-              label="Courriel"
+              label={t("quickAuth.email")}
               type="email"
               autoComplete="email"
-              placeholder="vous@exemple.com"
+              placeholder={t("quickAuth.emailPlaceholder")}
               value={regEmail}
               onChange={(e) => setRegEmail(e.target.value)}
               required
             />
             <Field
               id="wb-reg-password"
-              label="Créer un mot de passe"
+              label={t("quickAuth.createPassword")}
               type="password"
               autoComplete="new-password"
-              placeholder="5 caractères minimum"
-              hint="Au moins 5 caractères."
+              placeholder={t("quickAuth.passwordPlaceholder")}
+              hint={t("quickAuth.passwordHint")}
               value={regPassword}
               onChange={(e) => setRegPassword(e.target.value)}
               required
@@ -319,13 +319,13 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
           </form>
         ) : (
           <form id="wb-login-form" onSubmit={handleLogin} className="flex flex-col gap-3.5">
-            <p className="-mt-1 text-[13px] text-site-muted">Connectez-vous : vos coordonnées seront remplies automatiquement.</p>
+            <p className="-mt-1 text-[13px] text-site-muted">{t("quickAuth.loginIntro")}</p>
             <Field
               id="wb-login-email"
-              label="Courriel"
+              label={t("quickAuth.email")}
               type="email"
               autoComplete="email"
-              placeholder="vous@exemple.com"
+              placeholder={t("quickAuth.emailPlaceholder")}
               value={loginEmail}
               onChange={(e) => setLoginEmail(e.target.value)}
               required
@@ -333,7 +333,7 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
             <div className="flex flex-col gap-1.5">
               <Field
                 id="wb-login-password"
-                label="Mot de passe"
+                label={t("quickAuth.password")}
                 type="password"
                 autoComplete="current-password"
                 value={loginPassword}
@@ -345,7 +345,7 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
                 onClick={openForgotPassword}
                 className="flex min-h-11 items-center self-start text-sm font-semibold text-site-fg hover:underline"
               >
-                Mot de passe oublié ?
+                {t("quickAuth.forgotPassword")}
               </button>
             </div>
           </form>
@@ -356,7 +356,7 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
         summary={summary}
         secondary={
           showForgotPassword ? (
-            <WebBookingSecondaryAction onClick={closeForgotPassword}>Annuler</WebBookingSecondaryAction>
+            <WebBookingSecondaryAction onClick={closeForgotPassword}>{t("shared.cancel")}</WebBookingSecondaryAction>
           ) : null
         }
       >

@@ -1,0 +1,97 @@
+{
+  "salonShop": {
+    "title": "Shop",
+    "intro": "Products used at the salon. Pick them up during your appointment or in store.",
+    "introNamed": "Products {name} uses at the salon. Pick them up during your appointment or in store.",
+    "introNamedVowel": "Products {name} uses at the salon. Pick them up during your appointment or in store.",
+    "pickupTitle": "In-salon pickup",
+    "pickupHint": "Paid online, ready when you arrive"
+  },
+  "teaser": {
+    "aria": "Recommended products",
+    "title": "Salon products",
+    "titleNamed": "{name}'s products",
+    "titleNamedVowel": "{name}'s products",
+    "seeShop": "See the shop",
+    "description": "Used at the salon. Add them to your appointment and they'll be waiting for you."
+  },
+  "card": {
+    "add": "Add",
+    "added": "Added",
+    "addAria": "Add {name} to cart",
+    "removeAria": "Remove {name} from cart"
+  },
+  "cartBar": {
+    "count": "{count, plural, one {# product} other {# products}}",
+    "pickup": "{total} · pick up at the salon",
+    "bookWith": "Book with"
+  },
+  "pageHeader": {
+    "back": "Back"
+  },
+  "product": {
+    "unavailable": "This product is no longer available.",
+    "backToShop": "Back to the shop",
+    "recommendedBy": "Recommended by {name}",
+    "photoOf": "Photo {index} of {count}",
+    "tipSalon": "The salon's tip:",
+    "tipNamed": "{name}'s tip:",
+    "tipNamedVowel": "{name}'s tip:",
+    "soldOut": "This product is currently out of stock.",
+    "pickupQuestion": "How would you like to get it?",
+    "modes": {
+      "rdv": {
+        "label": "During my appointment",
+        "hint": "Added to your booking, ready when you arrive"
+      },
+      "seul": {
+        "label": "In-salon pickup, no appointment",
+        "hint": "Paid online, pick it up during the salon's opening hours"
+      }
+    },
+    "quantity": "Quantity",
+    "decrease": "Remove one",
+    "increase": "Add one",
+    "addToAppointment": "Add to appointment · {total}",
+    "order": "Order · {total}"
+  },
+  "order": {
+    "titleOrder": "Your order",
+    "titleDetails": "Your details",
+    "quantityPrice": "Qty {quantity} · {price}",
+    "pickupTitle": "In-salon pickup, no appointment",
+    "pickupDescription": "The salon prepares your order; pick it up during opening hours.",
+    "pickupDescriptionWithAddress": "The salon prepares your order; pick it up during opening hours at {address}.",
+    "notesLabel": "Anything the salon should know? <muted>(optional)</muted>",
+    "payNowLabel": "Due now",
+    "taxNote": "Price includes all taxes, set by the salon.",
+    "pay": "Pay {total}",
+    "securePayment": "Secure, encrypted payment by Stripe"
+  },
+  "confirmation": {
+    "titleConfirmed": "Order confirmed",
+    "titleOrder": "Your order",
+    "notFoundTitle": "Order not found",
+    "notFoundText": "If you just paid, you'll receive a confirmation by email.",
+    "confirmingTitle": "Confirming payment…",
+    "confirmingText": "We're waiting for confirmation from Stripe. This only takes a few seconds.",
+    "verifyingTitle": "Payment being verified",
+    "verifyingText": "We haven't received confirmation from Stripe yet. If a charge appears on your account, your order will be confirmed by email.",
+    "paidTitle": "Payment complete!",
+    "paidText": "The salon is preparing your order. Stop by during opening hours to pick it up.",
+    "toPickUp": "To pick up at the salon",
+    "paid": "Paid",
+    "totalPaid": "Total paid",
+    "backToSalon": "Back to salon"
+  },
+  "errors": {
+    "fallback": "Something went wrong. Please try again.",
+    "PRODUCT_NOT_AVAILABLE": "One of the products is no longer available. Remove it from your cart.",
+    "PRODUCT_OUT_OF_STOCK": "One of the products is no longer in stock in the quantity requested.",
+    "PRODUCT_QUANTITY_TOO_HIGH": "Quantity too high for one of the products (20 maximum).",
+    "PRODUCT_SALES_UNAVAILABLE": "This salon isn't selling products online right now.",
+    "PRODUCT_ORDER_EMPTY": "Your cart is empty.",
+    "SALON_CONNECT_UNAVAILABLE": "This salon can't accept payments right now. Please try again later.",
+    "PRODUCT_ORDER_NOT_PAYABLE": "This order is no longer awaiting payment."
+  }
+}

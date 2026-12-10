@@ -1,0 +1,343 @@
+{
+  "formats": {
+    "slotDay": "EEE d MMM",
+    "monthYear": "MMMM yyyy",
+    "dayLong": "EEEE d MMMM",
+    "pickupDay": "d MMMM",
+    "cardDate": "ddd D MMM YYYY · HH:mm",
+    "fullDate": "dddd D MMMM YYYY",
+    "longDate": "D MMMM YYYY"
+  },
+  "shared": {
+    "add": "Ajouter",
+    "addName": "Ajouter {name}",
+    "removeName": "Retirer {name}",
+    "edit": "Modifier",
+    "cancel": "Annuler",
+    "continue": "Continuer",
+    "retry": "Réessayer",
+    "atHome": "À domicile",
+    "atSalon": "Au salon",
+    "referencePhoto": "Photo de référence",
+    "conditionsTitle": "Conditions du service",
+    "loading": "Chargement…",
+    "backToSalon": "Retour au salon",
+    "salonFallback": "Salon"
+  },
+  "steps": {
+    "labels": {
+      "auth": "Compte",
+      "service": "Prestation",
+      "location": "Lieu",
+      "slot": "Créneau",
+      "notes": "Remarques",
+      "pay": "Paiement"
+    },
+    "titles": {
+      "auth": "Vos coordonnées",
+      "service": "Sélectionnez votre prestation",
+      "location": "Où souhaitez-vous le rendez-vous ?",
+      "slot": "Quand souhaitez-vous venir ?",
+      "notes": "Un détail pour la prestataire ?",
+      "pay": "Paiement"
+    }
+  },
+  "header": {
+    "back": "Retour",
+    "backToProfile": "Retour au profil",
+    "stepOf": "Étape {current} sur {total}",
+    "stepOfOptional": "Étape {current} sur {total} · facultatif",
+    "skip": "Passer",
+    "progress": "Progression de la réservation"
+  },
+  "footer": {
+    "poweredBy": "Propulsé par <brand>korí</brand>"
+  },
+  "selection": {
+    "servicesCount": "{count, plural, one {# prestation} other {# prestations}}",
+    "others": "{count, plural, one {# autre} other {# autres}}",
+    "productsCount": "{count, plural, one {# produit} other {# produits}}",
+    "refusal": {
+      "maxServices": "{max} prestations maximum par réservation",
+      "maxDuration": "Durée maximale de 12 h atteinte",
+      "duplicate": "Prestation déjà sélectionnée",
+      "incompatibleLocation": "Pas réalisable au même endroit que votre sélection",
+      "noOption": "Aucune formule réservable en ligne"
+    }
+  },
+  "flow": {
+    "suggestionTitle": "Souvent pris avec : {name}",
+    "thisService": "cette prestation",
+    "chooseOptionFirst": "Choisissez d'abord une formule",
+    "continueToLocation": "Continuer vers le lieu",
+    "continueToSlot": "Continuer vers le créneau"
+  },
+  "service": {
+    "noOption": "Ce service ne propose pas de formule réservable en ligne pour le moment. Utilisez l'application korí.",
+    "chooseOptionBelow": "Choisissez une formule ci-dessous",
+    "addService": "Ajouter une prestation",
+    "chooseOption": "Choisissez votre formule",
+    "acceptConditions": "J'ai lu et j'accepte les conditions de ce service",
+    "conditionsDialogDescription": "Avant de continuer, merci de lire et d'accepter les conditions de « {name} ».",
+    "acceptAndContinue": "J'accepte et je continue",
+    "showDescription": "Lire la description",
+    "hideDescription": "Masquer la description"
+  },
+  "addService": {
+    "title": "Ajouter une prestation · {count}/{max}",
+    "description": "Les prestations s'enchaînent pendant le même rendez-vous, avec la même professionnelle.",
+    "empty": "Aucune autre prestation compatible avec votre sélection.",
+    "from": "dès {price}",
+    "exceedsMaxDuration": "Dépasse la durée maximale de 12 h",
+    "allServices": "Toutes les prestations",
+    "selectOption": "Sélectionnez une formule",
+    "acceptConditions": "J'ai lu et j'accepte les conditions"
+  },
+  "location": {
+    "travelFee": "+ {price}",
+    "travelFeeOnce": "+ {price} (une fois pour la réservation)",
+    "free": "Sans frais",
+    "groupLabel": "Lieu du rendez-vous",
+    "salonHint": "Vous vous déplacez au salon",
+    "homeHint": "La prestataire se déplace chez vous",
+    "addressLabel": "Votre adresse",
+    "addressPlaceholder": "Rechercher votre adresse…",
+    "addressHelp": "Saisie assistée par Google : choisissez une suggestion pour valider l'adresse."
+  },
+  "slot": {
+    "none": "Aucun créneau",
+    "count": "{count, plural, one {# créneau} other {# créneaux}}",
+    "chooseOptionFirst": "Choisissez d'abord une formule de prestation.",
+    "withWhom": "Avec qui ?",
+    "anyone": "Peu importe",
+    "date": "Date",
+    "openCalendar": "Ouvrir le calendrier",
+    "calendar": "Calendrier",
+    "slotsTitle": "Créneaux",
+    "loadingAvailability": "Chargement des disponibilités…",
+    "loadError": "Impossible de charger les créneaux.",
+    "closedThatDay": "Le salon est fermé ce jour-là.",
+    "noSlotForDate": "Aucun créneau libre pour cette date. Choisissez un autre jour."
+  },
+  "notes": {
+    "photoFormat": "Format accepté : JPEG, PNG ou WebP.",
+    "photoTooLarge": "La photo ne doit pas dépasser 5 Mo.",
+    "intro": "Aidez {salon} à préparer votre rendez-vous. Cette étape est facultative.",
+    "noteLabel": "Note pour la prestataire",
+    "notePlaceholder": "Ex. : j'aimerais les tresses jusqu'au bas du dos, avec quelques perles dorées. Cuir chevelu sensible.",
+    "charCount": "{count}/{max} caractères",
+    "photoHint": "Montrez le style que vous voulez.",
+    "removePhoto": "Retirer la photo",
+    "photoPrivacy": "Seule {salon} verra votre photo.",
+    "skip": "Passer cette étape",
+    "continueToPay": "Continuer vers le paiement",
+    "continueWithoutNote": "Continuer sans note"
+  },
+  "quickAuth": {
+    "loginFailed": "Connexion impossible. Réessayez.",
+    "emailRequired": "Veuillez saisir votre adresse courriel.",
+    "resetEmailError": "Erreur lors de l'envoi du courriel de réinitialisation.",
+    "registerRefused": "Inscription refusée. Vérifiez vos informations.",
+    "autoLoginFailed": "Compte créé mais connexion automatique échouée. Connectez-vous manuellement.",
+    "sendLink": "Envoyer le lien",
+    "createAndContinue": "Créer mon compte et continuer",
+    "loginAndContinue": "Se connecter et continuer",
+    "accountType": "Type de compte",
+    "tabRegister": "Créer un compte",
+    "tabLogin": "Se connecter",
+    "resetSent": "Si un compte existe pour cette adresse, un courriel de réinitialisation a été envoyé. Consultez votre boîte de réception puis reconnectez-vous ici.",
+    "forgotIntro": "Saisissez le courriel de votre compte. Nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+    "email": "Courriel",
+    "backToLogin": "Retour à la connexion",
+    "registerIntro": "Créez votre compte <b>korí</b> pour retrouver vos rendez-vous et réserver plus vite la prochaine fois.",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "phone": "Téléphone",
+    "phoneHint": "Optionnel. Utile pour le rappel par texto la veille.",
+    "emailPlaceholder": "vous@exemple.com",
+    "createPassword": "Créer un mot de passe",
+    "passwordPlaceholder": "5 caractères minimum",
+    "passwordHint": "Au moins 5 caractères.",
+    "loginIntro": "Connectez-vous : vos coordonnées seront remplies automatiquement.",
+    "password": "Mot de passe",
+    "forgotPassword": "Mot de passe oublié ?",
+    "validation": {
+      "phoneFormat": "Format invalide pour cet indicatif. Ex. : {example}",
+      "firstName": "Prénom : 2 à 50 caractères (lettres, espaces, tiret ou apostrophe).",
+      "lastName": "Nom : 2 à 50 caractères (lettres, espaces, tiret ou apostrophe).",
+      "registerError": "Erreur lors de l'inscription."
+    }
+  },
+  "pay": {
+    "errors": {
+      "slotNotAvailable": "Ce créneau n'est plus disponible. Revenez au choix du créneau.",
+      "noStaffAvailable": "Plus aucune professionnelle n'est disponible sur ce créneau. Revenez au choix du créneau.",
+      "staffUnavailableBlock": "La professionnelle choisie n'est plus disponible sur ce créneau.",
+      "bookingOutsideHours": "Ce créneau dépasse les horaires de la professionnelle. Revenez au choix du créneau.",
+      "bookingAmountMismatch": "Les tarifs du salon ont changé depuis votre sélection. Revenez au choix des prestations.",
+      "bookingServiceNotFound": "Une des prestations choisies n'est plus proposée par ce salon.",
+      "bookingServiceOptionInvalid": "Une des options choisies n'est plus proposée par ce salon.",
+      "bookingServiceOptionRequired": "Choisissez une option pour chaque prestation.",
+      "bookingTooManyServices": "Une réservation peut contenir 4 prestations au maximum.",
+      "bookingDuplicateService": "La même prestation ne peut pas être réservée deux fois.",
+      "bookingLocationIncompatible": "Ces prestations ne peuvent pas être réalisées au même endroit.",
+      "bookingDurationTooLong": "La durée totale des prestations dépasse 12 heures.",
+      "missingEmail": "Votre compte n'a pas d'email : ajoutez-en un dans votre profil ou reconnectez-vous.",
+      "missingAddress": "Adresse à domicile manquante : retournez à l'étape lieu pour la renseigner.",
+      "bookingFailed": "Création de la réservation impossible.",
+      "bookingError": "Erreur réservation.",
+      "paymentUnavailable": "Paiement indisponible.",
+      "paymentError": "Erreur paiement."
+    },
+    "slotLabel": "{date} à {time} · {duration}",
+    "conditions": "Conditions",
+    "travelFee": "Déplacement à domicile",
+    "deposit": "Acompte ({rate} % de la prestation)",
+    "serviceFee": "Frais de service",
+    "serviceFeeInfo": "En savoir plus sur les frais de service",
+    "feeInfo": "Merci de votre confiance ! Ces frais de service font vivre korí : paiement sécurisé, rappels de rendez-vous et une équipe à votre écoute. Ils sont payés une seule fois, au moment de la réservation.",
+    "feeInfoWithRate": "Merci de votre confiance ! Ces frais de service ({rate} % du prix de la prestation) font vivre korí : paiement sécurisé, rappels de rendez-vous et une équipe à votre écoute. Ils sont payés une seule fois, au moment de la réservation.",
+    "productsTitle": "Produits · payés en entier, à récupérer au salon",
+    "addProducts": "Ajouter des produits du salon",
+    "payNow": "À payer maintenant",
+    "payOnSite": "Reste à régler au salon le jour du rendez-vous : {amount}",
+    "yourNote": "Votre note",
+    "stripeRedirect": {
+      "fee": "Vous serez redirigé vers Stripe pour régler les frais de service. Le solde de la prestation est dû au salon le jour du rendez-vous.",
+      "feeProducts": "Vous serez redirigé vers Stripe pour régler les frais de service et vos produits. Le solde de la prestation est dû au salon le jour du rendez-vous.",
+      "depositFee": "Vous serez redirigé vers Stripe pour régler l'acompte, les frais de service. Le solde de la prestation est dû au salon le jour du rendez-vous.",
+      "depositFeeProducts": "Vous serez redirigé vers Stripe pour régler l'acompte, les frais de service et vos produits. Le solde de la prestation est dû au salon le jour du rendez-vous."
+    },
+    "payAmount": "Payer {amount}",
+    "payButton": "Payer",
+    "secure": "Paiement sécurisé et chiffré par Stripe"
+  },
+  "cancellationPolicy": {
+    "hours": "{hours} h",
+    "days": "{days, plural, one {# jour} other {# jours}}",
+    "noDeposit": "Annulation gratuite jusqu'à {feeNotice} avant le rendez-vous. Ensuite, les frais de service ne sont pas remboursés.",
+    "kori": "Annulation jusqu'à {feeNotice} avant : frais de service remboursés, l'acompte reste au salon. Ensuite, aucun remboursement.",
+    "salon": "Politique du salon : acompte remboursé si vous annulez plus de {notice} avant le rendez-vous ; ensuite, {late}. Frais de service remboursés jusqu'à {feeNotice} avant.",
+    "lateFull": "l'acompte reste remboursé en entier",
+    "latePartial": "{percent} % de l'acompte est remboursé",
+    "lateNone": "l'acompte n'est pas remboursé"
+  },
+  "productsBlock": {
+    "title": "Produits à récupérer au salon",
+    "shop": "Boutique",
+    "quantity": "Qté {quantity} · {price}"
+  },
+  "productsDialog": {
+    "title": "Produits du salon",
+    "description": "Payés en entier avec la réservation, prêts à votre arrivée au salon.",
+    "empty": "Aucun produit disponible pour le moment.",
+    "quantityOf": "Quantité de {name}",
+    "removeOne": "Retirer un {name}",
+    "addOne": "Ajouter un {name}",
+    "confirm": "Valider · {count, plural, one {# produit} other {# produits}} · {total}",
+    "continueWithout": "Continuer sans produit"
+  },
+  "success": {
+    "downloadApp": "Télécharger l'app",
+    "reference": "Référence : {id}",
+    "missing": {
+      "title": "Lien incomplet",
+      "body": "La référence de paiement est manquante. Si vous venez de payer, vérifiez votre email ou retournez au salon pour le suivi de votre réservation."
+    },
+    "checking": {
+      "title": "Vérification du paiement…",
+      "body": "Nous confirmons votre transaction auprès de Stripe. Merci de patienter quelques secondes."
+    },
+    "readError": {
+      "title": "Impossible de vérifier le paiement",
+      "body": "La session de paiement n'a pas pu être lue. Si un débit apparaît sur votre compte, conservez votre preuve et contactez le support. Sinon, vous pouvez réessayer depuis la page du salon."
+    },
+    "incompleteResponse": {
+      "title": "Vérification impossible",
+      "body": "La réponse du serveur est incomplète. Réessayez plus tard ou retournez au salon."
+    },
+    "paid": {
+      "title": "Paiement confirmé",
+      "body": "Merci ! Votre paiement a bien été enregistré. Vous recevrez une confirmation par email. Vous pouvez aussi suivre vos rendez-vous dans l'application korí."
+    },
+    "unpaid": {
+      "title": "Paiement non confirmé",
+      "body": "Stripe n'indique pas de paiement réussi pour cette session. Si vous avez abandonné le formulaire ou si la carte a été refusée, aucun prélèvement ne devrait avoir lieu. Vous pouvez reprendre une réservation depuis la page du salon."
+    },
+    "unexpected": {
+      "title": "Statut de paiement inattendu",
+      "body": "Le statut retourné ({status}) ne permet pas d'afficher une confirmation automatique. En cas de doute, vérifiez vos emails ou contactez le support."
+    },
+    "noStatus": {
+      "title": "Données de session incomplètes",
+      "body": "Nous n'avons pas pu lire le statut du paiement. Réessayez plus tard ou retournez au salon."
+    },
+    "pickup": "À récupérer au salon",
+    "pickupOn": "À récupérer au salon le {date}",
+    "paidBadge": "Payé"
+  },
+  "reservation": {
+    "loading": "Préparation de votre réservation…",
+    "notFound": "Service introuvable ou indisponible.",
+    "loadFailed": "Impossible de charger la réservation.",
+    "unavailable": "Réservation indisponible."
+  },
+  "myBookings": {
+    "details": "Détails et gestion",
+    "loginRequired": "Connexion requise",
+    "loginPrompt": "Connectez-vous pour voir et gérer vos rendez-vous.",
+    "login": "Se connecter",
+    "clientOnly": "Cette page est réservée aux comptes client Korí.",
+    "title": "Mes rendez-vous",
+    "subtitle": "Consultez vos réservations à venir, passées ou annulées.",
+    "loadingBookings": "Chargement de vos réservations…",
+    "upcoming": "À venir",
+    "upcomingEmpty": "Aucun rendez-vous à venir.",
+    "past": "Passés",
+    "pastEmpty": "Aucun rendez-vous passé.",
+    "cancelled": "Annulés",
+    "cancelledEmpty": "Aucune réservation annulée.",
+    "modalTitle": "Détails de la réservation",
+    "modalDescription": "Informations sur votre rendez-vous"
+  },
+  "details": {
+    "client": "Client",
+    "salon": "Salon",
+    "notAvailable": "N/A",
+    "dateTime": "Date et heure",
+    "services": "Services",
+    "duration": "Durée: {minutes} min",
+    "remarks": "Remarques pour la prestataire",
+    "payment": "Paiement",
+    "status": "Statut",
+    "remainingAtSalon": "Reste à payer au salon",
+    "displayedTotal": "Total affiché (taxes + frais)",
+    "amountPaid": "Montant payé",
+    "bookingStatus": "Statut de la réservation",
+    "createdAt": "Créée le {date} à {time}",
+    "identifiers": "Identifiants",
+    "shortReference": "Réf. courte",
+    "bookingId": "ID réservation",
+    "clientId": "ID client",
+    "salonId": "ID salon"
+  },
+  "status": {
+    "booking": {
+      "draft": "Brouillon",
+      "pending": "En attente",
+      "confirmed": "Confirmée",
+      "inProgress": "En cours",
+      "completed": "Terminée",
+      "cancelledByClient": "Annulée (Client)",
+      "cancelledByProvider": "Annulée (Salon)",
+      "noShow": "Absence"
+    },
+    "payment": {
+      "pending": "En attente",
+      "paid": "Payé",
+      "partiallyPaid": "Partiellement payé",
+      "refunded": "Remboursé",
+      "failed": "Échoué"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { formatCents } from "../../shop/format";
@@ -26,13 +27,15 @@ export function WebBookingProductsBlock({
   onRemove: (productId: string) => void;
   onAdd: (product: PublicProduct) => void;
 }) {
+  const t = useTranslations("booking");
+  const locale = useLocale();
   if (cartItems.length === 0 && suggestions.length === 0) return null;
   return (
     <div className="flex flex-col gap-2.5">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-semibold">Produits à récupérer au salon</p>
+        <p className="font-semibold">{t("productsBlock.title")}</p>
         <Link href={shopHref} className="flex min-h-11 items-center text-sm font-semibold text-site-accent hover:underline">
-          Boutique
+          {t("productsBlock.shop")}
         </Link>
       </div>
 
@@ -44,13 +47,16 @@ export function WebBookingProductsBlock({
           <div className="flex min-w-0 flex-1 flex-col">
             <p className="truncate text-sm font-semibold">{item.name}</p>
             <p className="text-[13px] text-site-fg-2">
-              Qté {item.quantity} · {formatCents(item.priceCents * item.quantity)}
+              {t("productsBlock.quantity", {
+                quantity: item.quantity,
+                price: formatCents(item.priceCents * item.quantity, locale),
+              })}
             </p>
           </div>
           <button
             type="button"
             onClick={() => onRemove(item.productId)}
-            aria-label={`Retirer ${item.name}`}
+            aria-label={t("shared.removeName", { name: item.name })}
             className="grid size-11 place-items-center rounded-full text-site-muted hover:bg-site-surface"
           >
             <X className="size-4" />
@@ -67,15 +73,15 @@ export function WebBookingProductsBlock({
                 {product.mainPhotoUrl && <Image src={product.mainPhotoUrl} alt="" fill sizes="40px" className="object-cover" />}
               </div>
               <p className="min-w-0 flex-1 text-[13px]">
-                <strong className="font-semibold">{product.name}</strong> · {formatCents(product.priceCents)}
+                <strong className="font-semibold">{product.name}</strong> · {formatCents(product.priceCents, locale)}
               </p>
               <button
                 type="button"
                 onClick={() => onAdd(product)}
-                aria-label={`Ajouter ${product.name}`}
+                aria-label={t("shared.addName", { name: product.name })}
                 className="min-h-9 shrink-0 rounded-full border border-site-accent bg-site-bg px-3 text-xs font-semibold text-site-accent"
               >
-                Ajouter
+                {t("shared.add")}
               </button>
             </div>
           ))}

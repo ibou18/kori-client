@@ -1,15 +1,17 @@
 "use client";
 
 import { Scissors } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { SERVICE_TAGS } from "./constants";
 
 /** Ruban défilant des catégories de services disponibles sur korí. */
 export function ServicesMarquee() {
+  const t = useTranslations("home.marquee");
   const items = [...SERVICE_TAGS, ...SERVICE_TAGS];
   return (
     <div
       className="relative overflow-hidden border-y border-primary/10 bg-white/60 py-4 backdrop-blur"
-      aria-label="Services disponibles sur korí"
+      aria-label={t("label")}
     >
       <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#F7F1E8] to-transparent" />
       <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#F7F1E8] to-transparent" />
@@ -21,7 +23,7 @@ export function ServicesMarquee() {
             aria-hidden={i >= SERVICE_TAGS.length}
           >
             <Scissors className="size-3.5 text-primary" />
-            {item}
+            {t(`tags.${item}`)}
           </li>
         ))}
       </ul>

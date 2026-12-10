@@ -3,12 +3,15 @@
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { ArrowRight, Smartphone, Store } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { fadeInUp, staggerContainer, viewportOnce } from "./animations";
 import { StoreBadges } from "./StoreBadges";
 
 /** Double appel à l'action final : clients (app) et pros (inscription). */
 export function FinalCta() {
+  const t = useTranslations("home.finalCta");
+  const locale = useLocale();
   return (
     <section id="telecharger" className="bg-[#FEFCF9] py-24 sm:py-32">
       <motion.div
@@ -29,14 +32,13 @@ export function FinalCta() {
           />
           <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em]">
             <Smartphone className="size-3.5" />
-            Clients
+            {t("clients.badge")}
           </span>
           <h2 className="mt-6 text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-            Téléchargez korí et réservez votre prochain rendez-vous.
+            {t("clients.title")}
           </h2>
           <p className="mt-4 max-w-md text-white/80">
-            Gratuit sur iOS et Android. Vos pros préférés, vos rendez-vous,
-            vos rappels : tout au même endroit.
+            {t("clients.description")}
           </p>
           <StoreBadges className="mt-8" size="md" />
         </motion.div>
@@ -52,23 +54,25 @@ export function FinalCta() {
           />
           <span className="inline-flex items-center gap-2 rounded-full bg-[#F6E7C8] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#8A5E14]">
             <Store className="size-3.5" />
-            Professionnels
+            {t("pros.badge")}
           </span>
           <h2 className="mt-6 text-balance text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl">
-            Ouvrez votre salon sur korí.{" "}
-            <span className="text-primary">0 $, pour toujours.</span>
+            {t.rich("pros.title", {
+              highlight: (chunks) => (
+                <span className="text-primary">{chunks}</span>
+              ),
+            })}
           </h2>
           <p className="mt-4 max-w-md text-gray-600">
-            Agenda, rappels, acomptes, page partageable. Tout ce qu&apos;il
-            faut pour remplir votre planning, sans abonnement.
+            {t("pros.description")}
           </p>
           <Button
             asChild
             size="lg"
             className="mt-8 h-12 rounded-full px-7 text-base shadow-[0_12px_30px_-10px_rgba(83,116,93,0.7)] transition-transform hover:-translate-y-0.5"
           >
-            <Link href="/inscription">
-              Créer mon salon gratuitement
+            <Link href={`/${locale}/inscription`}>
+              {t("pros.cta")}
               <ArrowRight className="size-4" />
             </Link>
           </Button>

@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/JsonLd";
+import { hreflang, localizedAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 import {
   absoluteUrl,
   buildOpenGraph,
@@ -6,6 +7,7 @@ import {
   siteConfig,
 } from "@/config/site";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 
 /**
  * Métadonnées SEO et JSON-LD des pages salon publiques.
@@ -38,14 +40,17 @@ interface PublicSalon {
   reviewCount?: number;
 }
 
-const SALON_TYPE_LABELS: Record<string, string> = {
-  HAIRDRESSER: "Coiffure",
-  BARBER: "Barbier",
-  MANICURIST: "Manucure",
-  NAIL_SALON: "Manucure",
-  SPA: "Spa",
-  BEAUTY: "Institut de beauté",
-};
+/** Type de salon → libellé d'activité (`salon.metadata.activities.<clé>`). */
+const SALON_ACTIVITY_KEYS = {
+  HAIRDRESSER: "HAIRDRESSER",
+  BARBER: "BARBER",
+  MANICURIST: "MANICURIST",
+  NAIL_SALON: "MANICURIST",
+  SPA: "SPA",
+  BEAUTY: "BEAUTY",
+} as const;
+
+type SalonTranslate = Awaited<ReturnType<typeof getTranslations<"salon">>>;
 
 const SCHEMA_DAYS: Record<string, string> = {
   monday: "Monday",
@@ -77,23 +82,29 @@ async function fetchPublicSalon(id: string): Promise<PublicSalon | null> {
 const truncate = (text: string, max: number) =>
   text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 
-function describeSalon(salon: PublicSalon) {
+function describeSalon(salon: PublicSalon, t: SalonTranslate) {
   const types = Array.from(
     new Set(
-      (salon.salonTypes ?? []).map((t) => SALON_TYPE_LABELS[t]).filter(Boolean)
+      (salon.salonTypes ?? [])
+        .filter((type): type is keyof typeof SALON_ACTIVITY_KEYS => type in SALON_ACTIVITY_KEYS)
+        .map((type) => t(`metadata.activities.${SALON_ACTIVITY_KEYS[type]}`))
     )
   );
   const city = salon.address?.city;
-  const activity = types.length ? types.join(", ").toLowerCase() : "beauté";
+  const activity = types.length
+    ? types.join(", ").toLowerCase()
+    : t("metadata.activityFallback");
+  const name = salon.name;
   const base = salon.description?.trim()
     ? salon.description.trim()
-    : `Découvrez les prestations de ${salon.name}${city ? ` à ${city}` : ""}.`;
+    : city
+      ? t("metadata.discoverInCity", { name, city })
+      : t("metadata.discover", { name });
   return {
-    title: `${salon.name}${city ? ` · ${activity} à ${city}` : ` · ${activity}`}`,
-    description: truncate(
-      `${base} Réservez en ligne avec korí : confirmation immédiate et rappel avant le rendez-vous.`,
-      160
-    ),
+    title: city
+      ? t("metadata.titleInCity", { name, activity, city })
+      : t("metadata.title", { name, activity }),
+    description: truncate(`${base} ${t("metadata.bookOnline")}`, 160),
     types,
   };
 }
@@ -110,28 +121,30 @@ export async function generateMetadata({
 }: {
   params: Params;
 }): Promise<Metadata> {
-  const { id } = await params;
+  const { id, locale } = await params;
   const salon = await fetchPublicSalon(id);
-  const canonical = `/fr/salon/${id}`;
+  const t = await getTranslations({ locale, namespace: "salon" });
+  const alternates = localizedAlternates(locale, `/salon/${id}`);
 
   if (!salon) {
     return {
-      title: "Salon de beauté",
-      alternates: { canonical },
+      title: t("metadata.fallbackTitle"),
+      alternates,
     };
   }
 
-  const { title, description } = describeSalon(salon);
+  const { title, description } = describeSalon(salon, t);
   const image = getMainPhoto(salon);
 
   return {
     title,
     description,
-    alternates: { canonical },
+    alternates,
     openGraph: buildOpenGraph({
       title,
       description,
-      url: absoluteUrl(canonical),
+      url: absoluteUrl(alternates.canonical),
+      locale: ogLocale(locale),
       ...(image ? { images: [{ url: image, alt: salon.name }] } : {}),
     }),
     twitter: buildTwitter({ title, description, ...(image ? { image } : {}) }),
@@ -145,12 +158,13 @@ export default async function SalonLayout({
   children: React.ReactNode;
   params: Params;
 }) {
-  const { id } = await params;
+  const { id, locale } = await params;
   const salon = await fetchPublicSalon(id);
 
   if (!salon) return children;
 
-  const { description } = describeSalon(salon);
+  const t = await getTranslations({ locale, namespace: "salon" });
+  const { description } = describeSalon(salon, t);
   const isHairSalon = salon.salonTypes?.some((t) =>
     ["HAIRDRESSER", "BARBER"].includes(t)
   );
@@ -167,10 +181,12 @@ export default async function SalonLayout({
   const structuredData: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": isHairSalon ? "HairSalon" : "BeautySalon",
+    // @id identifie le salon : stable quelle que soit la langue de la page.
     "@id": absoluteUrl(`/fr/salon/${id}#salon`),
     name: salon.name,
     description,
-    url: absoluteUrl(`/fr/salon/${id}`),
+    url: absoluteUrl(localizedPath(locale, `/salon/${id}`)),
+    inLanguage: hreflang(locale),
     ...(images.length ? { image: images.slice(0, 5) } : {}),
     ...(salon.address
       ? {
@@ -197,7 +213,7 @@ export default async function SalonLayout({
       : {}),
     potentialAction: {
       "@type": "ReserveAction",
-      target: absoluteUrl(`/fr/salon/${id}`),
+      target: absoluteUrl(localizedPath(locale, `/salon/${id}`)),
     },
     isPartOf: { "@id": `${siteConfig.url}/#website` },
   };

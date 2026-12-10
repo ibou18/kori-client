@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import createIntlMiddleware from "next-intl/middleware";
+import { localeFromPathname, stripLocale } from "@/i18n/config";
+import { routing } from "@/i18n/routing";
 
-const intlMiddleware = createIntlMiddleware({
-  locales: ["en", "fr"],
-  defaultLocale: "fr",
-  localePrefix: "always",
-});
+const intlMiddleware = createIntlMiddleware(routing);
 
 // Liste des routes publiques accessibles sans authentification
 const isPublicRoute = (pathname: string) => {
@@ -46,16 +44,16 @@ export async function middleware(request: NextRequest) {
   });
 
   // On enlève le préfixe de langue
-  const normalizedPathname = pathname.replace(/^\/(fr|en)/, "");
+  const locale = localeFromPathname(pathname);
+  const normalizedPathname = stripLocale(pathname);
 
   // Gestion centralisée des routes sous "/admin"
   if (normalizedPathname.startsWith("/admin")) {
     if (!token) {
-      const url = new URL("/fr/auth/signin", request.url);
+      const url = new URL(`/${locale}/auth/signin`, request.url);
       url.searchParams.set("callbackUrl", request.url);
       return NextResponse.redirect(url);
     }
-    const locale = pathname.startsWith("/en") ? "en" : "fr";
     // Comptes client : pas d’accès au back-office (réservations côté /mes-rendez-vous)
     if (token.role === "CLIENT") {
       return NextResponse.redirect(
@@ -144,7 +142,6 @@ export async function middleware(request: NextRequest) {
     ) {
       return response;
     }
-    const locale = pathname.startsWith("/en") ? "en" : "fr";
     if (token.role === "CLIENT") {
       return NextResponse.redirect(
         new URL(`/${locale}/mes-rendez-vous`, request.url)
@@ -167,7 +164,7 @@ export async function middleware(request: NextRequest) {
 
   // Protéger les routes privées standards si l'utilisateur n'est pas connecté
   if (isProtectedRoute(normalizedPathname) && !token) {
-    const url = new URL("/fr/auth/signin", request.url);
+    const url = new URL(`/${locale}/auth/signin`, request.url);
     url.searchParams.set("callbackUrl", request.url);
     return NextResponse.redirect(url);
   }

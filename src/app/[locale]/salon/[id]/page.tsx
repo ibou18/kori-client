@@ -2,6 +2,7 @@
 
 import { getSalonApi, getSalonReviewsApi, getSalonServicesApi } from "@/app/data/services";
 import { useParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SalonAbout, salonHasAbout } from "./sections/SalonAbout";
 import { SalonFooter } from "./sections/SalonFooter";
@@ -38,13 +39,13 @@ export default function SalonSharePage() {
   const router = useRouter();
   const salonId = params.id as string;
   const locale = (params.locale as string) || "fr";
-  const isEn = locale.startsWith("en");
+  const t = useTranslations("salon");
 
   const [salon, setSalon] = useState<PublicSalon | null>(null);
   const [services, setServices] = useState<PublicService[]>([]);
   const [reviews, setReviews] = useState<PublicReview[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"notFound" | "loadError" | null>(null);
   const [previewSite, setPreviewSite] = useState<SalonSiteDto | null | undefined>(undefined);
   const [isPreview, setIsPreview] = useState(false);
   const [tab, setTab] = useState<SalonTabKey>("prestations");
@@ -92,7 +93,7 @@ export default function SalonSharePage() {
         if (salonRes?.success && salonRes?.data) {
           setSalon(salonRes.data as PublicSalon);
         } else {
-          setError(isEn ? "Salon not found" : "Salon non trouvé");
+          setError("notFound");
         }
         if (servicesRes?.success && Array.isArray(servicesRes.data)) {
           setServices(servicesRes.data);
@@ -104,7 +105,7 @@ export default function SalonSharePage() {
         }
       } catch (err) {
         console.error("Erreur récupération salon:", err);
-        if (!cancelled) setError(isEn ? "Could not load the salon" : "Erreur lors du chargement du salon");
+        if (!cancelled) setError("loadError");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -112,7 +113,7 @@ export default function SalonSharePage() {
     return () => {
       cancelled = true;
     };
-  }, [salonId, isEn]);
+  }, [salonId]);
 
   const theme: SalonTheme = useMemo(
     () => resolveSalonTheme(previewSite !== undefined ? previewSite : salon?.site),
@@ -139,7 +140,7 @@ export default function SalonSharePage() {
       <div data-salon-page className="mx-auto flex min-h-screen max-w-3xl items-center justify-center">
         <div className="text-center">
           <div className="mx-auto mb-4 size-12 animate-spin rounded-full border-b-2 border-neutral-900" />
-          <p className="text-neutral-600">{isEn ? "Loading salon…" : "Chargement du salon..."}</p>
+          <p className="text-neutral-600">{t("page.loading")}</p>
         </div>
       </div>
     );
@@ -149,15 +150,13 @@ export default function SalonSharePage() {
     return (
       <div data-salon-page className="mx-auto flex min-h-screen max-w-3xl items-center justify-center px-5">
         <div className="text-center">
-          <h1 className="mb-4 text-2xl font-bold text-neutral-900">{isEn ? "Salon not found" : "Salon non trouvé"}</h1>
-          <p className="mb-6 text-neutral-600">
-            {error || (isEn ? "This salon does not exist" : "Ce salon n'existe pas")}
-          </p>
+          <h1 className="mb-4 text-2xl font-bold text-neutral-900">{t("page.notFound")}</h1>
+          <p className="mb-6 text-neutral-600">{error ? t(`page.${error}`) : t("page.notFoundDescription")}</p>
           <button
-            onClick={() => router.push("/")}
+            onClick={() => router.push(`/${locale}`)}
             className="h-12 rounded-full bg-neutral-900 px-6 font-semibold text-white"
           >
-            {isEn ? "Back to home" : "Retour à l'accueil"}
+            {t("page.backHome")}
           </button>
         </div>
       </div>
@@ -169,18 +168,18 @@ export default function SalonSharePage() {
   const proFirstName = salon.owner?.firstName?.trim() || null;
   const hasGallery = (salon.photos ?? []).filter((p) => p.url).length >= 1;
   const tabs: SalonTab[] = [
-    { key: "prestations" as const, label: isEn ? "Services" : "Prestations" },
-    hasShop && { key: "boutique" as const, label: isEn ? "Shop" : "Boutique" },
-    hasReviews && { key: "avis" as const, label: isEn ? "Reviews" : "Avis" },
-    salonHasAbout(salon) && { key: "a-propos" as const, label: isEn ? "About" : "À propos" },
-    hasGallery && { key: "galerie" as const, label: isEn ? "Gallery" : "Galerie" },
+    { key: "prestations" as const, label: t("tabs.services") },
+    hasShop && { key: "boutique" as const, label: t("tabs.shop") },
+    hasReviews && { key: "avis" as const, label: t("tabs.reviews") },
+    salonHasAbout(salon) && { key: "a-propos" as const, label: t("tabs.about") },
+    hasGallery && { key: "galerie" as const, label: t("tabs.gallery") },
   ].filter(Boolean) as SalonTab[];
   const activeTab = tabs.some((t) => t.key === tab) ? tab : "prestations";
   const showHours = salonHasHours(salon.openingHours);
 
   return (
     <SalonThemeProvider theme={theme} className="-mx-4 -mb-12 -mt-4 flex min-h-screen flex-col lg:-mx-8">
-      <SalonHeader salon={salon} isEn={isEn} onShowReviews={hasReviews ? () => changeTab("avis") : undefined} />
+      <SalonHeader salon={salon} onShowReviews={hasReviews ? () => changeTab("avis") : undefined} />
 
       <div className="mx-auto w-full max-w-5xl flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8 lg:px-8 lg:pt-2">
         <div className="min-w-0">
@@ -188,7 +187,7 @@ export default function SalonSharePage() {
           <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
             {activeTab === "prestations" && (
               <>
-                <SalonServices services={services} isEn={isEn} onBookService={bookService} disabled={isPreview} />
+                <SalonServices services={services} onBookService={bookService} disabled={isPreview} />
                 <SalonShopTeaser
                   salonId={salonId}
                   locale={locale}
@@ -209,10 +208,10 @@ export default function SalonSharePage() {
               />
             )}
             {activeTab === "avis" && (
-              <SalonReviews reviews={reviews} rating={salon.rating} reviewCount={salon.reviewCount} isEn={isEn} />
+              <SalonReviews reviews={reviews} rating={salon.rating} reviewCount={salon.reviewCount} />
             )}
-            {activeTab === "a-propos" && <SalonAbout salon={salon} isEn={isEn} />}
-            {activeTab === "galerie" && <SalonGallery salon={salon} isEn={isEn} />}
+            {activeTab === "a-propos" && <SalonAbout salon={salon} />}
+            {activeTab === "galerie" && <SalonGallery salon={salon} />}
           </div>
         </div>
 
@@ -220,7 +219,6 @@ export default function SalonSharePage() {
           <SalonHours
             openingHours={salon.openingHours}
             timezone={salon.timezone}
-            isEn={isEn}
             className="mx-5 mb-7 mt-2 lg:sticky lg:top-20 lg:mx-0 lg:mt-14"
           />
         )}
@@ -236,7 +234,7 @@ export default function SalonSharePage() {
         />
       )}
 
-      <SalonFooter locale={locale} isEn={isEn} />
+      <SalonFooter locale={locale} />
     </SalonThemeProvider>
   );
 }

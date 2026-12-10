@@ -18,16 +18,17 @@ import {
   Mail,
   Sparkles,
 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { signIn } from "next-auth/react";
-import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 const isDev = process.env.NODE_ENV === "development";
 
 export function LoginForm() {
-  const params = useParams();
-  const locale = (params?.locale as string) || "fr";
+  const locale = useLocale();
+  const t = useTranslations("auth");
+  const tError = useTranslations("auth.login.errors");
 
   // Pré-remplissage uniquement en développement.
   const [email, setEmail] = useState(isDev ? "support@koribeauty.com" : "");
@@ -43,7 +44,7 @@ export function LoginForm() {
     e.preventDefault();
     setError("");
 
-    const validationError = validateLoginCredentials({ email, password });
+    const validationError = validateLoginCredentials({ email, password }, tError);
     if (validationError) {
       setError(validationError);
       return;
@@ -59,7 +60,7 @@ export function LoginForm() {
       });
 
       if (result?.error) {
-        setError(getLoginErrorMessage(result.error));
+        setError(getLoginErrorMessage(result.error, tError));
         setLoading(false);
       } else {
         setAuthSuccess(true);
@@ -79,7 +80,7 @@ export function LoginForm() {
         }, 800);
       }
     } catch (err) {
-      setError(getLoginErrorMessage(err));
+      setError(getLoginErrorMessage(err, tError));
       setLoading(false);
     }
   };
@@ -87,26 +88,27 @@ export function LoginForm() {
   return (
     <AuthShell
       footer={
-        <>
-          En vous connectant, vous acceptez nos{" "}
-          <Link href="/terms/cgv">Conditions Générales de Vente</Link> et notre{" "}
-          <Link href="/terms/privacy-policy">Politique de confidentialité</Link>.
-        </>
+        t.rich("login.legal", {
+          cgv: (chunks) => <Link href="/terms/cgv">{chunks}</Link>,
+          privacy: (chunks) => (
+            <Link href="/terms/privacy-policy">{chunks}</Link>
+          ),
+        })
       }
     >
       <AuthCard
-        eyebrow="Connexion"
-        title="Content de vous revoir."
-        description="Connectez-vous pour gérer votre salon, vos prestations et vos rendez-vous."
+        eyebrow={t("login.eyebrow")}
+        title={t("login.title")}
+        description={t("login.description")}
       >
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           <AuthField
             id="email"
-            label="Email"
+            label={t("fields.email")}
             icon={Mail}
             type="email"
             autoComplete="email"
-            placeholder="votre@email.com"
+            placeholder={t("fields.emailPlaceholder")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
@@ -115,7 +117,7 @@ export function LoginForm() {
 
           <PasswordField
             id="password"
-            label="Mot de passe"
+            label={t("fields.password")}
             autoComplete="current-password"
             placeholder="••••••••"
             value={password}
@@ -127,7 +129,7 @@ export function LoginForm() {
                 href="/auth/forgot-password"
                 className="text-sm font-medium text-primary underline-offset-4 hover:underline"
               >
-                Mot de passe oublié ?
+                {t("login.forgotPassword")}
               </Link>
             }
           />
@@ -158,16 +160,16 @@ export function LoginForm() {
             {loading ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Connexion…
+                {t("login.submitting")}
               </>
             ) : authSuccess ? (
               <>
                 <CheckCircle className="size-4" />
-                Connexion réussie
+                {t("login.success")}
               </>
             ) : (
               <>
-                Se connecter
+                {t("login.submit")}
                 <ArrowRight className="size-4" />
               </>
             )}
@@ -184,10 +186,10 @@ export function LoginForm() {
             </span>
             <span className="flex-1 text-sm">
               <span className="block font-semibold text-gray-900">
-                Pas encore sur korí ?
+                {t("login.signupTitle")}
               </span>
               <span className="text-gray-600">
-                Créez votre salon gratuitement, en 2 minutes.
+                {t("login.signupText")}
               </span>
             </span>
             <ArrowRight className="size-4 text-primary transition-transform group-hover:translate-x-0.5" />
@@ -215,10 +217,10 @@ export function LoginForm() {
               </motion.div>
               <div className="space-y-2">
                 <h2 className="text-2xl font-semibold text-gray-900">
-                  Préparation de votre espace
+                  {t("login.redirectTitle")}
                 </h2>
                 <p className="text-gray-600">
-                  Nous vous redirigeons vers votre tableau de bord…
+                  {t("login.redirectText")}
                 </p>
               </div>
             </div>

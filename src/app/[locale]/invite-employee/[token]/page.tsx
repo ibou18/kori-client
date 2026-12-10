@@ -1,5 +1,6 @@
 "use client";
 
+import { intlLocale } from "@/i18n/format";
 import {
   useAcceptEmployeeInvitation,
   useGetEmployeeInvitationByToken,
@@ -16,14 +17,16 @@ import {
   Loader2,
   Smartphone,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 // Liens publics (non exposés via next.config → on les fige ici).
-const IOS_STORE_URL =
-  "https://apps.apple.com/ca/app/kori-beauty/id6754260244?l=fr-CA";
+/** Fiche App Store dans la langue de la page (`?l=fr-CA` / `?l=en-CA`). */
+const iosStoreUrl = (locale: string) =>
+  `https://apps.apple.com/ca/app/kori-beauty/id6754260244?l=${intlLocale(locale)}`;
 const ANDROID_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.laguidev.kori&pcampaignid=web_share";
 
@@ -40,10 +43,10 @@ function detectDevice(): Device {
   return "other";
 }
 
-function storeUrlFor(device: Device): string {
+function storeUrlFor(device: Device, locale: string): string {
   if (device === "android") return ANDROID_STORE_URL;
   // iOS et desktop : on pousse l'App Store par défaut.
-  return IOS_STORE_URL;
+  return iosStoreUrl(locale);
 }
 
 /**
@@ -56,6 +59,7 @@ function tryOpenApp(token: string) {
 }
 
 export default function InviteEmployeePage() {
+  const t = useTranslations("invite.employee");
   const params = useParams();
   const token = (params?.token as string) ?? "";
 
@@ -72,7 +76,7 @@ export default function InviteEmployeePage() {
       <CenteredShell>
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
         <p className="mt-4 text-sm text-muted-foreground">
-          Chargement de l&apos;invitation…
+          {t("loading")}
         </p>
       </CenteredShell>
     );
@@ -81,7 +85,7 @@ export default function InviteEmployeePage() {
   if (error || !invitation) {
     return (
       <CenteredShell>
-        <ErrorCard message="Cette invitation est introuvable ou a expiré." />
+        <ErrorCard message={t("notFound")} />
       </CenteredShell>
     );
   }
@@ -91,8 +95,7 @@ export default function InviteEmployeePage() {
       <CenteredShell>
         <ErrorCard
           message={
-            invitation.blockedMessage ||
-            "Cette invitation n'est plus valide (expirée, déjà utilisée ou révoquée). Contactez le salon pour en recevoir une nouvelle."
+            invitation.blockedMessage || t("noLongerValid")
           }
         />
       </CenteredShell>
@@ -109,6 +112,7 @@ function InviteFlow({
   token: string;
   invitation: EmployeeInvitationPreview;
 }) {
+  const t = useTranslations("invite.employee");
   const [device, setDevice] = useState<Device>("other");
   const [accepted, setAccepted] = useState(false);
   // "checking" : on tente d'ouvrir l'app installée ; "form" : on affiche le formulaire.
@@ -163,15 +167,15 @@ function InviteFlow({
 
     // Prénom et nom sont toujours obligatoires avant d'accepter.
     if (!firstName.trim() || !lastName.trim()) {
-      toast.error("Veuillez renseigner votre prénom et votre nom.");
+      toast.error(t("errors.nameRequired"));
       return;
     }
     if (needsProfile && !phone.trim()) {
-      toast.error("Veuillez renseigner votre numéro de téléphone.");
+      toast.error(t("errors.phoneRequired"));
       return;
     }
     if (needsPassword && password.length < 6) {
-      toast.error("Le mot de passe doit contenir au moins 6 caractères.");
+      toast.error(t("errors.passwordTooShort"));
       return;
     }
 
@@ -185,7 +189,7 @@ function InviteFlow({
       },
       {
         onSuccess: () => {
-          toast.success("Invitation acceptée ! Téléchargez l'application korí.");
+          toast.success(t("acceptedToast"));
           setAccepted(true);
         },
       }
@@ -207,11 +211,10 @@ function InviteFlow({
         <div className="w-full max-w-sm text-center">
           <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
           <h1 className="mt-4 text-lg font-semibold text-foreground">
-            Ouverture de l&apos;application korí…
+            {t("opening.title")}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Si l&apos;application est installée, elle s&apos;ouvre sur
-            l&apos;écran d&apos;invitation.
+            {t("opening.text")}
           </p>
           <Button
             type="button"
@@ -219,14 +222,14 @@ function InviteFlow({
             onClick={() => tryOpenApp(token)}
           >
             <Smartphone className="mr-2 h-4 w-4" />
-            Ouvrir dans l&apos;application korí
+            {t("openInApp")}
           </Button>
           <button
             type="button"
             onClick={() => setPhase("form")}
             className="mt-4 text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
-            Je n&apos;ai pas l&apos;application — accepter ici
+            {t("opening.noApp")}
           </button>
         </div>
       </CenteredShell>
@@ -240,15 +243,15 @@ function InviteFlow({
         <Card className="border-primary/20 bg-primary/5">
           <CardContent className="pt-6">
             <h1 className="text-xl font-bold text-foreground">
-              Rejoindre {invitation.salonName}
+              {t("join", { salonName: invitation.salonName })}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
-              Vous avez été invité(e) à rejoindre l&apos;équipe avec
-              l&apos;adresse{" "}
-              <span className="font-medium text-foreground">
-                {invitation.email}
-              </span>
-              .
+              {t.rich("invitedWith", {
+                email: invitation.email,
+                highlight: (chunks) => (
+                  <span className="font-medium text-foreground">{chunks}</span>
+                ),
+              })}
             </p>
           </CardContent>
         </Card>
@@ -257,7 +260,7 @@ function InviteFlow({
         <Card>
           <CardContent className="space-y-3 pt-6">
             <p className="text-sm font-medium text-foreground">
-              Vous avez déjà l&apos;application korí ?
+              {t("alreadyHaveApp")}
             </p>
             <Button
               type="button"
@@ -265,7 +268,7 @@ function InviteFlow({
               onClick={() => tryOpenApp(token)}
             >
               <Smartphone className="mr-2 h-4 w-4" />
-              Ouvrir dans l&apos;application korí
+              {t("openInApp")}
             </Button>
           </CardContent>
         </Card>
@@ -274,8 +277,7 @@ function InviteFlow({
         <Card>
           <CardContent className="pt-6">
             <p className="mb-4 text-sm font-medium text-foreground">
-              Vous n&apos;avez pas encore l&apos;application ? Acceptez votre
-              invitation ici, puis téléchargez korí.
+              {t("noAppYet")}
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -283,26 +285,26 @@ function InviteFlow({
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="firstName">
-                    Prénom <span className="text-red-500">*</span>
+                    {t("firstName")} <span className="text-red-500">*</span>
                   </Label>
                   <Input
                     id="firstName"
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="Prénom"
+                    placeholder={t("firstName")}
                     autoComplete="given-name"
                     required
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="lastName">
-                    Nom <span className="text-red-500">*</span>
+                    {t("lastName")} <span className="text-red-500">*</span>
                   </Label>
                   <Input
                     id="lastName"
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    placeholder="Nom"
+                    placeholder={t("lastName")}
                     autoComplete="family-name"
                     required
                   />
@@ -311,7 +313,7 @@ function InviteFlow({
 
               {needsProfile && (
                 <FormattedPhoneInput
-                  label="Téléphone"
+                  label={t("phone")}
                   value={phone}
                   countryCode={indicatif}
                   onPhoneChange={setPhone}
@@ -322,13 +324,13 @@ function InviteFlow({
 
               {needsPassword && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="password">Mot de passe</Label>
+                  <Label htmlFor="password">{t("password")}</Label>
                   <Input
                     id="password"
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Au moins 6 caractères"
+                    placeholder={t("passwordPlaceholder")}
                     autoComplete="new-password"
                   />
                 </div>
@@ -336,7 +338,7 @@ function InviteFlow({
 
               {!needsProfile && !needsPassword && (
                 <p className="text-sm text-muted-foreground">
-                  Votre compte korí existant sera rattaché à ce salon.
+                  {t("existingAccount")}
                 </p>
               )}
 
@@ -344,7 +346,7 @@ function InviteFlow({
                 {isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
-                Accepter l&apos;invitation
+                {t("accept")}
               </Button>
             </form>
           </CardContent>
@@ -360,9 +362,11 @@ function InviteFlow({
  * puis on redirige automatiquement vers le store après 10 s.
  */
 function DownloadStep({ token, device }: { token: string; device: Device }) {
+  const t = useTranslations("invite.employee");
+  const locale = useLocale();
   const [countdown, setCountdown] = useState(10);
   const redirectedRef = useRef(false);
-  const storeUrl = storeUrlFor(device);
+  const storeUrl = storeUrlFor(device, locale);
 
   useEffect(() => {
     // Si l'app s'ouvre, l'onglet passe en arrière-plan → on annule le repli store.
@@ -399,24 +403,27 @@ function DownloadStep({ token, device }: { token: string; device: Device }) {
         <CheckCircle2 className="h-8 w-8 text-green-600" />
       </div>
       <h1 className="text-xl font-bold text-foreground">
-        Invitation acceptée 🎉
+        {t("download.title")}
       </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Téléchargez l&apos;application korí pour accéder à votre agenda et à vos
-        réservations. Redirection automatique dans{" "}
-        <span className="font-semibold text-foreground">{countdown}s</span>…
+        {t.rich("download.text", {
+          countdown,
+          strong: (chunks) => (
+            <span className="font-semibold text-foreground">{chunks}</span>
+          ),
+        })}
       </p>
 
       <div className="mt-6 flex flex-col items-center gap-3">
         <a
-          href={IOS_STORE_URL}
+          href={iosStoreUrl(locale)}
           target="_blank"
           rel="noopener noreferrer"
           className="transition-transform hover:scale-105"
         >
           <Image
             src="/assets/apple.png"
-            alt="Télécharger sur l'App Store"
+            alt={t("download.appStoreAlt")}
             width={180}
             height={54}
             className="h-12 w-auto object-contain"
@@ -430,7 +437,7 @@ function DownloadStep({ token, device }: { token: string; device: Device }) {
         >
           <Image
             src="/assets/android.png"
-            alt="Disponible sur Google Play"
+            alt={t("download.googlePlayAlt")}
             width={200}
             height={60}
             className="h-12 w-auto object-contain"
@@ -443,7 +450,7 @@ function DownloadStep({ token, device }: { token: string; device: Device }) {
         onClick={() => tryOpenApp(token)}
         className="mt-6 text-sm font-medium text-primary underline-offset-4 hover:underline"
       >
-        J&apos;ai déjà l&apos;app — ouvrir korí
+        {t("download.openApp")}
       </button>
     </div>
   );
@@ -458,6 +465,7 @@ function CenteredShell({ children }: { children: React.ReactNode }) {
 }
 
 function ErrorCard({ message }: { message: string }) {
+  const t = useTranslations("invite.employee");
   return (
     <Card className="w-full max-w-md border-red-200 bg-red-50">
       <CardContent className="pt-6">
@@ -465,7 +473,7 @@ function ErrorCard({ message }: { message: string }) {
           <AlertCircle className="mt-0.5 h-5 w-5 text-red-600" />
           <div>
             <h2 className="mb-1 text-lg font-semibold text-red-900">
-              Invitation indisponible
+              {t("unavailableTitle")}
             </h2>
             <p className="text-sm text-red-800">{message}</p>
           </div>

@@ -304,3 +304,37 @@ describe("getProviderRegisterErrorMessage", () => {
     );
   });
 });
+
+describe("translator parameter (i18n)", () => {
+  it("uses the given translator for validation messages and values", () => {
+    const t = (key: string, values?: Record<string, string | number>) =>
+      values ? `${key}:${JSON.stringify(values)}` : key;
+    expect(
+      validateProviderPersonalInfo({ ...validPersonal(), email: "" }, t),
+    ).toBe("emailRequired");
+    expect(
+      validateProviderPersonalInfoFields(
+        { ...validPersonal(), password: "abc" },
+        t,
+      ).password,
+    ).toBe('passwordTooShort:{"min":6}');
+    expect(validateSalonInfoStep({ ...validSalon(), salonName: "" }, t)).toBe(
+      "salonNameRequired",
+    );
+  });
+
+  it("uses the given translator for API error messages", () => {
+    const t = (key: string) => `en:${key}`;
+    expect(
+      getProviderRegisterErrorMessage(
+        { response: { data: { errorCode: "INVALID_PASSWORD" } } },
+        t,
+      ),
+    ).toBe("en:invalidPassword");
+    expect(getProviderRegisterErrorMessage({}, t)).toBe("en:generic");
+    // Un message renvoyé par l'API n'est pas traduit.
+    expect(getProviderRegisterErrorMessage({ message: "Erreur API" }, t)).toBe(
+      "Erreur API",
+    );
+  });
+});

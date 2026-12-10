@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Check, ChevronLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { ProgressIndicator } from "../ProgressIndicator";
 
 interface FormData {
@@ -48,47 +49,50 @@ export function SalonResumeStep({
   currentStep,
   totalSteps,
 }: SalonResumeStepProps) {
+  const t = useTranslations("auth.register");
   return (
     <div className="space-y-6">
       <ProgressIndicator
         currentStep={currentStep}
         totalSteps={totalSteps}
-        stepTitle="Résumé"
+        stepTitle={t("steps.resume")}
       />
       <div>
         <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
-          Récapitulatif
+          {t("resume.title")}
         </h2>
-        <p className="text-gray-600">
-          Vérifiez vos informations avant de finaliser
-        </p>
+        <p className="text-gray-600">{t("resume.subtitle")}</p>
       </div>
 
       <div className="space-y-6 divide-y divide-gray-200">
         <div className="pt-4">
           <h3 className="font-semibold text-gray-900 mb-3">
-            Informations personnelles
+            {t("steps.personal")}
           </h3>
           <div className="space-y-2 text-sm">
             <p>
-              <span className="text-gray-600">Email:</span> {formData.email}
+              <span className="text-gray-600">{t("resume.email")}</span>{" "}
+              {formData.email}
             </p>
             <p>
-              <span className="text-gray-600">Nom:</span> {formData.lastName}
+              <span className="text-gray-600">{t("resume.lastName")}</span>{" "}
+              {formData.lastName}
             </p>
             <p>
-              <span className="text-gray-600">Prénom:</span>{" "}
+              <span className="text-gray-600">{t("resume.firstName")}</span>{" "}
               {formData.firstName}
             </p>
             <p>
-              <span className="text-gray-600">Téléphone:</span>{" "}
+              <span className="text-gray-600">{t("resume.phone")}</span>{" "}
               {formData.countryCode} {formData.phone}
             </p>
           </div>
         </div>
 
         <div className="pt-4">
-          <h3 className="font-semibold text-gray-900 mb-3">Services</h3>
+          <h3 className="font-semibold text-gray-900 mb-3">
+            {t("resume.servicesTitle")}
+          </h3>
           <div className="flex flex-wrap gap-2">
             {formData.services.map((serviceId) => {
               const service = salonTypes.find((s: any) => s.id === serviceId);
@@ -105,27 +109,34 @@ export function SalonResumeStep({
         </div>
 
         <div className="pt-4">
-          <h3 className="font-semibold text-gray-900 mb-3">Salon</h3>
+          <h3 className="font-semibold text-gray-900 mb-3">
+            {t("resume.salonTitle")}
+          </h3>
           <div className="space-y-2 text-sm">
             <p>
-              <span className="text-gray-600">Nom:</span> {formData.salonName}
+              <span className="text-gray-600">{t("resume.salonName")}</span>{" "}
+              {formData.salonName}
             </p>
             {formData.salonDescription && (
               <p>
-                <span className="text-gray-600">Description:</span>{" "}
+                <span className="text-gray-600">
+                  {t("resume.description")}
+                </span>{" "}
                 {formData.salonDescription}
               </p>
             )}
             {formData.salonAddress && (
               <p>
-                <span className="text-gray-600">Adresse:</span>{" "}
+                <span className="text-gray-600">{t("resume.address")}</span>{" "}
                 {formData.salonAddress.street}, {formData.salonAddress.city},{" "}
                 {formData.salonAddress.postalCode}
               </p>
             )}
             <p>
-              <span className="text-gray-600">Services à domicile:</span>{" "}
-              {formData.extraOffer === "yes" ? "Oui" : "Non"}
+              <span className="text-gray-600">
+                {t("resume.homeService")}
+              </span>{" "}
+              {formData.extraOffer === "yes" ? t("resume.yes") : t("resume.no")}
             </p>
           </div>
         </div>
@@ -133,7 +144,7 @@ export function SalonResumeStep({
         {formData.salonImages.length > 0 && (
           <div className="pt-4">
             <h3 className="font-semibold text-gray-900 mb-3">
-              Photos ({formData.salonImages.length})
+              {t("resume.photos", { count: formData.salonImages.length })}
             </h3>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mt-3">
               {formData.salonImages.map((image, index) => (
@@ -144,7 +155,7 @@ export function SalonResumeStep({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={URL.createObjectURL(image)}
-                    alt={`Salon photo ${index + 1}`}
+                    alt={t("resume.photoAlt", { index: index + 1 })}
                     className="w-full h-full object-cover"
                   />
                 </div>
@@ -162,7 +173,7 @@ export function SalonResumeStep({
           disabled={isSubmitting}
         >
           <ChevronLeft className="w-4 h-4 mr-2" />
-          Précédent
+          {t("resume.previous")}
         </Button>
         <Button
           onClick={onFinalSubmit}
@@ -172,11 +183,11 @@ export function SalonResumeStep({
           {isSubmitting ? (
             <>
               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-              {submissionStep || "Création..."}
+              {submissionStep || t("resume.creating")}
             </>
           ) : (
             <>
-              Créer mon salon
+              {t("resume.submit")}
               <Check className="w-4 h-4 ml-2" />
             </>
           )}

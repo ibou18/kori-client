@@ -2,6 +2,7 @@
 
 import { cn } from "@/lib/utils";
 import { ChevronLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { getWebBookingStepTitle } from "./bookingSteps";
@@ -34,6 +35,7 @@ export function WebBookingHeader({
   onSkip,
   className,
 }: WebBookingHeaderProps) {
+  const t = useTranslations("booking");
   const index = Math.max(0, steps.indexOf(currentStep));
   const total = steps.length;
   const optional = currentStep === "notes";
@@ -44,18 +46,17 @@ export function WebBookingHeader({
     <div className={cn("flex shrink-0 flex-col", className)}>
       <header className="flex items-center gap-2 px-3 pb-2 pt-3">
         {onBack ? (
-          <button type="button" onClick={onBack} aria-label="Retour" className={backClass}>
+          <button type="button" onClick={onBack} aria-label={t("header.back")} className={backClass}>
             <ChevronLeft className="size-5" />
           </button>
         ) : backHref ? (
-          <Link href={backHref} aria-label="Retour au profil" className={backClass}>
+          <Link href={backHref} aria-label={t("header.backToProfile")} className={backClass}>
             <ChevronLeft className="size-5" />
           </Link>
         ) : null}
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="text-xs text-site-muted">
-            Étape {index + 1} sur {total}
-            {optional ? " · facultatif" : ""}
+            {t(optional ? "header.stepOfOptional" : "header.stepOf", { current: index + 1, total })}
           </p>
           <p className="truncate font-semibold">{salonName}</p>
         </div>
@@ -65,14 +66,14 @@ export function WebBookingHeader({
             onClick={onSkip}
             className="flex min-h-11 items-center px-2 text-sm font-semibold text-site-fg hover:underline"
           >
-            Passer
+            {t("header.skip")}
           </button>
         )}
       </header>
 
       <div
         role="progressbar"
-        aria-label="Progression de la réservation"
+        aria-label={t("header.progress")}
         aria-valuemin={1}
         aria-valuemax={total}
         aria-valuenow={index + 1}
@@ -88,7 +89,7 @@ export function WebBookingHeader({
         className="px-5 pt-5 font-site-display text-[28px] font-bold leading-[1.15] tracking-[-0.5px]"
         style={{ textTransform: "var(--site-display-transform)" as never }}
       >
-        {getWebBookingStepTitle(currentStep)}
+        {getWebBookingStepTitle(t, currentStep)}
       </h1>
     </div>
   );

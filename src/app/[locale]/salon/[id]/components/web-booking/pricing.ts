@@ -1,8 +1,13 @@
+import { intlLocale } from "@/i18n/format";
+
 import type { WebBookingServiceOption } from "./types";
 
-/** Prix en dollars affichés avec 2 décimales (fr-CA, ex. 45,60). */
-export function formatSalonPriceDollars(value: number): string {
-  return new Intl.NumberFormat("fr-CA", {
+/**
+ * Prix en dollars affichés avec 2 décimales, selon la langue (fr : « 45,60 »,
+ * en : « 45.60 »). Sans langue : français, comme avant l'i18n.
+ */
+export function formatSalonPriceDollars(value: number, locale = "fr"): string {
+  return new Intl.NumberFormat(intlLocale(locale), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);

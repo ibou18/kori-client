@@ -2,6 +2,27 @@
  * Validation / messages d'erreur pour le formulaire prospect (landing).
  */
 
+import frAuth from "../../messages/fr/auth.json";
+
+/** Clés des messages de validation (`auth.validation.quick.*`). */
+export type QuickRegisterValidationKey = keyof typeof frAuth.validation.quick;
+/** Clés des messages d'erreur (`auth.validation.quickErrors.*`). */
+export type QuickRegisterErrorKey = keyof typeof frAuth.validation.quickErrors;
+
+/**
+ * Traducteurs passés par le composant (`useTranslations("auth.validation.quick")`…).
+ * Sans traducteur, les messages restent en français (langue source).
+ */
+export type QuickRegisterValidationTranslator = (
+  key: QuickRegisterValidationKey,
+) => string;
+export type QuickRegisterErrorTranslator = (key: QuickRegisterErrorKey) => string;
+
+const frenchValidation: QuickRegisterValidationTranslator = (key) =>
+  frAuth.validation.quick[key];
+const frenchError: QuickRegisterErrorTranslator = (key) =>
+  frAuth.validation.quickErrors[key];
+
 export type QuickRegisterFormInput = {
   email: string;
   firstName: string;
@@ -24,23 +45,24 @@ export type QuickRegisterFieldErrors = Partial<{
  */
 export function validateQuickRegisterForm(
   formData: QuickRegisterFormInput,
+  t: QuickRegisterValidationTranslator = frenchValidation,
 ): QuickRegisterFieldErrors {
   const errors: QuickRegisterFieldErrors = {};
 
   if (!formData.email || !formData.email.includes("@")) {
-    errors.email = "Email invalide";
+    errors.email = t("emailInvalid");
   }
   if (!formData.firstName.trim()) {
-    errors.firstName = "Prénom requis";
+    errors.firstName = t("firstNameRequired");
   }
   if (!formData.lastName.trim()) {
-    errors.lastName = "Nom requis";
+    errors.lastName = t("lastNameRequired");
   }
   if (!formData.phone || formData.phone.length < 8) {
-    errors.phone = "Numéro de téléphone invalide";
+    errors.phone = t("phoneInvalid");
   }
   if (formData.services.length === 0) {
-    errors.services = "Sélectionnez au moins un service";
+    errors.services = t("servicesRequired");
   }
 
   return errors;
@@ -49,7 +71,10 @@ export function validateQuickRegisterForm(
 /**
  * Message lisible pour les erreurs d'inscription prospect.
  */
-export function getQuickRegisterErrorMessage(error: unknown): string {
+export function getQuickRegisterErrorMessage(
+  error: unknown,
+  t: QuickRegisterErrorTranslator = frenchError,
+): string {
   const err = error as {
     response?: { data?: { errorCode?: string; message?: string } };
     errorCode?: string;
@@ -58,21 +83,15 @@ export function getQuickRegisterErrorMessage(error: unknown): string {
 
   const errorCode = err?.response?.data?.errorCode || err?.errorCode;
 
-  const errorMessages: Record<string, string> = {
-    EMAIL_ALREADY_EXISTS:
-      "Cette adresse email est déjà enregistrée. Nous vous contacterons bientôt !",
-    VALIDATION_ERROR: "Veuillez vérifier les informations saisies.",
-    NETWORK_ERROR:
-      "Problème de connexion. Vérifiez votre connexion internet.",
+  const errorMessages: Record<string, QuickRegisterErrorKey> = {
+    EMAIL_ALREADY_EXISTS: "emailAlreadyExists",
+    VALIDATION_ERROR: "validationError",
+    NETWORK_ERROR: "networkError",
   };
 
   if (errorCode && errorMessages[errorCode]) {
-    return errorMessages[errorCode];
+    return t(errorMessages[errorCode]);
   }
 
-  return (
-    err?.response?.data?.message ||
-    err?.message ||
-    "Une erreur est survenue. Veuillez réessayer."
-  );
+  return err?.response?.data?.message || err?.message || t("generic");
 }

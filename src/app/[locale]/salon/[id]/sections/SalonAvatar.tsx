@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { salonInitials } from "../theme/salonTheme";
 import { useSalonTheme } from "../theme/SalonThemeProvider";
@@ -22,6 +23,7 @@ export function SalonAvatar({
   ring?: boolean;
   className?: string;
 }) {
+  const t = useTranslations("salon.avatar");
   const theme = useSalonTheme();
   const initials = salonInitials(name) || "?";
   return (
@@ -37,7 +39,7 @@ export function SalonAvatar({
       {theme.logoUrl ? (
         <Image
           src={theme.logoUrl}
-          alt={`Logo ${name}`}
+          alt={t("logoAlt", { name })}
           width={size}
           height={size}
           className="size-full object-cover"

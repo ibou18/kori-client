@@ -3,6 +3,7 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useState, type KeyboardEvent, type MouseEvent } from "react";
 
 interface ServicePhotoLightboxProps {
@@ -10,7 +11,6 @@ interface ServicePhotoLightboxProps {
   onClose: () => void;
   photos: Array<{ url: string; alt?: string }>;
   title: string;
-  isEn: boolean;
 }
 
 /**
@@ -22,7 +22,6 @@ export function ServicePhotoLightbox({
   onClose,
   photos,
   title,
-  isEn,
 }: ServicePhotoLightboxProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={(v) => !v && onClose()}>
@@ -33,7 +32,6 @@ export function ServicePhotoLightbox({
         <LightboxContent
           photos={photos}
           title={title}
-          isEn={isEn}
           onClose={onClose}
         />
       </DialogPrimitive.Portal>
@@ -44,9 +42,9 @@ export function ServicePhotoLightbox({
 function LightboxContent({
   photos,
   title,
-  isEn,
   onClose,
 }: Omit<ServicePhotoLightboxProps, "open">) {
+  const t = useTranslations("salon.lightbox");
   const [index, setIndex] = useState(0);
   const count = photos.length;
   const photo = photos[index];
@@ -95,7 +93,7 @@ function LightboxContent({
           <button
             type="button"
             onClick={() => go(-1)}
-            aria-label={isEn ? "Previous photo" : "Photo précédente"}
+            aria-label={t("previous")}
             className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20 sm:left-4"
           >
             <ChevronLeft className="h-6 w-6" />
@@ -103,7 +101,7 @@ function LightboxContent({
           <button
             type="button"
             onClick={() => go(1)}
-            aria-label={isEn ? "Next photo" : "Photo suivante"}
+            aria-label={t("next")}
             className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20 sm:right-4"
           >
             <ChevronRight className="h-6 w-6" />
@@ -115,7 +113,7 @@ function LightboxContent({
       ) : null}
 
       <DialogPrimitive.Close
-        aria-label={isEn ? "Close" : "Fermer"}
+        aria-label={t("close")}
         className="absolute right-3 top-3 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20 sm:right-4 sm:top-4"
       >
         <X className="h-5 w-5" />

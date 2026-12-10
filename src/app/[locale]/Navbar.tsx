@@ -37,6 +37,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -44,36 +45,38 @@ import { useEffect, useState } from "react";
 import LogoutButton from "../components/LogoutButton";
 
 interface NavItem {
-  name: string;
+  /** Clé du libellé dans `common.nav`. */
+  name: "home" | "professionals" | "support" | "terms" | "myAppointments" | "mySpace";
   /** Chemin sans locale ; peut porter une ancre (« /#pros »). */
   href: string;
   icon: LucideIcon;
 }
 
 const GUEST_NAV: NavItem[] = [
-  { name: "Accueil", href: "/", icon: Home },
-  { name: "Professionnels", href: "/#pros", icon: Sparkles },
-  { name: "Support", href: "/support", icon: LifeBuoy },
-  { name: "Conditions", href: "/terms/privacy-policy", icon: FileText },
+  { name: "home", href: "/", icon: Home },
+  { name: "professionals", href: "/#pros", icon: Sparkles },
+  { name: "support", href: "/support", icon: LifeBuoy },
+  { name: "terms", href: "/terms/privacy-policy", icon: FileText },
 ];
 
 const CLIENT_NAV: NavItem[] = [
-  { name: "Accueil", href: "/", icon: Home },
-  { name: "Mes rendez-vous", href: "/mes-rendez-vous", icon: Calendar },
-  { name: "Support", href: "/support", icon: LifeBuoy },
-  { name: "Conditions", href: "/terms/privacy-policy", icon: FileText },
+  { name: "home", href: "/", icon: Home },
+  { name: "myAppointments", href: "/mes-rendez-vous", icon: Calendar },
+  { name: "support", href: "/support", icon: LifeBuoy },
+  { name: "terms", href: "/terms/privacy-policy", icon: FileText },
 ];
 
 /** Comptes pro arrivant sur une page publique : un seul raccourci vers leur espace. */
 const PRO_NAV: NavItem[] = [
-  { name: "Mon espace", href: "/admin/dashboard", icon: LayoutDashboard },
-  { name: "Support", href: "/support", icon: LifeBuoy },
+  { name: "mySpace", href: "/admin/dashboard", icon: LayoutDashboard },
+  { name: "support", href: "/support", icon: LifeBuoy },
 ];
 
 export default function Navbar({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "";
   const locale = pathname.match(/^\/(fr|en)(?:\/|$)/)?.[1] ?? "fr";
   const { data: session, status }: any = useSession();
+  const t = useTranslations("common.nav");
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -122,7 +125,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
             <Link
               href={homeHref}
               className="flex shrink-0 items-center"
-              aria-label="Korí — accueil"
+              aria-label={t("homeLabel")}
             >
               <Image
                 src={logo}
@@ -136,7 +139,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
 
             {/* Navigation — bureau */}
             <nav
-              aria-label="Navigation principale"
+              aria-label={t("mainNavigation")}
               className="hidden flex-1 items-center gap-1 md:flex"
             >
               {items.map((item) => (
@@ -151,7 +154,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
                   )}
                 >
-                  {item.name}
+                  {t(item.name)}
                 </Link>
               ))}
             </nav>
@@ -183,7 +186,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                   <DropdownMenuContent align="end" sideOffset={8} className="w-60">
                     <DropdownMenuLabel className="font-normal">
                       <p className="truncate text-sm font-semibold">
-                        {fullName || "Compte"}
+                        {fullName || t("account")}
                       </p>
                       {user.email && (
                         <p className="truncate text-xs text-muted-foreground">
@@ -199,7 +202,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                           className="cursor-pointer gap-2"
                         >
                           <Calendar className="h-4 w-4" />
-                          Mes rendez-vous
+                          {t("myAppointments")}
                         </Link>
                       </DropdownMenuItem>
                     ) : (
@@ -209,7 +212,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                           className="cursor-pointer gap-2"
                         >
                           <UserRound className="h-4 w-4" />
-                          Mon compte
+                          {t("myAccount")}
                         </Link>
                       </DropdownMenuItem>
                     )}
@@ -225,7 +228,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                     href={signInHref}
                     className="rounded-full px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
                   >
-                    Se connecter
+                    {t("signIn")}
                   </Link>
                   <Button
                     asChild
@@ -233,7 +236,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                     className="group h-9 rounded-full bg-[#53745D] px-4 text-white hover:bg-[#4A6854]"
                   >
                     <Link href={`/${locale}/inscription`}>
-                      Créer mon salon
+                      {t("createSalon")}
                       <ArrowRight className="ml-1.5 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   </Button>
@@ -245,7 +248,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
             <div className="ml-auto md:hidden">
               <Sheet>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="Ouvrir le menu">
+                  <Button variant="ghost" size="icon" aria-label={t("openMenu")}>
                     <Menu className="size-6" />
                   </Button>
                 </SheetTrigger>
@@ -262,7 +265,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                           </Avatar>
                           <span className="min-w-0">
                             <span className="block truncate text-sm font-semibold">
-                              {fullName || "Compte"}
+                              {fullName || t("account")}
                             </span>
                             <span className="block truncate text-xs font-normal text-muted-foreground">
                               {user.email}
@@ -270,13 +273,13 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                           </span>
                         </span>
                       ) : (
-                        "Menu"
+                        t("menu")
                       )}
                     </SheetTitle>
                   </SheetHeader>
 
                   <nav
-                    aria-label="Navigation principale"
+                    aria-label={t("mainNavigation")}
                     className="flex-1 space-y-1 overflow-y-auto p-3"
                   >
                     {items.map((item) => (
@@ -292,7 +295,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                           )}
                         >
                           <item.icon className="h-4 w-4" />
-                          {item.name}
+                          {t(item.name)}
                         </Link>
                       </SheetClose>
                     ))}
@@ -303,7 +306,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                           className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
                         >
                           <UserRound className="h-4 w-4" />
-                          Mon compte
+                          {t("myAccount")}
                         </Link>
                       </SheetClose>
                     )}
@@ -321,7 +324,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                             className="w-full rounded-full bg-[#53745D] text-white hover:bg-[#4A6854]"
                           >
                             <Link href={`/${locale}/inscription`}>
-                              Créer mon salon
+                              {t("createSalon")}
                             </Link>
                           </Button>
                         </SheetClose>
@@ -331,7 +334,7 @@ export default function Navbar({ children }: { children: React.ReactNode }) {
                             variant="outline"
                             className="w-full rounded-full"
                           >
-                            <Link href={signInHref}>Se connecter</Link>
+                            <Link href={signInHref}>{t("signIn")}</Link>
                           </Button>
                         </SheetClose>
                       </div>

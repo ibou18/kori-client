@@ -16,6 +16,11 @@ import {
 describe("formatSalonPriceDollars", () => {
   it("formats with 2 decimals using fr-CA", () => {
     expect(formatSalonPriceDollars(45.6)).toBe("45,60");
+    expect(formatSalonPriceDollars(45.6, "fr")).toBe("45,60");
+  });
+
+  it("formats with 2 decimals using en-CA", () => {
+    expect(formatSalonPriceDollars(45.6, "en")).toBe("45.60");
   });
 });
 

@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, BadgeCheck, Sparkles, Store } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRef } from "react";
 import { fadeInUp, staggerContainer } from "./animations";
@@ -10,13 +11,15 @@ import { PhoneMockup } from "./PhoneMockup";
 import { StoreBadges } from "./StoreBadges";
 
 const trustItems = [
-  "Confirmation instantanée",
-  "Rappels automatiques",
-  "Paiement sécurisé",
-];
+  "instantConfirmation",
+  "autoReminders",
+  "securePayment",
+] as const;
 
 /** Section hero : promesse client + mise en avant « gratuit pour les pros ». */
 export function LandingHero() {
+  const t = useTranslations("home.hero");
+  const locale = useLocale();
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -56,14 +59,14 @@ export function LandingHero() {
         >
           <motion.div variants={fadeInUp}>
             <Link
-              href="/inscription"
+              href={`/${locale}/inscription`}
               className="group inline-flex items-center gap-2 rounded-full border border-primary/20 bg-white/70 py-1.5 pl-1.5 pr-4 text-sm font-medium text-gray-800 shadow-sm backdrop-blur transition hover:border-primary/40 hover:bg-white"
             >
               <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">
                 <Sparkles className="size-3" />
-                Pros
+                {t("proBadge")}
               </span>
-              100 % gratuit pour les professionnels
+              {t("proPitch")}
               <ArrowRight className="size-4 text-primary transition-transform group-hover:translate-x-0.5" />
             </Link>
           </motion.div>
@@ -72,27 +75,27 @@ export function LandingHero() {
             variants={fadeInUp}
             className="mt-6 text-balance text-5xl font-semibold leading-[1.05] tracking-tight text-gray-900 sm:text-6xl lg:text-7xl"
           >
-            Votre prochain rendez-vous{" "}
-            <span className="relative inline-block text-primary">
-              beauté
-              <motion.span
-                aria-hidden
-                className="absolute -bottom-1 left-0 h-[0.14em] w-full origin-left rounded-full bg-[#D9A441]/70"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ delay: 0.9, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              />
-            </span>{" "}
-            se réserve en 2 minutes.
+            {t.rich("title", {
+              highlight: (chunks) => (
+                <span className="relative inline-block text-primary">
+                  {chunks}
+                  <motion.span
+                    aria-hidden
+                    className="absolute -bottom-1 left-0 h-[0.14em] w-full origin-left rounded-full bg-[#D9A441]/70"
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ delay: 0.9, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                  />
+                </span>
+              ),
+            })}
           </motion.h1>
 
           <motion.p
             variants={fadeInUp}
             className="mx-auto mt-6 max-w-xl text-pretty text-lg text-gray-600 sm:text-xl lg:mx-0"
           >
-            Coiffure, tresses, barbier, manucure, soins : korí réunit les
-            meilleurs pros près de chez vous. Choisissez un créneau, confirmez,
-            c&apos;est réservé.
+            {t("subtitle")}
           </motion.p>
 
           <motion.div
@@ -105,7 +108,7 @@ export function LandingHero() {
               className="h-12 rounded-full px-7 text-base shadow-[0_12px_30px_-10px_rgba(83,116,93,0.7)] transition-transform hover:-translate-y-0.5"
             >
               <a href="#telecharger">
-                Réserver avec l&apos;app
+                {t("bookWithApp")}
                 <ArrowRight className="size-4" />
               </a>
             </Button>
@@ -117,7 +120,7 @@ export function LandingHero() {
             >
               <a href="#pros">
                 <Store className="size-4" />
-                Je suis un professionnel
+                {t("imAPro")}
               </a>
             </Button>
           </motion.div>
@@ -129,14 +132,14 @@ export function LandingHero() {
             {trustItems.map((item) => (
               <li key={item} className="inline-flex items-center gap-1.5">
                 <BadgeCheck className="size-4 text-primary" />
-                {item}
+                {t(`trust.${item}`)}
               </li>
             ))}
           </motion.ul>
 
           <motion.div variants={fadeInUp} className="mt-8">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-gray-500">
-              Disponible sur iOS et Android
+              {t("availableOn")}
             </p>
             <StoreBadges
               size="sm"

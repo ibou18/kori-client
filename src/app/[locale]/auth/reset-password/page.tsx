@@ -5,10 +5,12 @@ import { useGetUsersbyToken } from "@/app/data/hooks";
 import ResetForm from "@/components/reset-form";
 import { AuthCard } from "@/app/components/auth/AuthCard";
 import { AuthShell } from "@/app/components/auth/AuthShell";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 
 export default function ResetPassword() {
+  const t = useTranslations("auth.reset.invalidLink");
   const searchParams = useSearchParams();
   const token: any = searchParams.get("token");
 
@@ -18,15 +20,15 @@ export default function ResetPassword() {
     return (
       <AuthShell>
         <AuthCard
-          eyebrow="Lien invalide"
-          title="Ce lien n'est plus valide."
-          description="Demandez un nouveau lien de réinitialisation depuis la page de connexion."
+          eyebrow={t("eyebrow")}
+          title={t("title")}
+          description={t("description")}
         >
           <Link
             href="/auth/forgot-password"
             className="font-medium text-primary underline-offset-4 hover:underline"
           >
-            Recevoir un nouveau lien
+            {t("cta")}
           </Link>
         </AuthCard>
       </AuthShell>
