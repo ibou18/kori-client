@@ -13,46 +13,53 @@ import Providers from "./components/Providers";
 
 import { LocaleProvider } from "@/lib/LocaleProvider";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { ogLocale } from "@/i18n/seo";
 
 import TanstackWrapperProvider from "@/lib/TanstackWrapperProvider";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: siteConfig.title,
-    template: "%s | korí",
-  },
-  description: siteConfig.description,
-  applicationName: siteConfig.name,
-  keywords: siteConfig.keywords,
-  authors: [{ name: siteConfig.legalName, url: siteConfig.url }],
-  creator: siteConfig.legalName,
-  publisher: siteConfig.legalName,
-  formatDetection: { telephone: false, email: false, address: false },
-  openGraph: buildOpenGraph({
-    title: siteConfig.title,
-    description: siteConfig.description,
-    url: siteConfig.url,
-  }),
-  twitter: buildTwitter({
-    title: siteConfig.title,
-    description: siteConfig.description,
-  }),
-  // Bannière iOS Safari « Ouvrir dans l'app / Obtenir » sur les pages publiques
-  itunes: { appId: siteConfig.appStoreId },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+// Valeurs par défaut du site, dans la langue de la page : une page sans
+// métadonnées propres (connexion, landing…) hérite de ce titre et de cette description.
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = await getTranslations("common.site");
+  const title = t("title");
+  const description = t("description");
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: {
+      default: title,
+      template: "%s | korí",
+    },
+    description,
+    applicationName: siteConfig.name,
+    keywords: siteConfig.keywords,
+    authors: [{ name: siteConfig.legalName, url: siteConfig.url }],
+    creator: siteConfig.legalName,
+    publisher: siteConfig.legalName,
+    formatDetection: { telephone: false, email: false, address: false },
+    openGraph: buildOpenGraph({
+      title,
+      description,
+      url: siteConfig.url,
+      locale: ogLocale(locale),
+    }),
+    twitter: buildTwitter({ title, description }),
+    // Bannière iOS Safari « Ouvrir dans l'app / Obtenir » sur les pages publiques
+    itunes: { appId: siteConfig.appStoreId },
+    robots: {
       index: true,
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
-  },
-};
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#2A3731",

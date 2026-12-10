@@ -56,6 +56,10 @@
       "backHome": "Back to home"
     }
   },
+  "site": {
+    "title": "korí · Online beauty booking, free for professionals",
+    "description": "Book hair, braids, barber, nails and beauty services in 2 minutes with korí. For beauty professionals: calendar, reminders and deposits, no subscription."
+  },
   "phone": {
     "countryCode": "Country code"
   }

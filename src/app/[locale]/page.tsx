@@ -8,27 +8,30 @@ import {
   siteConfig,
 } from "@/config/site";
 import { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
+import { hreflang, localizedAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
   const t = await getTranslations("home.metadata");
   const title = t("title");
   const description = t("description");
   return {
     title: { absolute: `korí · ${title}` },
     description,
-    // Le contenu de la landing n'existe qu'en français : /en pointe vers /fr.
-    alternates: { canonical: "/fr" },
+    alternates: localizedAlternates(locale),
     openGraph: buildOpenGraph({
       title: `korí · ${title}`,
       description,
-      url: absoluteUrl("/fr"),
+      url: absoluteUrl(localizedPath(locale)),
+      locale: ogLocale(locale),
     }),
     twitter: buildTwitter({ title: `korí · ${title}`, description }),
   };
 }
 
 const buildStructuredData = (
+  locale: string,
   description: string,
   faqs: { question: string; answer: string }[],
 ) => [
@@ -50,7 +53,7 @@ const buildStructuredData = (
     "@id": `${siteConfig.url}/#website`,
     name: siteConfig.name,
     url: siteConfig.url,
-    inLanguage: "fr-CA",
+    inLanguage: hreflang(locale),
     publisher: { "@id": `${siteConfig.url}/#organization` },
   },
   {
@@ -76,13 +79,14 @@ const buildStructuredData = (
 ];
 
 export default async function HomePage() {
+  const locale = await getLocale();
   const t = await getTranslations("home");
   // Même langue et mêmes textes que la FAQ affichée (composant Faq).
   const faqs = LANDING_FAQ_KEYS.map((key) => ({
     question: t(`faq.items.${key}.question`),
     answer: t(`faq.items.${key}.answer`),
   }));
-  const structuredData = buildStructuredData(t("metadata.description"), faqs);
+  const structuredData = buildStructuredData(locale, t("metadata.description"), faqs);
 
   return (
     <>

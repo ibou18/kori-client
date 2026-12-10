@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/JsonLd";
+import { hreflang, localizedAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 import {
   absoluteUrl,
   buildOpenGraph,
@@ -123,12 +124,12 @@ export async function generateMetadata({
   const { id, locale } = await params;
   const salon = await fetchPublicSalon(id);
   const t = await getTranslations({ locale, namespace: "salon" });
-  const canonical = `/fr/salon/${id}`;
+  const alternates = localizedAlternates(locale, `/salon/${id}`);
 
   if (!salon) {
     return {
       title: t("metadata.fallbackTitle"),
-      alternates: { canonical },
+      alternates,
     };
   }
 
@@ -138,11 +139,12 @@ export async function generateMetadata({
   return {
     title,
     description,
-    alternates: { canonical },
+    alternates,
     openGraph: buildOpenGraph({
       title,
       description,
-      url: absoluteUrl(canonical),
+      url: absoluteUrl(alternates.canonical),
+      locale: ogLocale(locale),
       ...(image ? { images: [{ url: image, alt: salon.name }] } : {}),
     }),
     twitter: buildTwitter({ title, description, ...(image ? { image } : {}) }),
@@ -179,10 +181,12 @@ export default async function SalonLayout({
   const structuredData: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": isHairSalon ? "HairSalon" : "BeautySalon",
+    // @id identifie le salon : stable quelle que soit la langue de la page.
     "@id": absoluteUrl(`/fr/salon/${id}#salon`),
     name: salon.name,
     description,
-    url: absoluteUrl(`/fr/salon/${id}`),
+    url: absoluteUrl(localizedPath(locale, `/salon/${id}`)),
+    inLanguage: hreflang(locale),
     ...(images.length ? { image: images.slice(0, 5) } : {}),
     ...(salon.address
       ? {
@@ -209,7 +213,7 @@ export default async function SalonLayout({
       : {}),
     potentialAction: {
       "@type": "ReserveAction",
-      target: absoluteUrl(`/fr/salon/${id}`),
+      target: absoluteUrl(localizedPath(locale, `/salon/${id}`)),
     },
     isPartOf: { "@id": `${siteConfig.url}/#website` },
   };

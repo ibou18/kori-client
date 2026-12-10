@@ -309,6 +309,10 @@
         "question": "Quels sont les frais de service ?",
         "answer": "Kori perçoit des frais de service calculés en pourcentage du prix de la prestation. Aucune taxe n'est ajoutée à ces frais. Ils couvrent la gestion du système, le support client et la maintenance technique. Le montant exact est affiché avant que vous confirmiez la réservation."
       }
+    },
+    "meta": {
+      "title": "Support",
+      "description": "Contactez l'équipe korí ou trouvez la réponse à vos questions sur la réservation, les paiements et les annulations."
     }
   }
 }

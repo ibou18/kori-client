@@ -56,6 +56,10 @@
       "backHome": "Retour à l'accueil"
     }
   },
+  "site": {
+    "title": "korí · Réservation beauté en ligne, gratuite pour les pros",
+    "description": "Réservez coiffure, tresses, barbier, manucure et soins en 2 minutes avec korí. Pour les professionnels de la beauté : agenda, rappels et acomptes, sans abonnement."
+  },
   "phone": {
     "countryCode": "Indicatif pays"
   }

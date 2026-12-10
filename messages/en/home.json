@@ -309,6 +309,10 @@
         "question": "What are the service fees?",
         "answer": "Kori charges a service fee calculated as a percentage of the service price. No tax is added to this fee. It covers system management, customer support and technical maintenance. The exact amount is shown before you confirm your booking."
       }
+    },
+    "meta": {
+      "title": "Support",
+      "description": "Contact the korí team or find answers to your questions about booking, payments and cancellations."
     }
   }
 }
