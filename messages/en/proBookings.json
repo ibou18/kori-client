@@ -1,1 +1,229 @@
-{}
+{
+  "shared": {
+    "loginRequired": "You need to sign in to access this page.",
+    "notAvailable": "N/A",
+    "atHome": "At home",
+    "atSalon": "At the salon",
+    "client": "Client",
+    "salon": "Salon",
+    "date": "Date",
+    "status": "Status",
+    "filterByStatus": "Filter by status"
+  },
+  "formats": {
+    "shortDate": "YYYY-MM-DD",
+    "mediumDate": "MMM D, YYYY",
+    "dateTime": "MMM D, YYYY [at] HH:mm",
+    "fullDate": "dddd, MMMM D, YYYY"
+  },
+  "list": {
+    "title": "Bookings",
+    "noSalon": "No salon is linked to your account. Bookings can't be loaded.",
+    "deleteUnavailable": "Deleting a booking isn't available yet",
+    "empty": "No bookings found",
+    "columns": {
+      "reference": "Ref.",
+      "type": "Type",
+      "payment": "Payment",
+      "totalAmount": "Total amount",
+      "createdAt": "Created"
+    },
+    "filter": {
+      "all": "All bookings",
+      "draft": "Drafts",
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "inProgress": "In progress",
+      "completed": "Completed",
+      "cancelledByClient": "Cancelled (client)",
+      "cancelledByProvider": "Cancelled (salon)"
+    },
+    "modal": {
+      "title": "Booking details",
+      "description": "Full information about the booking"
+    }
+  },
+  "detail": {
+    "title": "Booking details",
+    "loadError": "Error loading the booking",
+    "notFound": "Booking not found",
+    "backToList": "Back to list",
+    "back": "Back",
+    "pageTitle": "Booking #{reference}",
+    "general": "General information",
+    "serviceType": "Service type",
+    "time": "Time",
+    "duration": "Duration: {minutes} min",
+    "location": "Location",
+    "homeService": "At-home service",
+    "bookingId": "Booking ID",
+    "clientNotes": "Client notes",
+    "salonNotes": "Salon notes",
+    "bookedServices": "Booked services ({count})",
+    "viewProfile": "View profile",
+    "viewSalon": "View salon",
+    "viewClient": "View client",
+    "payment": "Payment",
+    "paymentStatus": "Payment status",
+    "undefinedStatus": "Not set",
+    "subtotal": "Subtotal",
+    "taxes": "Taxes",
+    "total": "Total",
+    "amountPaid": "Amount paid",
+    "paidAt": "Paid on",
+    "paymentIntentId": "Payment Intent ID",
+    "stripeSessionId": "Stripe Session ID",
+    "system": "System information",
+    "createdAt": "Created on",
+    "updatedAt": "Last updated",
+    "serviceAddressId": "Service address ID",
+    "actions": "Actions"
+  },
+  "payments": {
+    "title": "Payments",
+    "noSalon": "No salon is linked to your account. Payments can't be loaded.",
+    "empty": "No payments found",
+    "paid": "Paid: {amount}",
+    "total": "Total: {amount}",
+    "columns": {
+      "amount": "Amount",
+      "booking": "Booking"
+    },
+    "filter": {
+      "all": "All payments",
+      "pending": "Pending",
+      "paid": "Paid",
+      "partiallyPaid": "Partially paid",
+      "refunded": "Refunded",
+      "failed": "Failed"
+    }
+  },
+  "encaissement": {
+    "title": "Online payments",
+    "description": "Receive your clients' deposits and purchases directly in your bank account.",
+    "ownerOnly": "Only the salon owner can set up online payments.",
+    "reopening": "Reopening your payment setup…",
+    "retry": "Try again",
+    "loadError": "We couldn't retrieve the status of your payment account.",
+    "status": {
+      "notStarted": {
+        "title": "Turn on online payments",
+        "text": "Collect deposits when clients book and sell your products on your korí page. The money is paid out automatically to your bank account.",
+        "cta": "Start setup"
+      },
+      "incomplete": {
+        "title": "Your setup isn't finished",
+        "text": "You've started filling out the Stripe form. Pick up where you left off: your answers have been saved.",
+        "cta": "Resume setup"
+      },
+      "actionRequired": {
+        "title": "Stripe needs a bit more information",
+        "text": "To turn on or keep your payments active, provide the information Stripe is asking for.",
+        "cta": "Complete my information"
+      },
+      "inReview": {
+        "title": "Verification in progress",
+        "text": "Stripe is verifying your information. It often takes a few minutes, sometimes up to 2 business days. You'll get an email as soon as your payments are active."
+      },
+      "active": {
+        "title": "Your online payments are active",
+        "text": "Your clients' payments are paid out automatically to your bank account. Check your balance and payouts from your Stripe dashboard."
+      }
+    },
+    "requirements": "{count, plural, one {# item to provide} other {# items to provide}}",
+    "deadline": " · by {date}",
+    "deadlineFormat": "MMMM D, YYYY",
+    "capabilities": {
+      "chargesOn": "Payments active",
+      "chargesPending": "Payments pending",
+      "payoutsOn": "Payouts to your bank active",
+      "payoutsPending": "Payouts to your bank pending"
+    },
+    "openingStripe": "Opening Stripe…",
+    "stripeDashboard": "My Stripe dashboard",
+    "refresh": "Refresh",
+    "redirectNotice": "You'll be redirected to Stripe, korí's payment partner. Your banking details are entered on Stripe: korí never has access to them.",
+    "returnNotice": {
+      "done": "All set: your payment account is active.",
+      "pending": "Welcome back! We're fetching your account status from Stripe…",
+      "other": "Welcome back! Here's where your payment account stands.",
+      "close": "Close"
+    },
+    "steps": {
+      "info": {
+        "title": "Your information",
+        "text": "Identity and bank account, on Stripe's secure form."
+      },
+      "review": {
+        "title": "Verification",
+        "text": "Stripe verifies your information, often within minutes."
+      },
+      "active": {
+        "title": "Payments active",
+        "text": "Deposits and sales paid out automatically to your account."
+      }
+    },
+    "whatYouNeed": {
+      "title": "What you'll need",
+      "duration": "About 5 minutes",
+      "idTitle": "A piece of ID",
+      "idText": "Driver's licence, passport or ID card.",
+      "bankTitle": "Your banking details",
+      "bankText": "Institution, transit and account numbers.",
+      "addressTitle": "Your address and date of birth",
+      "addressText": "Required by financial regulations.",
+      "resume": "You can stop at any time: your answers are saved and you'll pick up right here."
+    },
+    "unlocked": {
+      "depositsOn": "Booking deposits · on",
+      "depositsOff": "Booking deposits · off",
+      "depositsOnText": "Your clients pay a deposit when they book: fewer missed appointments.",
+      "depositsOffText": "Turn them on from your salon page to reduce missed appointments.",
+      "shopTitle": "My shop",
+      "shopText": "Your products can be bought online and picked up at the salon."
+    },
+    "faq": {
+      "whyStripeQ": "Why go through Stripe?",
+      "whyStripeA": "Stripe is korí's payment partner. It collects your clients' payments, verifies your identity as required by regulations, then pays the money out to your bank account. korí never sees your banking details.",
+      "payoutsQ": "When do I get the money?",
+      "payoutsA": "Payouts to your bank account are automatic, based on your Stripe account's payout schedule. You can track your balance and every payout from your Stripe dashboard.",
+      "bankQ": "How do I change my bank account?",
+      "bankA": "From your Stripe dashboard, in the payout accounts section. The “My Stripe dashboard” button appears on this page once your form has been submitted.",
+      "withoutQ": "What if I don't turn on online payments?",
+      "withoutA": "Your clients can still book. You just won't be able to ask for a deposit or sell your products online."
+    },
+    "banner": {
+      "notStarted": {
+        "title": "Turn on online payments",
+        "text": "Booking deposits and product sales, paid directly into your bank account.",
+        "cta": "Turn on"
+      },
+      "incomplete": {
+        "title": "Finish setting up your payments",
+        "text": "Your answers have been saved: only a few steps left.",
+        "cta": "Resume"
+      },
+      "actionRequired": {
+        "title": "Stripe needs some information",
+        "text": "Provide it to turn on or keep your online payments active.",
+        "cta": "Complete"
+      },
+      "inReview": {
+        "title": "Your payments are being verified",
+        "text": "Stripe is verifying your information. You'll get an email as soon as it's active.",
+        "cta": "View"
+      }
+    },
+    "errors": {
+      "salonNotFound": "No salon is linked to your account.",
+      "invalidReturnUrl": "This site address isn't allowed for payment setup. Contact korí support.",
+      "onboardingIncomplete": "First finish setting up your payment account.",
+      "accountNotFound": "No payment account has been set up yet.",
+      "onboardingFallback": "We couldn't open the payment setup. Try again in a moment.",
+      "dashboardFallback": "We couldn't open your Stripe dashboard."
+    }
+  },
+  "stripeRefresh": {
+    "refreshing": "Refreshing..."
+  }
+}

@@ -6,6 +6,7 @@ import {
   startMyStripeOnboardingApi,
 } from "@/app/data/services";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 /**
@@ -37,19 +38,21 @@ export const STRIPE_CONNECT_KEY = "stripe-connect-me";
 /** Chemin de la page, relatif à la locale (ex. `/fr` + ce chemin). */
 export const ENCAISSEMENT_PATH = "/admin/encaissement";
 
-const MESSAGES: Record<string, string> = {
-  SALON_NOT_FOUND: "Aucun salon n'est associé à votre compte.",
-  STRIPE_CONNECT_INVALID_RETURN_URL:
-    "Cette adresse du site n'est pas autorisée pour la configuration des paiements. Contactez le support korí.",
-  STRIPE_ONBOARDING_INCOMPLETE:
-    "Terminez d'abord la configuration de votre compte de paiement.",
-  STRIPE_ACCOUNT_NOT_FOUND: "Aucun compte de paiement n'est encore configuré.",
-};
+type EncaissementTranslator = ReturnType<typeof useTranslations<"proBookings.encaissement">>;
 
-function errorMessage(error: unknown, fallback: string): string {
+/** errorCode serveur → clé de `proBookings.encaissement.errors`. */
+const ERROR_KEYS = {
+  SALON_NOT_FOUND: "salonNotFound",
+  STRIPE_CONNECT_INVALID_RETURN_URL: "invalidReturnUrl",
+  STRIPE_ONBOARDING_INCOMPLETE: "onboardingIncomplete",
+  STRIPE_ACCOUNT_NOT_FOUND: "accountNotFound",
+} as const;
+
+function errorMessage(error: unknown, fallback: string, t: EncaissementTranslator): string {
   const data = (error as { response?: { data?: Record<string, unknown> } })?.response?.data;
   const code = data?.errorCode as string | undefined;
-  return (code && MESSAGES[code]) || fallback;
+  const key = code ? ERROR_KEYS[code as keyof typeof ERROR_KEYS] : undefined;
+  return key ? t(`errors.${key}`) : fallback;
 }
 
 export function useMyStripeAccount(options?: { pollWhilePending?: boolean; enabled?: boolean }) {
@@ -71,6 +74,7 @@ export function useMyStripeAccount(options?: { pollWhilePending?: boolean; enabl
 
 /** Ouvre le formulaire Stripe (crée le compte au premier passage). */
 export function useStartStripeOnboarding(locale: string) {
+  const t = useTranslations("proBookings.encaissement");
   return useMutation({
     mutationFn: async () => {
       const page = `${window.location.origin}/${locale}${ENCAISSEMENT_PATH}`;
@@ -84,15 +88,14 @@ export function useStartStripeOnboarding(locale: string) {
       window.location.assign(url);
     },
     onError: (error) => {
-      toast.error(
-        errorMessage(error, "Impossible d'ouvrir la configuration des paiements. Réessayez dans un instant."),
-      );
+      toast.error(errorMessage(error, t("errors.onboardingFallback"), t));
     },
   });
 }
 
 /** Ouvre le tableau de bord Stripe Express dans un nouvel onglet. */
 export function useOpenStripeDashboard() {
+  const t = useTranslations("proBookings.encaissement");
   return useMutation({
     mutationFn: async () => (await openMyStripeDashboardApi()).data,
     onSuccess: ({ url }) => {
@@ -101,7 +104,7 @@ export function useOpenStripeDashboard() {
       if (!opened) window.location.assign(url);
     },
     onError: (error) => {
-      toast.error(errorMessage(error, "Impossible d'ouvrir votre tableau de bord Stripe."));
+      toast.error(errorMessage(error, t("errors.dashboardFallback"), t));
     },
   });
 }
