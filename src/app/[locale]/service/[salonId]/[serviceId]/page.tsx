@@ -1,5 +1,6 @@
 "use client";
 
+import { siteConfig } from "@/config/site";
 import { computePlatformFeeDollars } from "@/app/[locale]/salon/[id]/components/web-booking/pricing";
 import { formatDollars } from "@/app/[locale]/salon/[id]/shop/format";
 import { calculateTaxesApi, getSalonServiceByIdApi } from "@/app/data/services";
@@ -113,11 +114,10 @@ export default function ServiceSharePage() {
     }
 
     const fallback = setTimeout(() => {
-      if (platform === "ios")
-        window.location.href = process.env.IOS_STORE_URL || "";
+      if (platform === "ios") window.location.href = siteConfig.appStoreUrl;
       else if (platform === "android")
-        window.location.href = process.env.ANDROID_STORE_URL || "";
-      else window.location.href = `/${locale}/download-app`;
+        window.location.href = siteConfig.googlePlayUrl;
+      else window.location.href = `/${locale}#telecharger`;
     }, 2000);
     window.addEventListener("blur", () => clearTimeout(fallback), {
       once: true,
@@ -126,11 +126,10 @@ export default function ServiceSharePage() {
 
   const handleDownload = () => {
     const platform = getUserPlatform();
-    if (platform === "ios")
-      window.location.href = process.env.IOS_STORE_URL || "";
+    if (platform === "ios") window.location.href = siteConfig.appStoreUrl;
     else if (platform === "android")
-      window.location.href = process.env.ANDROID_STORE_URL || "";
-    else window.location.href = `/${locale}/download-app`;
+      window.location.href = siteConfig.googlePlayUrl;
+    else window.location.href = `/${locale}#telecharger`;
   };
 
   const getMinPrice = () => {

@@ -234,56 +234,6 @@
     "rights": "© {year} korí. Tous droits réservés.",
     "madeIn": "Fait avec soin au Canada."
   },
-  "downloadApp": {
-    "title": "Téléchargez korí",
-    "subtitle": "L'application pour vos services du quotidien, transferts d'argent et transport de colis. Rejoignez la communauté korí et simplifiez vos démarches !",
-    "features": {
-      "services": {
-        "title": "Services du quotidien",
-        "description": "Publiez vos besoins ou trouvez un prestataire près de vous"
-      },
-      "transfers": {
-        "title": "Transferts sécurisés",
-        "description": "Envoyez et recevez de l'argent en toute confiance"
-      },
-      "parcels": {
-        "title": "Transport de colis",
-        "description": "Faites livrer vos colis simplement et rapidement"
-      }
-    },
-    "discover": "Découvrez l'Application",
-    "screenshotAlt": "Capture d'écran korí {index}",
-    "readyTitle": "Prêt à commencer ?",
-    "readyText": "Rejoignez des milliers d'utilisateurs qui font confiance à korí pour leurs services, transferts et envois de colis. Téléchargez maintenant et profitez d'une expérience simple et sécurisée !",
-    "openApp": "Ouvrir l’app",
-    "downloadAndroid": "Télécharger pour Android",
-    "downloadIos": "Télécharger pour iOS"
-  },
-  "linkApp": {
-    "title": "Téléchargez AlloGo",
-    "subtitle": "Téléchargez l'application AlloGo pour commencer vos trajets en covoiturage.",
-    "downloadOn": "Télécharger sur",
-    "features": {
-      "fastRides": {
-        "title": "Trajets Rapides",
-        "description": "Trouvez un covoiturage en quelques minutes"
-      },
-      "community": {
-        "title": "Communauté Active",
-        "description": "Rejoignez des milliers de conducteurs et passagers"
-      },
-      "premium": {
-        "title": "Service Premium",
-        "description": "Expérience de covoiturage exceptionnelle"
-      }
-    },
-    "discover": "Découvrez l'Application",
-    "screenshotAlt": "Capture d'écran AlloGo {index}",
-    "readyTitle": "Prêt à commencer ?",
-    "readyText": "Rejoignez des milliers d'utilisateurs qui font confiance à AlloGo pour leurs trajets. Téléchargez maintenant et profitez d'une expérience de covoiturage exceptionnelle !",
-    "downloadAndroid": "Télécharger pour Android",
-    "downloadIos": "Télécharger pour iOS"
-  },
   "support": {
     "title": "Support Kori",
     "tabs": {

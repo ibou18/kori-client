@@ -234,56 +234,6 @@
     "rights": "© {year} korí. All rights reserved.",
     "madeIn": "Made with care in Canada."
   },
-  "downloadApp": {
-    "title": "Download korí",
-    "subtitle": "The app for your everyday services, money transfers and parcel delivery. Join the korí community and make life simpler!",
-    "features": {
-      "services": {
-        "title": "Everyday services",
-        "description": "Post what you need or find a provider near you"
-      },
-      "transfers": {
-        "title": "Secure transfers",
-        "description": "Send and receive money with confidence"
-      },
-      "parcels": {
-        "title": "Parcel delivery",
-        "description": "Get your parcels delivered simply and quickly"
-      }
-    },
-    "discover": "Discover the app",
-    "screenshotAlt": "korí screenshot {index}",
-    "readyTitle": "Ready to get started?",
-    "readyText": "Join thousands of users who trust korí for their services, transfers and parcel deliveries. Download now and enjoy a simple, secure experience!",
-    "openApp": "Open the app",
-    "downloadAndroid": "Download for Android",
-    "downloadIos": "Download for iOS"
-  },
-  "linkApp": {
-    "title": "Download AlloGo",
-    "subtitle": "Download the AlloGo app to start carpooling.",
-    "downloadOn": "Get it on",
-    "features": {
-      "fastRides": {
-        "title": "Fast rides",
-        "description": "Find a carpool in minutes"
-      },
-      "community": {
-        "title": "Active community",
-        "description": "Join thousands of drivers and passengers"
-      },
-      "premium": {
-        "title": "Premium service",
-        "description": "An exceptional carpooling experience"
-      }
-    },
-    "discover": "Discover the app",
-    "screenshotAlt": "AlloGo screenshot {index}",
-    "readyTitle": "Ready to get started?",
-    "readyText": "Join thousands of users who trust AlloGo for their rides. Download now and enjoy an exceptional carpooling experience!",
-    "downloadAndroid": "Download for Android",
-    "downloadIos": "Download for iOS"
-  },
   "support": {
     "title": "Kori Support",
     "tabs": {
