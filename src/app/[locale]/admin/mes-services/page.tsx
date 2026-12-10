@@ -25,7 +25,9 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { intlLocale } from "@/i18n/format";
+import { useRouter } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { getCategoryName, getSalonTypeText } from "./components/serviceForm";
 import {
@@ -33,10 +35,11 @@ import {
   useMesServicesData,
 } from "./components/useMesServicesData";
 
-const formatCad = (dollars: number) =>
-  new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(
-    dollars,
-  );
+const formatCad = (dollars: number, locale: string) =>
+  new Intl.NumberFormat(intlLocale(locale), {
+    style: "currency",
+    currency: "CAD",
+  }).format(dollars);
 
 const formatDuration = (minutes: number) => {
   if (minutes < 60) return `${minutes} min`;
@@ -47,6 +50,9 @@ const formatDuration = (minutes: number) => {
 
 export default function MesServicesPage() {
   const router = useRouter();
+  const locale = useLocale();
+  const tServices = useTranslations("proServices");
+  const t = useTranslations("proServices.list");
   const { salonId, salonTypes, services, isLoadingServices } =
     useMesServicesData();
 
@@ -74,7 +80,7 @@ export default function MesServicesPage() {
   const sections = useMemo(() => {
     const map = salonTypes.map((type) => ({
       type,
-      name: getSalonTypeText(type),
+      name: getSalonTypeText(type, tServices),
       services: [] as SalonServiceItem[],
     }));
     filtered.forEach((service) => {
@@ -83,7 +89,7 @@ export default function MesServicesPage() {
       else if (map.length) map[0].services.push(service);
     });
     return map;
-  }, [salonTypes, filtered]);
+  }, [salonTypes, filtered, tServices]);
 
   const openCreate = (salonType: string) =>
     router.push(`/admin/mes-services/new?salonType=${salonType}`);
@@ -96,22 +102,22 @@ export default function MesServicesPage() {
 
   if (!salonId) {
     return (
-      <PageWrapper title="Mes services">
+      <PageWrapper title={t("title")}>
         <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900 text-sm">
-          Aucun salon associé à votre compte.
+          {t("noSalon")}
         </p>
       </PageWrapper>
     );
   }
 
   return (
-    <PageWrapper title="Mes services">
+    <PageWrapper title={t("title")}>
       {/* Toolbar : recherche + filtre actif */}
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <div className="relative w-full max-w-xs">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <Input
-            placeholder="Rechercher un service…"
+            placeholder={t("searchPlaceholder")}
             className="pl-8 text-sm"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -128,7 +134,7 @@ export default function MesServicesPage() {
                   : "text-slate-600 hover:bg-slate-50"
               }`}
             >
-              {f === "all" ? "Tous" : f === "active" ? "Actifs" : "Inactifs"}
+              {t(`filters.${f}`)}
             </button>
           ))}
         </div>
@@ -151,22 +157,21 @@ export default function MesServicesPage() {
                   variant="secondary"
                   className="bg-[#F0F4F1] text-[#53745D]"
                 >
-                  {section.services.length} service
-                  {section.services.length !== 1 ? "s" : ""}
+                  {t("serviceCount", { count: section.services.length })}
                 </Badge>
               </div>
 
               {section.services.length === 0 ? (
                 <div className="flex flex-col items-start gap-3 rounded-xl border border-slate-200 bg-white p-6">
                   <p className="text-sm text-slate-500">
-                    Aucun service dans cette catégorie.
+                    {t("emptySection")}
                   </p>
                   <Button
                     onClick={() => openCreate(section.type)}
                     className="gap-2 bg-[#53745D] hover:bg-[#3a5a47] text-white"
                   >
                     <Plus className="h-4 w-4" />
-                    Ajouter un service
+                    {t("addService")}
                   </Button>
                 </div>
               ) : (
@@ -229,7 +234,7 @@ export default function MesServicesPage() {
                                   </Badge>
                                 )}
                                 {!service.isActive && (
-                                  <Badge variant="secondary">Inactif</Badge>
+                                  <Badge variant="secondary">{t("inactive")}</Badge>
                                 )}
                               </div>
                               {service.description && (
@@ -247,8 +252,8 @@ export default function MesServicesPage() {
                                 {minPrice !== null && maxPrice !== null && (
                                   <span className="font-medium text-[#53745D]">
                                     {minPrice === maxPrice
-                                      ? formatCad(minPrice)
-                                      : `${formatCad(minPrice)} – ${formatCad(maxPrice)}`}
+                                      ? formatCad(minPrice, locale)
+                                      : `${formatCad(minPrice, locale)} – ${formatCad(maxPrice, locale)}`}
                                   </span>
                                 )}
                               </div>
@@ -259,7 +264,7 @@ export default function MesServicesPage() {
                                   variant="ghost"
                                   size="icon"
                                   className="h-8 w-8 text-[#53745D] hover:bg-[#F0F4F1]"
-                                  title="Réactiver"
+                                  title={t("reactivate")}
                                   onClick={() =>
                                     reactivateService({
                                       salonId,
@@ -300,7 +305,7 @@ export default function MesServicesPage() {
                     className="gap-2 border-[#53745D]/40 text-[#53745D] hover:bg-[#F0F4F1]"
                   >
                     <Plus className="h-4 w-4" />
-                    Ajouter un service
+                    {t("addService")}
                   </Button>
                 </div>
               )}
@@ -316,15 +321,12 @@ export default function MesServicesPage() {
       >
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Supprimer ce service ?</DialogTitle>
+            <DialogTitle>{t("deleteDialog.title")}</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-slate-600">
-            Cette action est irréversible. Les réservations existantes ne seront
-            pas affectées.
-          </p>
+          <p className="text-sm text-slate-600">{t("deleteDialog.body")}</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteConfirm(null)}>
-              Annuler
+              {t("deleteDialog.cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -339,7 +341,7 @@ export default function MesServicesPage() {
               }}
             >
               {deleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Supprimer
+              {t("deleteDialog.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

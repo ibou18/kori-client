@@ -11,34 +11,61 @@ import {
   uploadProductPhotoApi,
 } from "@/app/data/services";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { photoErrorsMessage } from "./productForm";
+import { photoErrorsMessage, type ShopTranslator } from "./productForm";
 import type { AdminProduct, AdminProductOrder, ProductPayload } from "./types";
 
 const PRODUCTS_KEY = "admin-salon-products";
 const ORDERS_KEY = "admin-salon-product-orders";
 
-const MESSAGES: Record<string, string> = {
-  PRODUCT_INVALID_PRICE: "Prix invalide : indiquez un montant supérieur à 0.",
-  PRODUCT_INVALID_STOCK: "Stock invalide : nombre entier positif.",
-  PRODUCT_INVALID_SERVICES: "Une des prestations choisies n'appartient pas à votre salon.",
-  PRODUCT_PHOTO_TOO_LARGE: "Photo trop lourde (5 Mo maximum).",
-  PRODUCT_PHOTO_INVALID_TYPE: "Format non accepté : PNG, JPG ou WebP.",
-  PRODUCT_PHOTO_LIMIT_REACHED: "6 photos maximum par produit.",
-  PRODUCT_ORDER_INVALID_STATUS: "Action impossible : la commande a changé de statut. Rechargez la page.",
-  PRODUCT_ORDER_NOT_CANCELLABLE: "Commande déjà remise au client : elle ne peut plus être annulée ici.",
-  SALON_UPDATE_FORBIDDEN: "Seul le propriétaire du salon peut gérer la boutique.",
+/** errorCode serveur → clé `proShop.errors.*`. */
+const ERROR_KEYS = {
+  PRODUCT_INVALID_PRICE: "invalidPrice",
+  PRODUCT_INVALID_STOCK: "invalidStock",
+  PRODUCT_INVALID_SERVICES: "invalidServices",
+  PRODUCT_PHOTO_TOO_LARGE: "photoTooLarge",
+  PRODUCT_PHOTO_INVALID_TYPE: "photoInvalidType",
+  PRODUCT_PHOTO_LIMIT_REACHED: "photoLimitReached",
+  PRODUCT_ORDER_INVALID_STATUS: "orderInvalidStatus",
+  PRODUCT_ORDER_NOT_CANCELLABLE: "orderNotCancellable",
+  SALON_UPDATE_FORBIDDEN: "salonUpdateForbidden",
+} as const;
+type ErrorKey = (typeof ERROR_KEYS)[keyof typeof ERROR_KEYS];
+
+/** Repli français quand aucun traducteur n'est fourni (appels existants). */
+const FR_MESSAGES: Record<ErrorKey, string> = {
+  invalidPrice: "Prix invalide : indiquez un montant supérieur à 0.",
+  invalidStock: "Stock invalide : nombre entier positif.",
+  invalidServices: "Une des prestations choisies n'appartient pas à votre salon.",
+  photoTooLarge: "Photo trop lourde (5 Mo maximum).",
+  photoInvalidType: "Format non accepté : PNG, JPG ou WebP.",
+  photoLimitReached: "6 photos maximum par produit.",
+  orderInvalidStatus: "Action impossible : la commande a changé de statut. Rechargez la page.",
+  orderNotCancellable: "Commande déjà remise au client : elle ne peut plus être annulée ici.",
+  salonUpdateForbidden: "Seul le propriétaire du salon peut gérer la boutique.",
 };
 
-/** Erreur axios brute ou enrichie par handleError → message pour le pro. */
-export function adminErrorMessage(error: unknown, fallback = "Une erreur est survenue. Réessayez."): string {
+/**
+ * Erreur axios brute ou enrichie par handleError → message pour le pro.
+ * `t` (namespace `proShop`) est facultatif : sans lui, messages en français.
+ * Le `message` renvoyé par le serveur, lui, n'est pas traduit.
+ */
+export function adminErrorMessage(error: unknown, fallback?: string, t?: ShopTranslator): string {
   const e = error as {
     response?: { data?: Record<string, unknown> };
     errorDetails?: { responseData?: Record<string, unknown> };
   };
   const data = e?.errorDetails?.responseData ?? e?.response?.data;
   const code = data?.errorCode as string | undefined;
-  return (code && MESSAGES[code]) || (data?.message as string | undefined) || fallback;
+  const key = code && Object.prototype.hasOwnProperty.call(ERROR_KEYS, code) ? ERROR_KEYS[code as keyof typeof ERROR_KEYS] : undefined;
+  const known = key ? (t ? t(`errors.${key}` as const) : FR_MESSAGES[key]) : undefined;
+  return (
+    known ||
+    (data?.message as string | undefined) ||
+    fallback ||
+    (t ? t("errors.generic") : "Une erreur est survenue. Réessayez.")
+  );
 }
 
 export function useAdminProducts(salonId: string) {
@@ -63,11 +90,12 @@ export function useAdminProductOrders(salonId: string, status?: string) {
 
 export function useProductMutations(salonId: string) {
   const queryClient = useQueryClient();
+  const t = useTranslations("proShop");
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: [PRODUCTS_KEY, salonId] });
     queryClient.invalidateQueries({ queryKey: ["salon-products", salonId] });
   };
-  const onError = (error: unknown) => toast.error(adminErrorMessage(error));
+  const onError = (error: unknown) => toast.error(adminErrorMessage(error, undefined, t));
 
   return {
     // Produit et photos en un seul envoi : produit refusé → aucune photo envoyée ;
@@ -77,9 +105,9 @@ export function useProductMutations(salonId: string) {
         createProductApi(salonId, data, files),
       onSuccess: (res) => {
         refresh();
-        const warning = photoErrorsMessage(res.data?.photoErrors ?? []);
+        const warning = photoErrorsMessage(res.data?.photoErrors ?? [], t);
         if (warning) toast.warning(warning, { duration: 8000 });
-        else toast.success("Produit ajouté");
+        else toast.success(t("toasts.productAdded"));
       },
       onError,
     }),
@@ -88,9 +116,9 @@ export function useProductMutations(salonId: string) {
         updateProductApi(id, data, files),
       onSuccess: (res) => {
         refresh();
-        const warning = photoErrorsMessage(res.data?.photoErrors ?? []);
+        const warning = photoErrorsMessage(res.data?.photoErrors ?? [], t);
         if (warning) toast.warning(warning, { duration: 8000 });
-        else toast.success("Produit enregistré");
+        else toast.success(t("toasts.productSaved"));
       },
       onError,
     }),
@@ -100,8 +128,8 @@ export function useProductMutations(salonId: string) {
         refresh();
         toast.success(
           res.data?.deactivated
-            ? "Produit déjà commandé : il est retiré de la vente (l'historique est conservé)."
-            : "Produit supprimé",
+            ? t("toasts.productDeactivated")
+            : t("toasts.productDeleted"),
         );
       },
       onError,
@@ -121,6 +149,7 @@ export function useProductMutations(salonId: string) {
 
 export function useOrderAction(salonId: string) {
   const queryClient = useQueryClient();
+  const t = useTranslations("proShop");
   return useMutation({
     mutationFn: ({ id, action }: { id: string; action: "ready" | "picked-up" | "cancel" }) =>
       updateProductOrderStatusApi(id, action),
@@ -129,12 +158,12 @@ export function useOrderAction(salonId: string) {
       queryClient.invalidateQueries({ queryKey: [PRODUCTS_KEY, salonId] });
       toast.success(
         action === "ready"
-          ? "Commande marquée prête : le client peut venir la chercher"
+          ? t("toasts.orderReady")
           : action === "picked-up"
-            ? "Commande remise au client"
-            : "Commande annulée, le client est remboursé en entier",
+            ? t("toasts.orderPickedUp")
+            : t("toasts.orderCancelled"),
       );
     },
-    onError: (error) => toast.error(adminErrorMessage(error)),
+    onError: (error) => toast.error(adminErrorMessage(error, undefined, t)),
   });
 }

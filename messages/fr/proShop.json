@@ -1,1 +1,157 @@
-{}
+{
+  "page": {
+    "title": "Ma boutique",
+    "noSalon": "Aucun salon associé à votre compte.",
+    "description": "Vendez vos produits sur votre page korí : vos clients les paient en ligne et les récupèrent au salon.",
+    "viewShop": "Voir ma boutique",
+    "addProduct": "Ajouter un produit",
+    "notVisible": {
+      "title": "Votre boutique n'est pas encore visible par vos clients",
+      "body": "Les produits sont payés en ligne et versés sur votre compte : activez d'abord l'encaissement en ligne. Vous pouvez déjà préparer votre catalogue ici.",
+      "cta": "Configurer l'encaissement en ligne →"
+    },
+    "tabs": {
+      "products": "Produits ({count})",
+      "orders": "Commandes"
+    },
+    "empty": {
+      "title": "Aucun produit pour le moment",
+      "body": "Shampoing, huile, bonnet en satin… ajoutez les produits que vous utilisez au salon."
+    },
+    "badges": {
+      "inactive": "Retiré de la vente",
+      "outOfStock": "Rupture",
+      "onSale": "En vente",
+      "stock": "Stock : {count}",
+      "noPhoto": "Sans photo"
+    },
+    "editAria": "Modifier {name}",
+    "deleteAria": "Supprimer {name}",
+    "deleteDialog": {
+      "title": "Supprimer « {name} » ?",
+      "description": "S'il a déjà été commandé, il est seulement retiré de la vente : l'historique des commandes est conservé et vous pourrez le remettre en vente.",
+      "cancel": "Annuler",
+      "confirm": "Supprimer"
+    }
+  },
+  "orders": {
+    "status": {
+      "pendingPayment": "En attente de paiement",
+      "paid": "Payée — à préparer",
+      "readyForPickup": "Prête",
+      "pickedUp": "Remise",
+      "cancelled": "Abandonnée",
+      "refunded": "Remboursée"
+    },
+    "filters": {
+      "all": "Toutes",
+      "paid": "À préparer",
+      "readyForPickup": "Prêtes",
+      "pickedUp": "Remises",
+      "refunded": "Remboursées"
+    },
+    "empty": "Aucune commande pour le moment.",
+    "clientFallback": "Client",
+    "withBooking": "Avec le rendez-vous du {date}",
+    "pickup": "Retrait sans rendez-vous · payée le {date}",
+    "clientNote": "Note du client : ",
+    "summary": "Payé {subtotal} · commission korí {commission} · <strong>vous recevez {amount}</strong>",
+    "actions": {
+      "markReady": "Marquer prête",
+      "pickedUp": "Remise au client",
+      "cancelRefund": "Annuler et rembourser"
+    },
+    "cancelDialog": {
+      "title": "Annuler cette commande ?",
+      "description": "Le client est remboursé en entier ({amount}) et le stock est recrédité. Cette action est définitive.",
+      "bookingNotCancelled": "Le rendez-vous associé n'est pas annulé.",
+      "keep": "Garder la commande",
+      "confirm": "Annuler et rembourser"
+    }
+  },
+  "form": {
+    "titleEdit": "Modifier le produit",
+    "titleCreate": "Nouveau produit",
+    "description": "Prix toutes taxes comprises : c'est le montant payé par le client. korí retient sa commission sur chaque vente.",
+    "name": {
+      "label": "Nom du produit",
+      "placeholder": "Huile fortifiante cuir chevelu"
+    },
+    "price": {
+      "label": "Prix (TTC, $)",
+      "placeholder": "24,00"
+    },
+    "size": {
+      "label": "Format",
+      "hint": "Ex. 30 ml, 250 g"
+    },
+    "category": {
+      "label": "Catégorie",
+      "hint": "Ex. Soin du cuir chevelu, Accessoire"
+    },
+    "descriptionField": {
+      "label": "Description"
+    },
+    "tip": {
+      "label": "Votre conseil",
+      "hint": "Affiché sur la fiche produit : « Le conseil de … »",
+      "placeholder": "Quelques gouttes sur les raies, deux fois par semaine"
+    },
+    "stock": {
+      "track": "Suivre le stock",
+      "label": "Quantité en stock",
+      "untracked": "Stock non suivi : le produit reste toujours disponible. Activez le suivi pour qu'il passe en rupture automatiquement."
+    },
+    "services": {
+      "legend": "Proposé avec les prestations",
+      "hint": "Suggéré au client pendant la réservation de ces prestations (« Souvent pris avec … »)."
+    },
+    "isActive": "En vente sur ma page",
+    "photos": {
+      "title": "Photos",
+      "main": "Photo principale",
+      "delete": "Supprimer la photo",
+      "sending": "Envoi…",
+      "toSave": "À enregistrer",
+      "removePending": "Retirer cette photo",
+      "add": "Ajouter des photos",
+      "hint": "PNG, JPG ou WebP, 5 Mo maximum, {max} photos au plus. La première est la photo principale. Les nouvelles photos sont envoyées avec le produit quand vous enregistrez.",
+      "limit": "{max} photos maximum par produit."
+    },
+    "cancel": "Annuler",
+    "savingWithPhotos": "Enregistrement et envoi de {count, plural, =1 {# photo} other {# photos}}…",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer",
+    "create": "Créer le produit"
+  },
+  "validation": {
+    "nameRequired": "Le nom est requis.",
+    "priceInvalid": "Prix invalide (ex. 24,00).",
+    "stockInvalid": "Indiquez un nombre entier (0 ou plus).",
+    "photoType": "« {name} » : format non accepté (PNG, JPG ou WebP).",
+    "photoSize": "« {name} » : 5 Mo maximum.",
+    "photoErrorsOne": "Produit enregistré, mais une photo n'a pas pu être ajoutée : {detail}.",
+    "photoErrorsMany": "Produit enregistré, mais {count} photos n'ont pas pu être ajoutées : {detail}."
+  },
+  "toasts": {
+    "productAdded": "Produit ajouté",
+    "productSaved": "Produit enregistré",
+    "productDeactivated": "Produit déjà commandé : il est retiré de la vente (l'historique est conservé).",
+    "productDeleted": "Produit supprimé",
+    "orderReady": "Commande marquée prête : le client peut venir la chercher",
+    "orderPickedUp": "Commande remise au client",
+    "orderCancelled": "Commande annulée, le client est remboursé en entier"
+  },
+  "errors": {
+    "generic": "Une erreur est survenue. Réessayez.",
+    "invalidPrice": "Prix invalide : indiquez un montant supérieur à 0.",
+    "invalidStock": "Stock invalide : nombre entier positif.",
+    "invalidServices": "Une des prestations choisies n'appartient pas à votre salon.",
+    "photoTooLarge": "Photo trop lourde (5 Mo maximum).",
+    "photoInvalidType": "Format non accepté : PNG, JPG ou WebP.",
+    "photoLimitReached": "6 photos maximum par produit.",
+    "orderInvalidStatus": "Action impossible : la commande a changé de statut. Rechargez la page.",
+    "orderNotCancellable": "Commande déjà remise au client : elle ne peut plus être annulée ici.",
+    "salonUpdateForbidden": "Seul le propriétaire du salon peut gérer la boutique."
+  }
+}
