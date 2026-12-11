@@ -46,6 +46,12 @@ const nextConfig = {
         pathname: "/**",
       },
       {
+        // Cloudflare R2 (stockage média depuis le blocage du compte AWS, décembre 2026)
+        protocol: "https",
+        hostname: "media.koribeauty.win",
+        pathname: "/**",
+      },
+      {
         protocol: "https",
         hostname: "i.pravatar.cc",
         pathname: "/**",
