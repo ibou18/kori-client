@@ -63,3 +63,19 @@ describe("getQuickRegisterErrorMessage", () => {
     );
   });
 });
+
+describe("translator parameter (i18n)", () => {
+  it("uses the given translators", () => {
+    const t = (key: string) => `en:${key}`;
+    expect(
+      validateQuickRegisterForm(
+        { email: "bad", firstName: "A", lastName: "B", phone: "5145551234", services: ["X"] },
+        t,
+      ),
+    ).toEqual({ email: "en:emailInvalid" });
+    expect(getQuickRegisterErrorMessage({ errorCode: "NETWORK_ERROR" }, t)).toBe(
+      "en:networkError",
+    );
+    expect(getQuickRegisterErrorMessage({}, t)).toBe("en:generic");
+  });
+});

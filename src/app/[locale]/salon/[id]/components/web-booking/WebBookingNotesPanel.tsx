@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useRef, useState } from "react";
 
@@ -43,6 +44,7 @@ export function WebBookingNotesPanel({
   onContinue,
   summary,
 }: WebBookingNotesPanelProps) {
+  const t = useTranslations("booking");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
 
@@ -52,11 +54,11 @@ export function WebBookingNotesPanel({
     e.target.value = "";
     if (!file) return;
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-      setPhotoError("Format accepté : JPEG, PNG ou WebP.");
+      setPhotoError(t("notes.photoFormat"));
       return;
     }
     if (file.size > MAX_PHOTO_BYTES) {
-      setPhotoError("La photo ne doit pas dépasser 5 Mo.");
+      setPhotoError(t("notes.photoTooLarge"));
       return;
     }
     onPhotoSelect(file, URL.createObjectURL(file));
@@ -68,32 +70,32 @@ export function WebBookingNotesPanel({
     <>
       <div className="flex flex-1 flex-col gap-5 px-5 pb-5 pt-2">
         <p className="text-sm text-site-fg-2">
-          Aidez {salonName} à préparer votre rendez-vous. Cette étape est facultative.
+          {t("notes.intro", { salon: salonName })}
         </p>
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="wb-client-notes" className="text-[15px] font-semibold">
-            Note pour la prestataire
+            {t("notes.noteLabel")}
           </label>
           <textarea
             id="wb-client-notes"
             value={clientNotes}
             onChange={(e) => onClientNotesChange(e.target.value)}
-            placeholder="Ex. : j'aimerais les tresses jusqu'au bas du dos, avec quelques perles dorées. Cuir chevelu sensible."
+            placeholder={t("notes.notePlaceholder")}
             maxLength={MAX_NOTES_LENGTH}
             rows={5}
             aria-describedby="wb-notes-count"
             className="w-full resize-none rounded-xl border border-site-border-strong bg-site-bg px-3.5 py-3 text-[15px] text-site-fg placeholder:text-site-muted focus:border-site-accent focus:outline-none focus:ring-2 focus:ring-site-accent/20"
           />
           <p id="wb-notes-count" className="self-end text-xs tabular-nums text-site-muted">
-            {clientNotes.length}/{MAX_NOTES_LENGTH} caractères
+            {t("notes.charCount", { count: clientNotes.length, max: MAX_NOTES_LENGTH })}
           </p>
         </div>
 
         <div className="flex flex-col gap-2.5">
           <div>
-            <p className="text-[15px] font-semibold">Photo de référence</p>
-            <p className="text-[13px] text-site-muted">Montrez le style que vous voulez.</p>
+            <p className="text-[15px] font-semibold">{t("shared.referencePhoto")}</p>
+            <p className="text-[13px] text-site-muted">{t("notes.photoHint")}</p>
           </div>
           {photoError && (
             <p className="rounded-lg border border-site-danger-border bg-site-danger-bg px-3 py-2 text-sm text-site-danger">{photoError}</p>
@@ -108,11 +110,11 @@ export function WebBookingNotesPanel({
           <div className="grid grid-cols-3 gap-2.5">
             {referencePhotoPreview ? (
               <div className="relative aspect-square overflow-hidden rounded-[14px] bg-site-media">
-                <Image src={referencePhotoPreview} alt="Photo de référence" fill unoptimized className="object-cover" />
+                <Image src={referencePhotoPreview} alt={t("shared.referencePhoto")} fill unoptimized className="object-cover" />
                 <button
                   type="button"
                   onClick={onPhotoRemove}
-                  aria-label="Retirer la photo"
+                  aria-label={t("notes.removePhoto")}
                   className="absolute right-1 top-1 grid size-8 place-items-center rounded-full bg-[rgba(17,17,17,0.72)] text-white"
                 >
                   <X className="size-4" />
@@ -125,11 +127,11 @@ export function WebBookingNotesPanel({
                 className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-[14px] border-[1.5px] border-dashed border-site-border-strong bg-site-surface-2 text-[13px] font-semibold text-site-fg transition-colors hover:bg-site-surface"
               >
                 <Camera className="size-6" strokeWidth={1.8} />
-                Ajouter
+                {t("shared.add")}
               </button>
             )}
           </div>
-          <p className="text-xs text-site-muted">Seule {salonName} verra votre photo.</p>
+          <p className="text-xs text-site-muted">{t("notes.photoPrivacy", { salon: salonName })}</p>
         </div>
       </div>
 
@@ -137,12 +139,12 @@ export function WebBookingNotesPanel({
         summary={summary}
         secondary={
           hasContent ? null : (
-            <WebBookingSecondaryAction onClick={onContinue}>Passer cette étape</WebBookingSecondaryAction>
+            <WebBookingSecondaryAction onClick={onContinue}>{t("notes.skip")}</WebBookingSecondaryAction>
           )
         }
       >
         <WebBookingCta type="button" onClick={onContinue}>
-          {hasContent ? "Continuer vers le paiement" : "Continuer sans note"}
+          {t(hasContent ? "notes.continueToPay" : "notes.continueWithoutNote")}
         </WebBookingCta>
       </WebBookingStepActions>
     </>

@@ -1,5 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { useTranslations } from "next-intl";
 import { useState } from "react";
+
+/**
+ * Traducteur du namespace `proServices` (`useTranslations("proServices")`). Facultatif
+ * dans les helpers ci-dessous : sans lui, les libellés restent en français.
+ */
+export type ServicesTranslator = ReturnType<typeof useTranslations<"proServices">>;
 
 // ============================================================================
 // Types — adaptés du flux mobile (kori-mobile/app/services)
@@ -58,11 +65,22 @@ export interface ServiceFormData {
   categoryId?: string; // catégorie pour un service personnalisé
 }
 
+// Libellés français : aussi utilisés comme nom d'option enregistré par défaut
+// (buildOptions), donc donnée serveur — ne pas les traduire ici.
 export const THICKNESS_LABELS: Record<Thickness, string> = {
   SMALL: "Petit",
   MEDIUM: "Moyen",
   LARGE: "Gros",
 };
+
+const THICKNESS_KEYS = { SMALL: "small", MEDIUM: "medium", LARGE: "large" } as const;
+
+/** Libellé affiché d'une épaisseur (traduit si `t` est fourni). */
+export const getThicknessLabel = (
+  thickness: Thickness,
+  t?: ServicesTranslator,
+): string =>
+  t ? t(`thickness.${THICKNESS_KEYS[thickness]}`) : THICKNESS_LABELS[thickness];
 
 export const EMPTY_FORM: ServiceFormData = {
   selectedDefaultService: null,
@@ -230,40 +248,62 @@ export const useServiceForm = (initialData?: Partial<ServiceFormData>) => {
   };
 
   // Validation avec messages d'erreur
-  const validateForm = (): { isValid: boolean; errors: string[] } => {
+  // `t` (namespace proServices) facultatif : sans lui, messages en français.
+  const validateForm = (
+    t?: ServicesTranslator,
+  ): { isValid: boolean; errors: string[] } => {
     const errors: string[] = [];
 
     if (!formData.selectedDefaultService && !formData.group) {
       errors.push(
-        "Veuillez sélectionner un service par défaut ou créer un service personnalisé",
+        t
+          ? t("validation.selectService")
+          : "Veuillez sélectionner un service par défaut ou créer un service personnalisé",
       );
     }
-    if (!formData.name.trim()) errors.push("Le nom du service est requis");
+    if (!formData.name.trim())
+      errors.push(
+        t ? t("validation.nameRequired") : "Le nom du service est requis",
+      );
     if (formData.options.length === 0)
-      errors.push("Au moins une option de prix est requise");
+      errors.push(
+        t
+          ? t("validation.optionRequired")
+          : "Au moins une option de prix est requise",
+      );
 
     formData.options.forEach((option, index) => {
       const price = parseFloat(option.regularPrice || "0");
       if (option.regularPrice === "" || isNaN(price) || price <= 0) {
         const label = option.thickness
-          ? THICKNESS_LABELS[option.thickness]
-          : `Option ${index + 1}`;
+          ? getThicknessLabel(option.thickness, t)
+          : t
+            ? t("validation.optionLabel", { index: String(index + 1) })
+            : `Option ${index + 1}`;
         errors.push(
-          `Le prix régulier de "${label}" est requis et doit être supérieur à 0`,
+          t
+            ? t("validation.priceRequired", { label })
+            : `Le prix régulier de "${label}" est requis et doit être supérieur à 0`,
         );
       }
     });
 
     const duration = parseFloat(formData.duration || "0");
     if (formData.duration === "" || isNaN(duration) || duration <= 0) {
-      errors.push("La durée est requise et doit être supérieure à 0");
+      errors.push(
+        t
+          ? t("validation.durationRequired")
+          : "La durée est requise et doit être supérieure à 0",
+      );
     }
 
     if (formData.availableLocations?.includes("HOME_ONLY")) {
-      const t = parseFloat(formData.travelFees || "0");
-      if (formData.travelFees === "" || isNaN(t) || t <= 0) {
+      const fees = parseFloat(formData.travelFees || "0");
+      if (formData.travelFees === "" || isNaN(fees) || fees <= 0) {
         errors.push(
-          "Les frais de déplacement sont requis pour un service à domicile",
+          t
+            ? t("validation.travelFeesRequired")
+            : "Les frais de déplacement sont requis pour un service à domicile",
         );
       }
     }
@@ -402,5 +442,23 @@ export const SALON_TYPE_LABELS: Record<string, string> = {
   BODY_CARE: "Soins corporels",
 };
 
-export const getSalonTypeText = (type: string): string =>
-  SALON_TYPE_LABELS[type] ?? type;
+const SALON_TYPE_KEYS = {
+  HAIRDRESSER: "hairdresser",
+  BARBER: "barber",
+  NAIL_SALON: "nailSalon",
+  MAQUILLAGE: "makeup",
+  CILS: "lashes",
+  BODY_CARE: "bodyCare",
+} as const;
+
+/** Libellé d'un type de salon ; traduit si `t` est fourni, sinon français. Type inconnu → tel quel. */
+export const getSalonTypeText = (
+  type: string,
+  t?: ServicesTranslator,
+): string => {
+  if (t && Object.prototype.hasOwnProperty.call(SALON_TYPE_KEYS, type))
+    return t(`salonTypes.${SALON_TYPE_KEYS[type as keyof typeof SALON_TYPE_KEYS]}`);
+  return Object.prototype.hasOwnProperty.call(SALON_TYPE_LABELS, type)
+    ? SALON_TYPE_LABELS[type]
+    : type;
+};

@@ -8,13 +8,16 @@ import {
   useUploadSalonPhoto,
 } from "@/app/data/hooks";
 import { Card, CardContent } from "@/components/ui/card";
+import { useRouter } from "@/i18n/navigation";
 import { AlertCircle, Loader2 } from "lucide-react";
-import { useParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 import { useEffect } from "react";
 
 export default function InviteOwnerPage() {
   const params = useParams();
   const router = useRouter();
+  const t = useTranslations("invite.owner");
   const token = params?.token as string;
 
   const {
@@ -34,7 +37,7 @@ export default function InviteOwnerPage() {
 
   if (isLoadingInvitation) {
     return (
-      <PageWrapper title="Chargement de l'invitation...">
+      <PageWrapper title={t("loading")}>
         <div className="flex items-center justify-center min-h-[400px]">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
@@ -44,7 +47,7 @@ export default function InviteOwnerPage() {
 
   if (invitationError || !invitationData?.data) {
     return (
-      <PageWrapper title="Invitation invalide">
+      <PageWrapper title={t("invalidTitle")}>
         <div className="max-w-2xl mx-auto mt-8">
           <Card className="border-red-200 bg-red-50">
             <CardContent className="pt-6">
@@ -52,18 +55,18 @@ export default function InviteOwnerPage() {
                 <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-red-900 mb-2">
-                    Erreur
+                    {t("errorTitle")}
                   </h3>
                   <p className="text-sm text-red-800">
                     {invitationData?.code === 404
-                      ? "Cette invitation n'existe pas ou a été supprimée."
+                      ? t("notFound")
                       : invitationData?.code === 400 &&
                         invitationData?.errorCode === "INVITATION_EXPIRED"
-                      ? "Cette invitation a expiré. Veuillez contacter l'administrateur pour recevoir une nouvelle invitation."
+                      ? t("expired")
                       : invitationData?.code === 400 &&
                         invitationData?.errorCode === "INVITATION_ALREADY_USED"
-                      ? "Cette invitation a déjà été utilisée."
-                      : "Une erreur est survenue lors du chargement de l'invitation."}
+                      ? t("alreadyUsed")
+                      : t("loadError")}
                   </p>
                 </div>
               </div>
@@ -142,8 +145,8 @@ export default function InviteOwnerPage() {
 
   return (
     <PageWrapper
-      title="Créer votre compte et votre salon"
-      description="Complétez le formulaire pour finaliser votre inscription"
+      title={t("pageTitle")}
+      description={t("pageDescription")}
     >
       <div className="max-w-4xl mx-auto">
         <Card className="border-blue-200 bg-blue-50 mb-6">
@@ -152,14 +155,13 @@ export default function InviteOwnerPage() {
               <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5" />
               <div className="flex-1">
                 <h3 className="text-lg font-semibold text-blue-900 mb-2">
-                  Invitation reçue
+                  {t("receivedTitle")}
                 </h3>
                 <p className="text-sm text-blue-800">
-                  Bonjour {invitation.firstName} {invitation.lastName}, vous
-                  avez été invité(e) à créer votre salon sur korí. Vos
-                  informations ont été préremplies, il ne vous reste plus qu'à
-                  compléter les détails de votre salon et choisir un mot de
-                  passe.
+                  {t("receivedText", {
+                    firstName: invitation.firstName ?? "",
+                    lastName: invitation.lastName ?? "",
+                  })}
                 </p>
               </div>
             </div>

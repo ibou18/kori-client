@@ -6,6 +6,7 @@ import { AlertCircle, CheckCircle2, Loader2, Store } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { formatCents } from "../../shop";
 import { ShopPageCard, ShopPageHeader } from "../../shop/ShopPageHeader";
@@ -41,6 +42,7 @@ export default function ProductOrderConfirmationPage() {
   const locale = (params.locale as string) || "fr";
   const orderId = search.get("commande") ?? "";
   const { salon, theme } = useSalonPublic(salonId);
+  const t = useTranslations("shop.confirmation");
 
   const [timedOut, setTimedOut] = useState(false);
   useEffect(() => {
@@ -68,29 +70,29 @@ export default function ProductOrderConfirmationPage() {
   return (
     <SalonThemeProvider theme={theme} className="-mx-4 -mb-12 -mt-4 min-h-screen lg:-mx-8">
       <ShopPageCard>
-        <ShopPageHeader salonName={salon?.name ?? ""} title={paid ? "Commande confirmée" : "Votre commande"} />
+        <ShopPageHeader salonName={salon?.name ?? ""} title={paid ? t("titleConfirmed") : t("titleOrder")} />
         <div className="flex flex-1 flex-col gap-5 px-5 pb-8 pt-5">
           {!orderId || isError ? (
-            <Status icon={<AlertCircle className="size-6" />} title="Commande introuvable">
-              Si vous venez de payer, vous recevrez une confirmation par email.
+            <Status icon={<AlertCircle className="size-6" />} title={t("notFoundTitle")}>
+              {t("notFoundText")}
             </Status>
           ) : !order || (!paid && !timedOut) ? (
-            <Status icon={<Loader2 className="size-6 animate-spin" />} title="Confirmation du paiement…">
-              Nous attendons la confirmation de Stripe, cela prend quelques secondes.
+            <Status icon={<Loader2 className="size-6 animate-spin" />} title={t("confirmingTitle")}>
+              {t("confirmingText")}
             </Status>
           ) : !paid ? (
-            <Status icon={<AlertCircle className="size-6" />} title="Paiement en cours de vérification">
-              Nous n&apos;avons pas encore reçu la confirmation de Stripe. Si un débit apparaît sur votre compte, votre
-              commande sera confirmée par email.
+            <Status icon={<AlertCircle className="size-6" />} title={t("verifyingTitle")}>
+              {t("verifyingText")}
             </Status>
           ) : (
             <>
-              <Status icon={<CheckCircle2 className="size-6" />} title="C'est payé !">
-                Le salon prépare votre commande. Présentez-vous aux heures d&apos;ouverture pour la récupérer.
+              <Status icon={<CheckCircle2 className="size-6" />} title={t("paidTitle")}>
+                {t("paidText")}
               </Status>
               <div className="flex flex-col gap-2 rounded-2xl border border-site-border p-3">
                 <p className="flex items-center gap-1.5 px-1 text-sm font-semibold">
-                  <Store className="size-4" aria-hidden />À récupérer au salon
+                  <Store className="size-4" aria-hidden />
+                  {t("toPickUp")}
                 </p>
                 {order.items.map((item) => (
                   <div key={item.id} className="flex items-center gap-3">
@@ -102,12 +104,12 @@ export default function ProductOrderConfirmationPage() {
                     <p className="min-w-0 flex-1 truncate text-sm">
                       <strong className="font-semibold">{item.productName}</strong> × {item.quantity}
                     </p>
-                    <span className="rounded-full bg-site-surface-2 px-2.5 py-1 text-xs font-semibold">Payé</span>
+                    <span className="rounded-full bg-site-surface-2 px-2.5 py-1 text-xs font-semibold">{t("paid")}</span>
                   </div>
                 ))}
                 <p className="flex justify-between border-t border-site-border px-1 pt-2 text-sm">
-                  <span>Total payé</span>
-                  <strong className="tabular-nums">{formatCents(order.subtotalCents)}</strong>
+                  <span>{t("totalPaid")}</span>
+                  <strong className="tabular-nums">{formatCents(order.subtotalCents, locale)}</strong>
                 </p>
               </div>
               {formatSalonAddress(salon?.address) && (
@@ -121,7 +123,7 @@ export default function ProductOrderConfirmationPage() {
             href={salonHref}
             className="mt-auto flex h-[52px] items-center justify-center rounded-full border border-site-accent font-semibold text-site-accent"
           >
-            Retour au salon
+            {t("backToSalon")}
           </Link>
         </div>
       </ShopPageCard>

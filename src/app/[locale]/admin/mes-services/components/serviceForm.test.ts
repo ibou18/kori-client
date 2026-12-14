@@ -11,8 +11,13 @@ import {
   formatHours,
   getCategoryName,
   getSalonTypeText,
+  getThicknessLabel,
   type ServiceFormData,
+  type ServicesTranslator,
 } from "./serviceForm";
+
+/** Faux traducteur : renvoie la clé, pour vérifier quel libellé est choisi. */
+const fakeT = ((key: string) => key) as unknown as ServicesTranslator;
 
 /** Fixture minimale d'un service salon (durée en heures côté form) */
 const baseForm = (): ServiceFormData => ({
@@ -112,5 +117,26 @@ describe("getCategoryName / getSalonTypeText", () => {
     expect(getCategoryName({ name: "Barbier" })).toBe("Barbier");
     expect(getSalonTypeText("HAIRDRESSER")).toBe("Coiffure");
     expect(getSalonTypeText("CUSTOM")).toBe("CUSTOM");
+  });
+});
+
+// Libellés traduits quand un traducteur est fourni ; français sinon
+describe("libellés traduits (t fourni)", () => {
+  it("translates salon types and keeps unknown types as-is", () => {
+    expect(getSalonTypeText("HAIRDRESSER", fakeT)).toBe("salonTypes.hairdresser");
+    expect(getSalonTypeText("CILS", fakeT)).toBe("salonTypes.lashes");
+    expect(getSalonTypeText("CUSTOM", fakeT)).toBe("CUSTOM");
+    expect(getSalonTypeText("toString", fakeT)).toBe("toString");
+  });
+  it("translates thickness labels, French by default", () => {
+    expect(getThicknessLabel("SMALL")).toBe("Petit");
+    expect(getThicknessLabel("LARGE", fakeT)).toBe("thickness.large");
+  });
+  it("keeps French thickness names in the payload", () => {
+    const form: ServiceFormData = {
+      ...baseForm(),
+      options: [{ id: "1", name: "", regularPrice: "50", promoPrice: "", thickness: "MEDIUM" }],
+    };
+    expect(buildUpdatePayload(form, "cat-1").options[0].name).toBe("Moyen");
   });
 });

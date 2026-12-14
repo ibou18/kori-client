@@ -8,6 +8,7 @@ import {
   Loader2,
   XCircle,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { BookingProductsRecap } from "./BookingProductsRecap";
@@ -30,19 +31,21 @@ function BookingSuccessActions({
   locale: string;
   salonId: string;
 }) {
+  const t = useTranslations("booking");
   return (
     <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
       <Button asChild variant="default">
-        <Link href={`/${locale}/salon/${salonId}`}>Retour au salon</Link>
+        <Link href={`/${locale}/salon/${salonId}`}>{t("shared.backToSalon")}</Link>
       </Button>
       <Button asChild variant="outline">
-        <Link href={`/${locale}/download-app`}>Télécharger l&apos;app</Link>
+        <Link href={`/${locale}#telecharger`}>{t("success.downloadApp")}</Link>
       </Button>
     </div>
   );
 }
 
 export default function SalonBookingSuccessPage() {
+  const t = useTranslations("booking");
   const params = useParams();
   const searchParams = useSearchParams();
   const locale = (params.locale as string) || "fr";
@@ -76,12 +79,10 @@ export default function SalonBookingSuccessPage() {
               />
             </div>
             <h1 className="text-2xl font-bold text-slate-900">
-              Lien incomplet
+              {t("success.missing.title")}
             </h1>
             <p className="text-slate-600">
-              La référence de paiement est manquante. Si vous venez de payer,
-              vérifiez votre email ou retournez au salon pour le suivi de votre
-              réservation.
+              {t("success.missing.body")}
             </p>
             <BookingSuccessActions locale={locale} salonId={salonId} />
           </>
@@ -96,11 +97,10 @@ export default function SalonBookingSuccessPage() {
               />
             </div>
             <h1 className="text-2xl font-bold text-slate-900">
-              Vérification du paiement…
+              {t("success.checking.title")}
             </h1>
             <p className="text-slate-600">
-              Nous confirmons votre transaction auprès de Stripe. Merci de
-              patienter quelques secondes.
+              {t("success.checking.body")}
             </p>
           </>
         )}
@@ -111,15 +111,13 @@ export default function SalonBookingSuccessPage() {
               <XCircle className="h-16 w-16 text-red-500" aria-hidden />
             </div>
             <h1 className="text-2xl font-bold text-slate-900">
-              Impossible de vérifier le paiement
+              {t("success.readError.title")}
             </h1>
             <p className="text-slate-600">
-              La session de paiement n&apos;a pas pu être lue. Si un débit
-              apparaît sur votre compte, conservez votre preuve et contactez le
-              support. Sinon, vous pouvez réessayer depuis la page du salon.
+              {t("success.readError.body")}
             </p>
             <p className="text-xs text-slate-400 break-all">
-              Référence : {sessionId}
+              {t("success.reference", { id: sessionId })}
             </p>
             <BookingSuccessActions locale={locale} salonId={salonId} />
           </>
@@ -134,11 +132,10 @@ export default function SalonBookingSuccessPage() {
                 <XCircle className="h-16 w-16 text-red-500" aria-hidden />
               </div>
               <h1 className="text-2xl font-bold text-slate-900">
-                Vérification impossible
+                {t("success.incompleteResponse.title")}
               </h1>
               <p className="text-slate-600">
-                La réponse du serveur est incomplète. Réessayez plus tard ou
-                retournez au salon.
+                {t("success.incompleteResponse.body")}
               </p>
               <BookingSuccessActions locale={locale} salonId={salonId} />
             </>
@@ -158,19 +155,17 @@ export default function SalonBookingSuccessPage() {
                 />
               </div>
               <h1 className="text-2xl font-bold text-slate-900">
-                Paiement confirmé
+                {t("success.paid.title")}
               </h1>
               <p className="text-slate-600">
-                Merci ! Votre paiement a bien été enregistré. Vous recevrez une
-                confirmation par email. Vous pouvez aussi suivre vos
-                rendez-vous dans l&apos;application korí.
+                {t("success.paid.body")}
               </p>
               <BookingProductsRecap
                 salonId={salonId}
                 bookingId={(sessionPayload as CheckoutSessionPayload)?.data?.metadata?.bookingId}
               />
               <p className="text-xs text-slate-400 break-all">
-                Référence : {sessionId}
+                {t("success.reference", { id: sessionId })}
               </p>
               <BookingSuccessActions locale={locale} salonId={salonId} />
             </>
@@ -189,16 +184,13 @@ export default function SalonBookingSuccessPage() {
                 />
               </div>
               <h1 className="text-2xl font-bold text-slate-900">
-                Paiement non confirmé
+                {t("success.unpaid.title")}
               </h1>
               <p className="text-slate-600">
-                Stripe n&apos;indique pas de paiement réussi pour cette session.
-                Si vous avez abandonné le formulaire ou si la carte a été
-                refusée, aucun prélèvement ne devrait avoir lieu. Vous pouvez
-                reprendre une réservation depuis la page du salon.
+                {t("success.unpaid.body")}
               </p>
               <p className="text-xs text-slate-400 break-all">
-                Référence : {sessionId}
+                {t("success.reference", { id: sessionId })}
               </p>
               <BookingSuccessActions locale={locale} salonId={salonId} />
             </>
@@ -220,15 +212,13 @@ export default function SalonBookingSuccessPage() {
                 />
               </div>
               <h1 className="text-2xl font-bold text-slate-900">
-                Statut de paiement inattendu
+                {t("success.unexpected.title")}
               </h1>
               <p className="text-slate-600">
-                Le statut retourné ({paymentStatus}) ne permet pas
-                d&apos;afficher une confirmation automatique. En cas de doute,
-                vérifiez vos emails ou contactez le support.
+                {t("success.unexpected.body", { status: paymentStatus })}
               </p>
               <p className="text-xs text-slate-400 break-all">
-                Référence : {sessionId}
+                {t("success.reference", { id: sessionId })}
               </p>
               <BookingSuccessActions locale={locale} salonId={salonId} />
             </>
@@ -247,11 +237,10 @@ export default function SalonBookingSuccessPage() {
                 />
               </div>
               <h1 className="text-2xl font-bold text-slate-900">
-                Données de session incomplètes
+                {t("success.noStatus.title")}
               </h1>
               <p className="text-slate-600">
-                Nous n&apos;avons pas pu lire le statut du paiement. Réessayez
-                plus tard ou retournez au salon.
+                {t("success.noStatus.body")}
               </p>
               <BookingSuccessActions locale={locale} salonId={salonId} />
             </>

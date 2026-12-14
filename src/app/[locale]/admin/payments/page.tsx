@@ -11,10 +11,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { BookingStatusBadge, PaymentStatusBadge } from "@/utils/statusUtils";
+import { dayjsLocale, intlLocale } from "@/i18n/format";
+import { useRouter } from "@/i18n/navigation";
 import dayjs from "dayjs";
 import { ADMIN, EMPLOYEE, OWNER } from "@/shared/constantes";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 interface Payment {
@@ -45,6 +47,11 @@ interface Payment {
 export default function PaymentsPage() {
   const { data: session } = useSession();
   const router = useRouter();
+  const t = useTranslations("proBookings");
+  const tb = useTranslations("booking");
+  const locale = useLocale();
+  const formatDate = (value: string, template: string) =>
+    dayjs(value).locale(dayjsLocale(locale)).format(template);
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const user = session?.user as { role?: string; salonId?: string } | undefined;
@@ -68,17 +75,14 @@ export default function PaymentsPage() {
 
   if (!session) {
     return (
-      <p className="text-center mt-10">
-        Connexion requise pour accéder à cette page!
-      </p>
+      <p className="text-center mt-10">{t("shared.loginRequired")}</p>
     );
   }
 
   if (isSalonPro && !user?.salonId) {
     return (
       <p className="text-center mt-10 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-4 max-w-lg mx-auto">
-        Aucun salon n’est lié à votre compte. Les paiements ne peuvent pas être
-        chargés.
+        {t("payments.noSalon")}
       </p>
     );
   }
@@ -124,7 +128,7 @@ export default function PaymentsPage() {
 
   const formatCurrency = (amount: number) => {
     // Les montants sont déjà en centimes dans la base de données
-    return new Intl.NumberFormat("fr-CA", {
+    return new Intl.NumberFormat(intlLocale(locale), {
       style: "currency",
       currency: "CAD",
     }).format(amount / 100);
@@ -133,7 +137,7 @@ export default function PaymentsPage() {
   const columns = [
     {
       key: "client",
-      header: "Client",
+      header: t("shared.client"),
       render: (payment: Payment) => (
         <div>
           <div className="font-medium">
@@ -145,25 +149,27 @@ export default function PaymentsPage() {
     },
     {
       key: "salon",
-      header: "Salon",
+      header: t("shared.salon"),
       render: (payment: Payment) => (
         <div className="font-medium">
-          {payment.booking?.salon?.name || "N/A"}
+          {payment.booking?.salon?.name || t("shared.notAvailable")}
         </div>
       ),
     },
     {
       key: "amount",
-      header: "Montant",
+      header: t("payments.columns.amount"),
       render: (payment: Payment) => (
         <div>
           {payment.amountPaidByClient !== undefined && (
             <div className="text-xs font-semibold text-[#53745D] mt-1">
-              Payé: {formatCurrency(payment.amountPaidByClient)}
+              {t("payments.paid", {
+                amount: formatCurrency(payment.amountPaidByClient),
+              })}
             </div>
           )}
           <div className="font-medium text-[#53745D]">
-            Total: {formatCurrency(payment.amount)}
+            {t("payments.total", { amount: formatCurrency(payment.amount) })}
           </div>
 
           {/* <div className="text-xs text-gray-500 mt-1">
@@ -179,34 +185,36 @@ export default function PaymentsPage() {
     },
     {
       key: "status",
-      header: "Statut",
+      header: t("shared.status"),
       render: (payment: Payment) => (
-        <PaymentStatusBadge status={payment.status} />
+        <PaymentStatusBadge status={payment.status} t={tb} />
       ),
     },
     {
       key: "bookingStatus",
-      header: "Réservation",
+      header: t("payments.columns.booking"),
       render: (payment: Payment) =>
         payment.booking ? (
-          <BookingStatusBadge status={payment.booking.status} />
+          <BookingStatusBadge status={payment.booking.status} t={tb} />
         ) : (
-          <span className="text-sm text-gray-500">N/A</span>
+          <span className="text-sm text-gray-500">
+            {t("shared.notAvailable")}
+          </span>
         ),
     },
     {
       key: "date",
-      header: "Date",
+      header: t("shared.date"),
       render: (payment: Payment) => (
         <div className="text-sm">
           <div className="font-medium">
             {payment.paidAt
-              ? dayjs(payment.paidAt).format("DD MMM YYYY")
-              : dayjs(payment.createdAt).format("DD MMM YYYY")}
+              ? formatDate(payment.paidAt, t("formats.mediumDate"))
+              : formatDate(payment.createdAt, t("formats.mediumDate"))}
           </div>
           {payment.paidAt && (
             <div className="text-xs text-gray-500">
-              {dayjs(payment.paidAt).format("HH:mm")}
+              {formatDate(payment.paidAt, "HH:mm")}
             </div>
           )}
         </div>
@@ -232,28 +240,30 @@ export default function PaymentsPage() {
   const filterComponent = (
     <Select value={statusFilter} onValueChange={setStatusFilter}>
       <SelectTrigger className="w-[200px]">
-        <SelectValue placeholder="Filtrer par statut" />
+        <SelectValue placeholder={t("shared.filterByStatus")} />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="all">Tous les paiements</SelectItem>
-        <SelectItem value="PENDING">En attente</SelectItem>
-        <SelectItem value="PAID">Payés</SelectItem>
-        <SelectItem value="PARTIALLY_PAID">Partiellement payés</SelectItem>
-        <SelectItem value="REFUNDED">Remboursés</SelectItem>
-        <SelectItem value="FAILED">Échoués</SelectItem>
+        <SelectItem value="all">{t("payments.filter.all")}</SelectItem>
+        <SelectItem value="PENDING">{t("payments.filter.pending")}</SelectItem>
+        <SelectItem value="PAID">{t("payments.filter.paid")}</SelectItem>
+        <SelectItem value="PARTIALLY_PAID">
+          {t("payments.filter.partiallyPaid")}
+        </SelectItem>
+        <SelectItem value="REFUNDED">{t("payments.filter.refunded")}</SelectItem>
+        <SelectItem value="FAILED">{t("payments.filter.failed")}</SelectItem>
       </SelectContent>
     </Select>
   );
 
   return (
     <AdminListLayout
-      title="Paiements"
+      title={t("payments.title")}
       data={filteredData}
       isLoading={isLoading}
       columns={columns}
       searchKeys={["id", "status", "paymentIntentId"]}
       onView={handleView}
-      emptyMessage="Aucun paiement trouvé"
+      emptyMessage={t("payments.empty")}
       filterComponent={filterComponent}
       headerActions={
         <ButtonExport

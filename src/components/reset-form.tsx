@@ -10,9 +10,9 @@ import useUserStore from "@/app/store/useUserStore";
 import { Button } from "@/components/ui/button";
 import { message } from "antd";
 import { AlertCircle, ArrowRight, Loader2, Mail } from "lucide-react";
+import { Link, useRouter } from "@/i18n/navigation";
 import { signOut, useSession } from "next-auth/react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 export default function ResetForm({
@@ -25,6 +25,8 @@ export default function ResetForm({
   const clearUser = useUserStore((state) => state.clearUser);
 
   const router = useRouter();
+  const locale = useLocale();
+  const t = useTranslations("auth");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -39,7 +41,7 @@ export default function ResetForm({
     const resetToken = token || user.token;
 
     if (!resetToken) {
-      setError("Token de réinitialisation manquant");
+      setError(t("reset.missingToken"));
       return;
     }
 
@@ -68,15 +70,15 @@ export default function ResetForm({
 
           // Se déconnecter avec next-auth
           await signOut({
-            callbackUrl: "/",
+            callbackUrl: `/${locale}`,
             redirect: true,
           });
-          message.success("Mot de passe réinitialisé avec succès");
+          message.success(t("reset.success"));
           router.push("/auth/signin");
         },
         onError: () => {
           setLoading(false);
-          setError("Erreur lors de la réinitialisation du mot de passe");
+          setError(t("reset.error"));
         },
       }
     );
@@ -84,9 +86,9 @@ export default function ResetForm({
 
   useEffect(() => {
     if (session) {
-      window.location.replace("/admin/dashboard");
+      window.location.replace(`/${locale}/admin/dashboard`);
     }
-  }, [session]);
+  }, [session, locale]);
 
   const displayName = [user?.firstName, user?.lastName]
     .filter(Boolean)
@@ -95,14 +97,18 @@ export default function ResetForm({
   return (
     <AuthShell>
       <AuthCard
-        eyebrow="Nouveau mot de passe"
-        title={displayName ? `Bonjour ${displayName}.` : "Choisissez un nouveau mot de passe."}
-        description="Renseignez votre nouveau mot de passe. Vous serez ensuite invité à vous reconnecter."
+        eyebrow={t("reset.eyebrow")}
+        title={
+          displayName
+            ? t("reset.greeting", { name: displayName })
+            : t("reset.title")
+        }
+        description={t("reset.description")}
       >
         <form onSubmit={handleSubmit} className="space-y-5">
           <AuthField
             id="email"
-            label="Email"
+            label={t("fields.email")}
             icon={Mail}
             type="email"
             value={user?.email ?? ""}
@@ -111,9 +117,9 @@ export default function ResetForm({
           />
           <PasswordField
             id="password"
-            label="Nouveau mot de passe"
+            label={t("reset.passwordLabel")}
             autoComplete="new-password"
-            placeholder="Minimum 6 caractères"
+            placeholder={t("reset.passwordPlaceholder")}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
@@ -139,11 +145,11 @@ export default function ResetForm({
             {loading ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                Enregistrement…
+                {t("reset.submitting")}
               </>
             ) : (
               <>
-                Enregistrer le mot de passe
+                {t("reset.submit")}
                 <ArrowRight className="size-4" />
               </>
             )}
@@ -151,12 +157,12 @@ export default function ResetForm({
         </form>
 
         <p className="mt-6 text-center text-sm text-gray-600">
-          Pas encore de compte ?{" "}
+          {t("reset.noAccount")}{" "}
           <Link
             href="/inscription"
             className="font-medium text-primary underline-offset-4 hover:underline"
           >
-            Créer mon salon gratuitement
+            {t("reset.createSalon")}
           </Link>
         </p>
       </AuthCard>

@@ -2,16 +2,18 @@
 
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 /** En-tête des pages commande (même style que le parcours de réservation, sans étapes). */
 export function ShopPageHeader({ salonName, title, backHref }: { salonName: string; title: string; backHref?: string }) {
+  const t = useTranslations("shop.pageHeader");
   return (
     <div className="flex shrink-0 flex-col">
       <header className="flex items-center gap-2 px-3 pb-2 pt-3">
         {backHref && (
           <Link
             href={backHref}
-            aria-label="Retour"
+            aria-label={t("back")}
             className="grid size-11 shrink-0 place-items-center rounded-full bg-site-surface text-site-fg transition-colors hover:bg-site-accent-soft"
           >
             <ChevronLeft className="size-5" />

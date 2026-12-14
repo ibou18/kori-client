@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { validateSalonInfoStep } from "@/utils/providerRegisterValidation";
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ProgressIndicator } from "../ProgressIndicator";
@@ -77,6 +78,7 @@ function Section({
   error?: string | false;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("auth.fields");
   return (
     <section
       className={cn(
@@ -89,7 +91,7 @@ function Section({
           {title}
           {optional && (
             <span className="text-sm font-normal text-gray-500">
-              (facultatif)
+              {t("optional")}
             </span>
           )}
         </h3>
@@ -177,6 +179,10 @@ export function SalonInfoStep({
   currentStep,
   totalSteps,
 }: SalonInfoStepProps) {
+  const t = useTranslations("auth.register.salonInfo");
+  const tStep = useTranslations("auth.register.steps");
+  const tOptional = useTranslations("auth.fields");
+  const tv = useTranslations("auth.validation.provider");
   const [attempted, setAttempted] = useState(false);
   const [editingAddress, setEditingAddress] = useState(false);
 
@@ -226,7 +232,9 @@ export function SalonInfoStep({
 
   const handleValidate = () => {
     setAttempted(true);
-    const error = validateSalonInfoStep(formData);
+    const error = validateSalonInfoStep(formData, (key, values) =>
+      tv(key, values),
+    );
     if (error) {
       toast.error(error);
       const firstMissing = !nameDone
@@ -255,7 +263,7 @@ export function SalonInfoStep({
     return (
       <div className="text-center py-12">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-        <p className="mt-4 text-gray-600">Chargement des services...</p>
+        <p className="mt-4 text-gray-600">{t("loading")}</p>
       </div>
     );
   }
@@ -267,33 +275,30 @@ export function SalonInfoStep({
       <ProgressIndicator
         currentStep={currentStep}
         totalSteps={totalSteps}
-        stepTitle="Informations du salon"
+        stepTitle={tStep("salonInfo")}
       />
 
       <div>
         <h2 className="text-2xl font-semibold tracking-tight text-gray-900 md:text-3xl">
-          Parlez-nous de votre salon.
+          {t("title")}
         </h2>
-        <p className="mt-1 text-gray-600">
-          Trois informations suffisent pour créer votre page. Tout reste
-          modifiable ensuite.
-        </p>
+        <p className="mt-1 text-gray-600">{t("subtitle")}</p>
       </div>
 
       {/* 1 — Nom du salon */}
       <div id="section-name">
         <Section
-          title="Nom de votre salon"
-          hint="C'est le nom que vos clientes verront."
-          error={attempted && !nameDone && "Indiquez le nom de votre salon."}
+          title={t("name.title")}
+          hint={t("name.hint")}
+          error={attempted && !nameDone && t("name.error")}
         >
           <Label htmlFor="salonName" className="sr-only">
-            Nom du salon
+            {t("name.label")}
           </Label>
           <Input
               id="salonName"
               type="text"
-              placeholder="Ex. Coiffure Marie"
+              placeholder={t("name.placeholder")}
               value={formData.salonName ?? ""}
               onChange={(e) => updateFormData({ salonName: e.target.value })}
               className={cn(
@@ -307,7 +312,7 @@ export function SalonInfoStep({
               required
             />
           <p className="mt-1.5 text-xs text-gray-500">
-            Indépendante sans enseigne ? Votre prénom suffit.
+            {t("name.help")}
           </p>
         </Section>
       </div>
@@ -315,11 +320,9 @@ export function SalonInfoStep({
       {/* 2 — Prestations */}
       <div id="section-services">
         <Section
-          title="Vos prestations"
-          hint="Choisissez une ou plusieurs catégories."
-          error={
-            attempted && !servicesDone && "Choisissez au moins une prestation."
-          }
+          title={t("services.title")}
+          hint={t("services.hint")}
+          error={attempted && !servicesDone && t("services.error")}
         >
           <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
             {salonTypes.map((service) => {
@@ -364,14 +367,14 @@ export function SalonInfoStep({
       {/* 3 — Adresse */}
       <div id="section-address">
         <Section
-          title="Adresse du salon"
-          hint="Pour apparaître auprès des clientes près de chez vous."
+          title={t("address.title")}
+          hint={t("address.hint")}
           error={
             attempted &&
             !addressDone &&
             (addressPartial
-              ? "Complétez la rue, la ville et le code postal."
-              : "Choisissez votre adresse dans la liste proposée.")
+              ? t("address.errorPartial")
+              : t("address.errorMissing"))
           }
         >
           {showAddressSummary ? (
@@ -390,7 +393,7 @@ export function SalonInfoStep({
                 onClick={() => setEditingAddress(true)}
                 className="shrink-0 text-sm font-medium text-primary underline-offset-4 hover:underline"
               >
-                Modifier
+                {t("address.edit")}
               </button>
             </div>
           ) : (
@@ -398,7 +401,7 @@ export function SalonInfoStep({
               id="address"
               label=""
               variant="prominent"
-              placeholder="Tapez votre adresse…"
+              placeholder={t("address.placeholder")}
               value={address?.formattedAddress || address?.street || ""}
               onAddressSelect={(addressData: AddressData) => {
                 updateFormData({
@@ -421,8 +424,7 @@ export function SalonInfoStep({
 
           {!address && (
             <p className="mt-2 text-xs text-gray-500">
-              Commencez à taper puis choisissez dans la liste : la ville et le
-              code postal se remplissent tout seuls.
+              {t("address.help")}
             </p>
           )}
 
@@ -434,11 +436,11 @@ export function SalonInfoStep({
                 <>
                   <div>
                     <Label htmlFor="street" className="text-sm font-medium text-gray-800">
-                      Numéro et rue *
+                      {t("address.street")}
                     </Label>
                     <Input
                       id="street"
-                      placeholder="123 rue Saint-Denis"
+                      placeholder={t("address.streetPlaceholder")}
                       value={address.street || ""}
                       onChange={(e) => updateAddress({ street: e.target.value })}
                       className={SUB_FIELD}
@@ -448,11 +450,11 @@ export function SalonInfoStep({
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <Label htmlFor="city" className="text-sm font-medium text-gray-800">
-                        Ville *
+                        {t("address.city")}
                       </Label>
                       <Input
                         id="city"
-                        placeholder="Montréal"
+                        placeholder={t("address.cityPlaceholder")}
                         value={address.city || ""}
                         onChange={(e) => updateAddress({ city: e.target.value })}
                         className={SUB_FIELD}
@@ -461,7 +463,7 @@ export function SalonInfoStep({
                     </div>
                     <div>
                       <Label htmlFor="postalCode" className="text-sm font-medium text-gray-800">
-                        Code postal *
+                        {t("address.postalCode")}
                       </Label>
                       <Input
                         id="postalCode"
@@ -478,7 +480,7 @@ export function SalonInfoStep({
                   </div>
                   <div>
                     <Label htmlFor="country" className="text-sm font-medium text-gray-800">
-                      Pays *
+                      {t("address.country")}
                     </Label>
                     <select
                       id="country"
@@ -499,12 +501,14 @@ export function SalonInfoStep({
               )}
               <div>
                 <Label htmlFor="apartment" className="text-sm font-medium text-gray-800">
-                  Appartement, suite, local{" "}
-                  <span className="font-normal text-gray-500">(facultatif)</span>
+                  {t("address.apartment")}{" "}
+                  <span className="font-normal text-gray-500">
+                    {tOptional("optional")}
+                  </span>
                 </Label>
                 <Input
                   id="apartment"
-                  placeholder="Ex. Local 4B"
+                  placeholder={t("address.apartmentPlaceholder")}
                   value={address.apartment || ""}
                   onChange={(e) => updateAddress({ apartment: e.target.value })}
                   className={SUB_FIELD}
@@ -517,7 +521,7 @@ export function SalonInfoStep({
                   onClick={() => setEditingAddress(false)}
                   className="text-sm font-medium text-primary underline-offset-4 hover:underline"
                 >
-                  Valider cette adresse
+                  {t("address.confirm")}
                 </button>
               )}
             </div>
@@ -527,45 +531,40 @@ export function SalonInfoStep({
 
       {/* 4 — Options, pré-réglées sur « non » */}
       <Section
-        title="Vos options"
-        hint="Déjà réglées pour vous. Changez-les si besoin."
+        title={t("options.title")}
+        hint={t("options.hint")}
       >
         <div className="space-y-4">
           <div className="space-y-2">
             <p className="text-sm font-semibold text-gray-900">
-              Proposez-vous des services à domicile ?
+              {t("options.homeServiceQuestion")}
             </p>
             <YesNoChoice
-              name="Services à domicile"
+              name={t("options.homeServiceName")}
               value={formData.extraOffer}
               onChange={(extraOffer) => updateFormData({ extraOffer })}
-              yesLabel="Oui, je me déplace"
-              noLabel="Non, en salon"
+              yesLabel={t("options.homeServiceYes")}
+              noLabel={t("options.homeServiceNo")}
             />
           </div>
 
           <div className="space-y-2">
             <div>
               <p className="text-sm font-semibold text-gray-900">
-                Demander un acompte à la réservation ?
+                {t("options.depositQuestion")}
               </p>
-              <p className="text-xs text-gray-600">
-                Réduit les absences. Activable à tout moment depuis l&apos;app.
-              </p>
+              <p className="text-xs text-gray-600">{t("options.depositHint")}</p>
             </div>
             <YesNoChoice
-              name="Collecte d'acompte"
+              name={t("options.depositName")}
               value={formData.collectDeposit}
               onChange={(collectDeposit) => updateFormData({ collectDeposit })}
-              yesLabel="Oui, je collecte"
-              noLabel="Non, sans acompte"
+              yesLabel={t("options.depositYes")}
+              noLabel={t("options.depositNo")}
             />
             {formData.collectDeposit === "yes" && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-                Pour encaisser les acomptes, vous devrez finaliser la
-                configuration de vos paiements (Stripe Connect) depuis votre
-                espace après l&apos;inscription. En attendant, vous continuerez
-                de recevoir des réservations sans collecte d&apos;acompte.
+                {t("options.depositNotice")}
               </div>
             )}
           </div>
@@ -574,8 +573,8 @@ export function SalonInfoStep({
 
       {/* 5 — Photos, facultatives */}
       <Section
-        title="Photos de votre salon"
-        hint="Un profil avec photos reçoit plus de réservations. Vous pourrez aussi les ajouter depuis l'application."
+        title={t("photos.title")}
+        hint={t("photos.hint")}
         optional
       >
         <input
@@ -592,10 +591,10 @@ export function SalonInfoStep({
         >
           <span>
             <span className="block text-sm font-semibold text-gray-900">
-              Ajouter des photos
+              {t("photos.add")}
             </span>
             <span className="block text-xs text-gray-500">
-              PNG ou JPG, jusqu&apos;à 10 Mo
+              {t("photos.formats")}
             </span>
           </span>
         </label>
@@ -608,14 +607,14 @@ export function SalonInfoStep({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={src}
-                    alt={`Photo du salon ${index + 1}`}
+                    alt={t("photos.alt", { index: index + 1 })}
                     className="w-full h-full object-cover"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => removeImage(index)}
-                  aria-label={`Retirer la photo ${index + 1}`}
+                  aria-label={t("photos.remove", { index: index + 1 })}
                   className="absolute right-1.5 top-1.5 rounded-full bg-black/60 p-1 text-white transition-opacity hover:bg-black/80 md:opacity-0 md:group-hover:opacity-100"
                 >
                   <X className="w-4 h-4" />
@@ -632,16 +631,16 @@ export function SalonInfoStep({
           variant="outline"
           onClick={onPrev}
           className="h-12 rounded-full px-5 text-base"
-          aria-label="Étape précédente"
+          aria-label={t("previousAria")}
         >
           <ChevronLeft className="size-4" />
-          <span className="hidden sm:inline">Précédent</span>
+          <span className="hidden sm:inline">{t("previous")}</span>
         </Button>
         <Button
           onClick={handleValidate}
           className="h-12 flex-1 rounded-full text-base shadow-[0_12px_30px_-10px_rgba(83,116,93,0.7)]"
         >
-          Continuer
+          {t("continue")}
           <ChevronRight className="size-4" />
         </Button>
       </div>

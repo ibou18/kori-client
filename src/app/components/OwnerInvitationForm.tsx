@@ -24,99 +24,119 @@ import { Textarea } from "@/components/ui/textarea";
 import { DAYS, SALON_TYPES } from "@/utils/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Upload, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-const ownerInvitationFormSchema = z
-  .object({
-    firstName: z
-      .string()
-      .min(2, "Le prénom doit contenir au moins 2 caractères"),
-    lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
-    email: z.string().email("Email invalide"),
-    phone: z.string().optional(),
-    indicatif: z.string().optional(),
-    password: z
-      .string()
-      .min(8, "Le mot de passe doit contenir au moins 8 caractères"),
-    confirmPassword: z.string(),
-    salon: z.object({
-      name: z.string().min(1, "Le nom est requis"),
-      description: z.string().optional(),
-      phone: z.string().min(1, "Le téléphone est requis"),
-      email: z.string().email("Email invalide"),
-      salonTypes: z
-        .array(z.string())
-        .min(1, "Au moins un type de salon est requis"),
-      services: z.array(z.string()).optional(),
-      offersHomeService: z.boolean().default(false),
-      address: z.object({
-        street: z.string().min(1, "La rue est requise"),
-        city: z.string().min(1, "La ville est requise"),
-        postalCode: z.string().optional(),
-        country: z.string().min(1, "Le pays est requis"),
-      }),
-      openingHours: z.object({
-        monday: z
-          .object({
-            open: z.string(),
-            close: z.string(),
-          })
-          .nullable()
-          .optional(),
-        tuesday: z
-          .object({
-            open: z.string(),
-            close: z.string(),
-          })
-          .nullable()
-          .optional(),
-        wednesday: z
-          .object({
-            open: z.string(),
-            close: z.string(),
-          })
-          .nullable()
-          .optional(),
-        thursday: z
-          .object({
-            open: z.string(),
-            close: z.string(),
-          })
-          .nullable()
-          .optional(),
-        friday: z
-          .object({
-            open: z.string(),
-            close: z.string(),
-          })
-          .nullable()
-          .optional(),
-        saturday: z
-          .object({
-            open: z.string(),
-            close: z.string(),
-          })
-          .nullable()
-          .optional(),
-        sunday: z
-          .object({
-            open: z.string(),
-            close: z.string(),
-          })
-          .nullable()
-          .optional(),
-      }),
-    }),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Les mots de passe ne correspondent pas",
-    path: ["confirmPassword"],
-  });
+/** Messages de validation : clés `invite.ownerForm.validation.*`. */
+type ValidationMessage = (
+  key:
+    | "firstNameMin"
+    | "lastNameMin"
+    | "emailInvalid"
+    | "passwordMin"
+    | "salonNameRequired"
+    | "phoneRequired"
+    | "salonTypesRequired"
+    | "streetRequired"
+    | "cityRequired"
+    | "countryRequired"
+    | "passwordMismatch",
+) => string;
 
-type OwnerInvitationFormValues = z.infer<typeof ownerInvitationFormSchema>;
+const createOwnerInvitationFormSchema = (m: ValidationMessage) =>
+  z
+    .object({
+      firstName: z
+        .string()
+        .min(2, m("firstNameMin")),
+      lastName: z.string().min(2, m("lastNameMin")),
+      email: z.string().email(m("emailInvalid")),
+      phone: z.string().optional(),
+      indicatif: z.string().optional(),
+      password: z
+        .string()
+        .min(8, m("passwordMin")),
+      confirmPassword: z.string(),
+      salon: z.object({
+        name: z.string().min(1, m("salonNameRequired")),
+        description: z.string().optional(),
+        phone: z.string().min(1, m("phoneRequired")),
+        email: z.string().email(m("emailInvalid")),
+        salonTypes: z
+          .array(z.string())
+          .min(1, m("salonTypesRequired")),
+        services: z.array(z.string()).optional(),
+        offersHomeService: z.boolean().default(false),
+        address: z.object({
+          street: z.string().min(1, m("streetRequired")),
+          city: z.string().min(1, m("cityRequired")),
+          postalCode: z.string().optional(),
+          country: z.string().min(1, m("countryRequired")),
+        }),
+        openingHours: z.object({
+          monday: z
+            .object({
+              open: z.string(),
+              close: z.string(),
+            })
+            .nullable()
+            .optional(),
+          tuesday: z
+            .object({
+              open: z.string(),
+              close: z.string(),
+            })
+            .nullable()
+            .optional(),
+          wednesday: z
+            .object({
+              open: z.string(),
+              close: z.string(),
+            })
+            .nullable()
+            .optional(),
+          thursday: z
+            .object({
+              open: z.string(),
+              close: z.string(),
+            })
+            .nullable()
+            .optional(),
+          friday: z
+            .object({
+              open: z.string(),
+              close: z.string(),
+            })
+            .nullable()
+            .optional(),
+          saturday: z
+            .object({
+              open: z.string(),
+              close: z.string(),
+            })
+            .nullable()
+            .optional(),
+          sunday: z
+            .object({
+              open: z.string(),
+              close: z.string(),
+            })
+            .nullable()
+            .optional(),
+        }),
+      }),
+    })
+    .refine((data) => data.password === data.confirmPassword, {
+      message: m("passwordMismatch"),
+      path: ["confirmPassword"],
+    });
+
+type OwnerInvitationFormValues = z.infer<
+  ReturnType<typeof createOwnerInvitationFormSchema>
+>;
 
 interface OwnerInvitationFormProps {
   invitation: {
@@ -135,6 +155,11 @@ export function OwnerInvitationForm({
   onSubmit,
   isSubmitting = false,
 }: OwnerInvitationFormProps) {
+  const t = useTranslations("invite.ownerForm");
+  const ownerInvitationFormSchema = useMemo(
+    () => createOwnerInvitationFormSchema((key) => t(`validation.${key}`)),
+    [t],
+  );
   useGetServiceCategories();
   const [salonImages, setSalonImages] = useState<
     { file: File; preview: string }[]
@@ -207,7 +232,7 @@ export function OwnerInvitationForm({
         {/* Informations utilisateur préremplies */}
         <Card>
           <CardHeader>
-            <CardTitle>Vos informations</CardTitle>
+            <CardTitle>{t("yourInfo")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -216,9 +241,9 @@ export function OwnerInvitationForm({
                 name="firstName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Prénom *</FormLabel>
+                    <FormLabel>{t("firstName")}</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Prénom" />
+                      <Input {...field} placeholder={t("firstNamePlaceholder")} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -229,9 +254,9 @@ export function OwnerInvitationForm({
                 name="lastName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nom *</FormLabel>
+                    <FormLabel>{t("lastName")}</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Nom" />
+                      <Input {...field} placeholder={t("lastNamePlaceholder")} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -243,12 +268,12 @@ export function OwnerInvitationForm({
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email *</FormLabel>
+                  <FormLabel>{t("email")}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
                       type="email"
-                      placeholder="email@exemple.com"
+                      placeholder={t("emailPlaceholder")}
                     />
                   </FormControl>
                   <FormMessage />
@@ -261,7 +286,7 @@ export function OwnerInvitationForm({
                 name="indicatif"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Indicatif téléphonique</FormLabel>
+                    <FormLabel>{t("dialCode")}</FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="+1" />
                     </FormControl>
@@ -274,7 +299,7 @@ export function OwnerInvitationForm({
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Téléphone</FormLabel>
+                    <FormLabel>{t("phone")}</FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="1234567890" />
                     </FormControl>
@@ -289,7 +314,7 @@ export function OwnerInvitationForm({
         {/* Mot de passe */}
         <Card>
           <CardHeader>
-            <CardTitle>Créer votre mot de passe</CardTitle>
+            <CardTitle>{t("passwordTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <FormField
@@ -297,7 +322,7 @@ export function OwnerInvitationForm({
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Mot de passe *</FormLabel>
+                  <FormLabel>{t("password")}</FormLabel>
                   <FormControl>
                     <Input type="password" {...field} />
                   </FormControl>
@@ -310,7 +335,7 @@ export function OwnerInvitationForm({
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirmer le mot de passe *</FormLabel>
+                  <FormLabel>{t("confirmPassword")}</FormLabel>
                   <FormControl>
                     <Input type="password" {...field} />
                   </FormControl>
@@ -324,7 +349,7 @@ export function OwnerInvitationForm({
         {/* Informations salon */}
         <Card>
           <CardHeader>
-            <CardTitle>Informations du salon</CardTitle>
+            <CardTitle>{t("salonInfo")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <FormField
@@ -332,9 +357,9 @@ export function OwnerInvitationForm({
               name="salon.name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nom du salon *</FormLabel>
+                  <FormLabel>{t("salonName")}</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder="Nom du salon" />
+                    <Input {...field} placeholder={t("salonNamePlaceholder")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -346,11 +371,11 @@ export function OwnerInvitationForm({
               name="salon.description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>{t("description")}</FormLabel>
                   <FormControl>
                     <Textarea
                       {...field}
-                      placeholder="Description du salon"
+                      placeholder={t("descriptionPlaceholder")}
                       rows={4}
                     />
                   </FormControl>
@@ -365,7 +390,7 @@ export function OwnerInvitationForm({
                 name="salon.phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Téléphone du salon *</FormLabel>
+                    <FormLabel>{t("salonPhone")}</FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="+1 (514) 123-4567" />
                     </FormControl>
@@ -379,7 +404,7 @@ export function OwnerInvitationForm({
                 name="salon.email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email du salon *</FormLabel>
+                    <FormLabel>{t("salonEmail")}</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -398,7 +423,7 @@ export function OwnerInvitationForm({
               name="salon.salonTypes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Types de salon *</FormLabel>
+                  <FormLabel>{t("salonTypes")}</FormLabel>
                   <Select
                     onValueChange={(value) => {
                       const current = field.value || [];
@@ -412,13 +437,13 @@ export function OwnerInvitationForm({
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Sélectionnez les types" />
+                        <SelectValue placeholder={t("salonTypesPlaceholder")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {SALON_TYPES.map((type) => (
                         <SelectItem key={type.value} value={type.value}>
-                          {type.label}
+                          {t(`salonTypeLabels.${type.value}`)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -429,7 +454,11 @@ export function OwnerInvitationForm({
                         key={type}
                         className="px-2 py-1 bg-primary/10 text-primary rounded text-sm"
                       >
-                        {SALON_TYPES.find((t) => t.value === type)?.label}
+                        {SALON_TYPES.some((s) => s.value === type)
+                          ? t(
+                              `salonTypeLabels.${type as (typeof SALON_TYPES)[number]["value"]}`,
+                            )
+                          : type}
                       </span>
                     ))}
                   </div>
@@ -443,9 +472,9 @@ export function OwnerInvitationForm({
               name="salon.address.street"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Adresse (rue) *</FormLabel>
+                  <FormLabel>{t("street")}</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder="123 rue Example" />
+                    <Input {...field} placeholder={t("streetPlaceholder")} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -458,9 +487,9 @@ export function OwnerInvitationForm({
                 name="salon.address.city"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Ville *</FormLabel>
+                    <FormLabel>{t("city")}</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Montréal" />
+                      <Input {...field} placeholder={t("cityPlaceholder")} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -472,7 +501,7 @@ export function OwnerInvitationForm({
                 name="salon.address.postalCode"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Code postal</FormLabel>
+                    <FormLabel>{t("postalCode")}</FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="H1A 1A1" />
                     </FormControl>
@@ -486,7 +515,7 @@ export function OwnerInvitationForm({
                 name="salon.address.country"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Pays *</FormLabel>
+                    <FormLabel>{t("country")}</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -503,10 +532,10 @@ export function OwnerInvitationForm({
                 <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                   <div className="space-y-0.5">
                     <FormLabel className="text-base">
-                      Service à domicile
+                      {t("homeService")}
                     </FormLabel>
                     <div className="text-sm text-muted-foreground">
-                      Proposez-vous des services à domicile ?
+                      {t("homeServiceQuestion")}
                     </div>
                   </div>
                   <FormControl>
@@ -524,12 +553,11 @@ export function OwnerInvitationForm({
         {/* Horaires d'ouverture */}
         <Card>
           <CardHeader>
-            <CardTitle>Horaires d'ouverture</CardTitle>
+            <CardTitle>{t("hoursTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground mb-4">
-              Définissez les horaires d'ouverture de votre salon pour chaque
-              jour de la semaine. Vous pourrez les modifier plus tard.
+              {t("hoursText")}
             </p>
             {DAYS.map((day) => {
               const dayValue = form.watch(
@@ -540,7 +568,9 @@ export function OwnerInvitationForm({
               return (
                 <div key={day.key} className="flex items-center gap-4">
                   <div className="w-24">
-                    <label className="text-sm font-medium">{day.label}</label>
+                    <label className="text-sm font-medium">
+                      {t(`days.${day.key}`)}
+                    </label>
                   </div>
                   <div className="flex-1 grid grid-cols-2 gap-2">
                     <FormField
@@ -610,13 +640,11 @@ export function OwnerInvitationForm({
         {/* Photos du salon */}
         <Card>
           <CardHeader>
-            <CardTitle>Photos du salon</CardTitle>
+            <CardTitle>{t("photosTitle")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Ajoutez des photos de votre salon pour le présenter à vos clients.
-              Vous pourrez en ajouter d'autres après la création de votre
-              compte.
+              {t("photosText")}
             </p>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -627,7 +655,7 @@ export function OwnerInvitationForm({
                 >
                   <Image
                     src={image.preview}
-                    alt={`Photo du salon ${index + 1}`}
+                    alt={t("photoAlt", { index: index + 1 })}
                     fill
                     className="object-cover"
                   />
@@ -650,7 +678,7 @@ export function OwnerInvitationForm({
                 >
                   <Upload className="h-8 w-8 text-gray-400 mb-2" />
                   <p className="text-xs text-gray-500 text-center px-2">
-                    Ajouter une photo
+                    {t("addPhoto")}
                   </p>
                 </div>
               )}
@@ -667,8 +695,7 @@ export function OwnerInvitationForm({
 
             {salonImages.length > 0 && (
               <p className="text-xs text-muted-foreground">
-                {salonImages.length} photo(s) sélectionnée(s). Les photos seront
-                uploadées après la création de votre salon.
+                {t("photosSelected", { count: salonImages.length })}
               </p>
             )}
           </CardContent>
@@ -676,9 +703,7 @@ export function OwnerInvitationForm({
 
         <div className="flex justify-end space-x-2">
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting
-              ? "Création en cours..."
-              : "Créer mon compte et mon salon"}
+            {isSubmitting ? t("submitting") : t("submit")}
           </Button>
         </div>
       </form>

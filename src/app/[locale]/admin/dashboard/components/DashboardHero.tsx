@@ -2,8 +2,9 @@
 "use client";
 
 import type { LucideIcon } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { useSession } from "next-auth/react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 export interface HeroHighlight {
   label: string;
@@ -24,9 +25,9 @@ interface DashboardHeroProps {
   actions?: HeroAction[];
 }
 
-const greeting = () => {
+const isEvening = () => {
   const hour = new Date().getHours();
-  return hour >= 18 || hour < 5 ? "Bonsoir" : "Bonjour";
+  return hour >= 18 || hour < 5;
 };
 
 /** Bandeau d'accueil commun aux tableaux de bord pro et admin. */
@@ -37,6 +38,7 @@ export function DashboardHero({
 }: DashboardHeroProps) {
   const { data: session }: any = useSession();
   const firstName = session?.user?.firstName;
+  const t = useTranslations("pro.hero");
 
   return (
     <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#53745D] to-[#34503F] p-6 text-white shadow-sm sm:p-8">
@@ -53,7 +55,7 @@ export function DashboardHero({
       <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            {greeting()}
+            {isEvening() ? t("goodEvening") : t("goodMorning")}
             {firstName ? `, ${firstName}` : ""}
           </h1>
           <p className="mt-1 text-sm text-white/75">{subtitle}</p>

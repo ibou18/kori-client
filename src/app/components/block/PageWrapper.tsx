@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { stripLocale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 import { PlusCircle } from "lucide-react";
 import { usePathname } from "next/navigation";
@@ -30,7 +31,7 @@ export default function PageWrapper({
   const pathname = usePathname() ?? "";
   // Dans le back-office, le fil d'Ariane du header (AdminHeader) situe déjà la page :
   // on n'affiche pas de gros titre en plus. Ailleurs (pages sans ce header), il reste affiché.
-  const titleInHeader = /^\/(fr|en)\/admin(\/|$)/.test(pathname);
+  const titleInHeader = /^\/admin(\/|$)/.test(stripLocale(pathname));
   const showTitle = Boolean(title) && !titleInHeader;
   const hasActions = Boolean(actions || buttonTitle);
   const hasHeader = showTitle || Boolean(description) || hasActions;

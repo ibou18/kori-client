@@ -80,20 +80,22 @@ export interface PublicReview {
   client?: { firstName?: string | null; lastName?: string | null } | null;
 }
 
-export const SALON_TYPE_LABELS: Record<string, string> = {
-  HAIRDRESSER: "Coiffure",
-  BARBER: "Barbier",
-  MANICURIST: "Manucure",
-  NAIL_SALON: "Salon de manucure",
-  SPA: "Spa",
-  BEAUTY: "Institut de beauté",
-  MAQUILLAGE: "Maquillage",
-  CILS: "Cils & sourcils",
-  BODY_CARE: "Soins du corps",
-};
+/** Types de salon traduits (`salon.salonTypes.<TYPE>`) ; un type inconnu s'affiche tel quel. */
+export const SALON_TYPE_KEYS = [
+  "HAIRDRESSER",
+  "BARBER",
+  "MANICURIST",
+  "NAIL_SALON",
+  "SPA",
+  "BEAUTY",
+  "MAQUILLAGE",
+  "CILS",
+  "BODY_CARE",
+] as const;
+export type SalonTypeKey = (typeof SALON_TYPE_KEYS)[number];
 
-export const getSalonTypeLabel = (type: string): string =>
-  SALON_TYPE_LABELS[type] || type;
+export const isKnownSalonType = (type: string): type is SalonTypeKey =>
+  (SALON_TYPE_KEYS as readonly string[]).includes(type);
 
 type AddressLike = {
   street?: string | null;

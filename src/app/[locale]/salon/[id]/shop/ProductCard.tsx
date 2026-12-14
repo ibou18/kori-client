@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { Check, Plus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { formatCents, productMeta } from "./format";
 import type { PublicProduct } from "./types";
 
@@ -27,6 +28,8 @@ export function ProductCard({
   /** Carrousel horizontal de l'onglet Prestations : pas de ligne catégorie. */
   compact?: boolean;
 }) {
+  const t = useTranslations("shop.card");
+  const locale = useLocale();
   const meta = productMeta(product);
   return (
     <div className={cn("flex min-w-0 flex-col gap-1.5", compact && "w-[150px] shrink-0")}>
@@ -44,13 +47,13 @@ export function ProductCard({
       <p className="line-clamp-2 text-sm font-semibold leading-[1.3]">{product.name}</p>
       {!compact && meta && <p className="truncate text-xs text-site-muted">{meta}</p>}
       <div className="mt-auto flex items-center justify-between gap-2">
-        <span className="text-sm font-bold tabular-nums">{formatCents(product.priceCents)}</span>
+        <span className="text-sm font-bold tabular-nums">{formatCents(product.priceCents, locale)}</span>
         <button
           type="button"
           onClick={onToggle}
           aria-pressed={inCart}
           aria-disabled={disabled}
-          aria-label={inCart ? `Retirer ${product.name} du panier` : `Ajouter ${product.name} au panier`}
+          aria-label={inCart ? t("removeAria", { name: product.name }) : t("addAria", { name: product.name })}
           className={cn(
             "flex min-h-9 items-center gap-1 rounded-full border px-3 text-xs font-semibold transition-colors",
             inCart
@@ -59,7 +62,7 @@ export function ProductCard({
           )}
         >
           {inCart ? <Check className="size-3.5" strokeWidth={2.5} /> : <Plus className="size-3.5" strokeWidth={2.5} />}
-          {inCart ? "Ajouté" : "Ajouter"}
+          {inCart ? t("added") : t("add")}
         </button>
       </div>
     </div>

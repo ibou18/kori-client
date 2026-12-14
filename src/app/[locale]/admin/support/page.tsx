@@ -15,9 +15,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Lightbulb, MessageCircle, Send, Video } from "lucide-react";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 export default function Support() {
+  const t = useTranslations("pro.support");
   const [isLoading, setIsLoading] = useState(false);
   const { data: session }: any = useSession();
 
@@ -70,49 +72,48 @@ export default function Support() {
 
   const tips = [
     {
-      title: "Création de facture",
-      content:
-        "Pour créer une facture, commencez par sélectionner un client...",
+      title: t("tips.invoice.title"),
+      content: t("tips.invoice.content"),
       video: "https://youtube.com/watch?v=example1",
     },
     {
-      title: "Gestion des clients",
-      content: "Ajoutez, modifiez ou supprimez vos clients facilement...",
+      title: t("tips.clients.title"),
+      content: t("tips.clients.content"),
       video: "https://youtube.com/watch?v=example2",
     },
     // Ajoutez d'autres astuces ici
   ];
 
   return (
-    <PageWrapper title="Support">
+    <PageWrapper title={t("title")}>
       <div className="max-w-5xl mx-auto space-y-8">
         <Tabs defaultValue="contact" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="contact" className="flex items-center gap-2">
               <MessageCircle className="h-4 w-4" />
-              Nous contacter
+              {t("contactTab")}
             </TabsTrigger>
             <TabsTrigger value="help" className="flex items-center gap-2">
               <Lightbulb className="h-4 w-4" />
-              Aide & Astuces
+              {t("helpTab")}
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="contact">
             <Card>
               <CardHeader>
-                <CardTitle>Contactez-nous</CardTitle>
+                <CardTitle>{t("contactTitle")}</CardTitle>
                 <CardDescription>
-                  Nous sommes là pour vous aider. Envoyez-nous votre message.
+                  {t("contactDescription")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <label className="text-sm font-medium">Nom</label>
+                      <label className="text-sm font-medium">{t("name")}</label>
                       <Input
-                        placeholder="Votre nom"
+                        placeholder={t("namePlaceholder")}
                         name="name"
                         value={mailMessage.name}
                         required
@@ -121,10 +122,10 @@ export default function Support() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-medium">Email</label>
+                      <label className="text-sm font-medium">{t("email")}</label>
                       <Input
                         type="email"
-                        placeholder="Votre email"
+                        placeholder={t("emailPlaceholder")}
                         name="email"
                         readOnly={session}
                         value={mailMessage.email}
@@ -134,18 +135,18 @@ export default function Support() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Sujet</label>
+                    <label className="text-sm font-medium">{t("subject")}</label>
                     <Input
-                      placeholder="Sujet de votre message"
+                      placeholder={t("subjectPlaceholder")}
                       name="subject"
                       value={mailMessage.subject}
                       onChange={handleInputChange}
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Message</label>
+                    <label className="text-sm font-medium">{t("message")}</label>
                     <Textarea
-                      placeholder="Votre message..."
+                      placeholder={t("messagePlaceholder")}
                       name="message"
                       value={mailMessage.message}
                       onChange={handleInputChange}
@@ -154,11 +155,11 @@ export default function Support() {
                   </div>
                   <Button type="submit" className="w-full" disabled={isLoading}>
                     {isLoading ? (
-                      "Envoi en cours..."
+                      t("sending")
                     ) : (
                       <>
                         <Send className="mr-2 h-4 w-4" />
-                        Envoyer le message
+                        {t("send")}
                       </>
                     )}
                   </Button>
@@ -186,7 +187,7 @@ export default function Support() {
                         onClick={() => window.open(tip.video, "_blank")}
                       >
                         <Video className="mr-2 h-4 w-4" />
-                        Voir la vidéo
+                        {t("watchVideo")}
                       </Button>
                     )}
                   </CardContent>

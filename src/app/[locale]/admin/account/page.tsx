@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/table";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 
@@ -55,6 +55,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { dayjsLocale } from "@/i18n/format";
+import { useRouter } from "@/i18n/navigation";
 import { BookingStatusBadge, PaymentStatusBadge } from "@/utils/statusUtils";
 import dayjs from "dayjs";
 import {
@@ -69,25 +71,34 @@ import {
   UserIcon,
   VerifiedIcon,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 
-const formSchema = z.object({
-  firstName: z.string().min(2, "Le prénom doit contenir au moins 2 caractères"),
-  lastName: z.string().min(2, "Le nom doit contenir au moins 2 caractères"),
-  email: z.string().email("Email invalide"),
-  phone: z.string().optional().or(z.literal("")),
-  indicatif: z.string().optional().or(z.literal("")),
-  timezone: z.string().optional(),
-  gender: z.enum(["MALE", "FEMALE", "OTHER"]).optional().or(z.null()),
-  bio: z.string().optional().or(z.literal("")),
-});
+type AccountTranslator = ReturnType<typeof useTranslations<"pro.account">>;
 
-type FormValues = z.infer<typeof formSchema>;
+const buildFormSchema = (t: AccountTranslator) =>
+  z.object({
+    firstName: z.string().min(2, t("validation.firstNameMin")),
+    lastName: z.string().min(2, t("validation.lastNameMin")),
+    email: z.string().email(t("validation.emailInvalid")),
+    phone: z.string().optional().or(z.literal("")),
+    indicatif: z.string().optional().or(z.literal("")),
+    timezone: z.string().optional(),
+    gender: z.enum(["MALE", "FEMALE", "OTHER"]).optional().or(z.null()),
+    bio: z.string().optional().or(z.literal("")),
+  });
+
+type FormValues = z.infer<ReturnType<typeof buildFormSchema>>;
 
 export default function AccountPage() {
   useSession();
   const router = useRouter();
+  const t = useTranslations("pro.account");
+  const tCommon = useTranslations("common");
+  const tBooking = useTranslations("booking");
+  const locale = useLocale();
+  const dl = dayjsLocale(locale);
+  const formSchema = useMemo(() => buildFormSchema(t), [t]);
   const [isEditing, setIsEditing] = useState(false);
 
   // ✅ Utiliser useGetMe pour récupérer l'utilisateur connecté
@@ -145,7 +156,7 @@ export default function AccountPage() {
   // ✅ États de chargement améliorés
   if (loadingUser) {
     return (
-      <PageWrapper title="Mon Compte">
+      <PageWrapper title={t("title")}>
         <div className="max-w-4xl mx-auto space-y-6">
           <Card>
             <CardHeader>
@@ -167,24 +178,23 @@ export default function AccountPage() {
   // ✅ Gestion d'erreur
   if (userError) {
     return (
-      <PageWrapper title="Mon Compte">
+      <PageWrapper title={t("title")}>
         <div className="max-w-4xl mx-auto">
           <Card>
             <CardContent className="p-6">
               <div className="text-center">
                 <p className="text-red-500 mb-4">
-                  Erreur lors du chargement de votre profil. Veuillez rafraîchir
-                  la page.
+                  {t("loadError")}
                 </p>
                 <div className="flex gap-2 justify-center">
                   <Button onClick={() => window.location.reload()}>
-                    Rafraîchir
+                    {t("refresh")}
                   </Button>
                   <Button
                     variant="outline"
                     onClick={() => router.push("/auth/signin")}
                   >
-                    Se connecter
+                    {t("signIn")}
                   </Button>
                 </div>
               </div>
@@ -198,16 +208,16 @@ export default function AccountPage() {
   // ✅ Si pas d'utilisateur après chargement, afficher un message
   if (!user && !loadingUser) {
     return (
-      <PageWrapper title="Mon Compte">
+      <PageWrapper title={t("title")}>
         <div className="max-w-4xl mx-auto">
           <Card>
             <CardContent className="p-6">
               <div className="text-center">
                 <p className="text-gray-500 mb-4">
-                  Vous devez être connecté pour accéder à cette page
+                  {t("mustBeSignedIn")}
                 </p>
                 <Button onClick={() => router.push("/auth/signin")}>
-                  Se connecter
+                  {t("signIn")}
                 </Button>
               </div>
             </CardContent>
@@ -271,13 +281,13 @@ export default function AccountPage() {
       <Icon className="h-5 w-5 text-gray-500" />
       <div>
         <p className="text-sm font-medium text-gray-500">{label}</p>
-        <p className="text-base">{value || "Non renseigné"}</p>
+        <p className="text-base">{value || t("notProvided")}</p>
       </div>
     </div>
   );
 
   return (
-    <PageWrapper title="Mon Compte">
+    <PageWrapper title={t("title")}>
       <div className="max-w-4xl mx-auto">
         <Card className="mb-10">
           {/* En-tête de la carte */}
@@ -312,7 +322,7 @@ export default function AccountPage() {
                 </CardTitle>
                 <div className="flex items-center space-x-2 mt-1">
                   <Badge variant={user?.isActive ? "default" : "destructive"}>
-                    {user?.isActive ? "Actif" : "Inactif"}
+                    {user?.isActive ? t("active") : t("inactive")}
                   </Badge>
                   <Badge variant="outline">{user?.role}</Badge>
                 </div>
@@ -324,7 +334,7 @@ export default function AccountPage() {
               className="flex items-center space-x-2"
             >
               <EditIcon className="h-4 w-4" />
-              <span>Modifier</span>
+              <span>{t("edit")}</span>
             </Button>
           </CardHeader>
           <CardContent className="grid gap-6">
@@ -332,17 +342,17 @@ export default function AccountPage() {
               <div className="space-y-0">
                 <InfoRow
                   icon={UserIcon}
-                  label="Nom complet"
+                  label={t("fullName")}
                   value={`${user?.firstName || ""} ${user?.lastName || ""}`}
                 />
                 <InfoRow
                   icon={MailIcon}
-                  label="Email"
+                  label={t("email")}
                   value={user?.email || ""}
                 />
                 <InfoRow
                   icon={PhoneIcon}
-                  label="Téléphone"
+                  label={t("phone")}
                   value={
                     user?.indicatif && user?.phone
                       ? `${user.phone}`
@@ -352,20 +362,20 @@ export default function AccountPage() {
                 {user?.timezone && (
                   <InfoRow
                     icon={Clock}
-                    label="Fuseau horaire"
+                    label={t("timezone")}
                     value={user.timezone}
                   />
                 )}
                 {user?.gender && (
                   <InfoRow
                     icon={UserIcon}
-                    label="Genre"
+                    label={t("gender")}
                     value={
                       user.gender === "MALE"
-                        ? "Homme"
+                        ? t("genders.MALE")
                         : user.gender === "FEMALE"
-                        ? "Femme"
-                        : "Autre"
+                        ? t("genders.FEMALE")
+                        : t("genders.OTHER")
                     }
                   />
                 )}
@@ -374,7 +384,7 @@ export default function AccountPage() {
                 {user?.address && (
                   <InfoRow
                     icon={Building2}
-                    label="Adresse"
+                    label={t("address")}
                     value={
                       user.address.street
                         ? `${user.address.street}, ${user.address.city || ""} ${
@@ -388,18 +398,18 @@ export default function AccountPage() {
                   <>
                     <InfoRow
                       icon={Calendar}
-                      label="Langue"
+                      label={t("language")}
                       value={
                         user.preferences.language === "fr"
-                          ? "Français"
+                          ? tCommon("language.fr")
                           : user.preferences.language === "en"
-                          ? "English"
+                          ? tCommon("language.en")
                           : user.preferences.language
                       }
                     />
                     <InfoRow
                       icon={CreditCard}
-                      label="Devise"
+                      label={t("currency")}
                       value={user.preferences.defaultCurrency || "CAD"}
                     />
                   </>
@@ -407,7 +417,7 @@ export default function AccountPage() {
                 {user?.bio && (
                   <div className="py-2">
                     <p className="text-sm font-medium text-gray-500 mb-1">
-                      Biographie
+                      {t("bio")}
                     </p>
                     <p className="text-base">{user.bio}</p>
                   </div>
@@ -420,8 +430,9 @@ export default function AccountPage() {
               <Collapsible>
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-semibold mb-2">
-                    Vos Réservations (
-                    {clientBookingsData?.bookings?.length || 0})
+                    {t("yourBookings", {
+                      count: clientBookingsData?.bookings?.length || 0,
+                    })}
                   </h3>
                   <CollapsibleTrigger asChild>
                     <Button variant="ghost" size="sm">
@@ -442,14 +453,14 @@ export default function AccountPage() {
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Salon</TableHead>
-                            <TableHead>Date</TableHead>
-                            <TableHead>Statut</TableHead>
+                            <TableHead>{t("table.salon")}</TableHead>
+                            <TableHead>{t("table.date")}</TableHead>
+                            <TableHead>{t("table.status")}</TableHead>
                             <TableHead className="hidden md:table-cell">
-                              Montant
+                              {t("table.amount")}
                             </TableHead>
                             <TableHead className="text-right">
-                              Actions
+                              {t("table.actions")}
                             </TableHead>
                           </TableRow>
                         </TableHeader>
@@ -463,9 +474,9 @@ export default function AccountPage() {
                               </TableCell>
                               <TableCell>
                                 <div className="text-sm">
-                                  {dayjs(
-                                    booking.appointmentStartDateTime
-                                  ).format("DD MMM YYYY")}
+                                  {dayjs(booking.appointmentStartDateTime)
+                                    .locale(dl)
+                                    .format("DD MMM YYYY")}
                                 </div>
                                 <div className="text-xs text-gray-500">
                                   {dayjs(
@@ -474,7 +485,10 @@ export default function AccountPage() {
                                 </div>
                               </TableCell>
                               <TableCell>
-                                <BookingStatusBadge status={booking.status} />
+                                <BookingStatusBadge
+                                  status={booking.status}
+                                  t={tBooking}
+                                />
                               </TableCell>
                               <TableCell className="hidden md:table-cell">
                                 {booking.payment?.total
@@ -496,7 +510,7 @@ export default function AccountPage() {
                                     );
                                   }}
                                 >
-                                  Détails
+                                  {t("details")}
                                 </Button>
                               </TableCell>
                             </TableRow>
@@ -507,7 +521,7 @@ export default function AccountPage() {
                   ) : (
                     <div className="text-center p-6 border border-dashed rounded-lg mt-2">
                       <p className="text-gray-500">
-                        Aucune réservation trouvée.
+                        {t("noBookings")}
                       </p>
                     </div>
                   )}
@@ -520,10 +534,11 @@ export default function AccountPage() {
               <Collapsible>
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-semibold mb-2">
-                    Vos Paiements (
-                    {bookingsData?.data?.filter((b: any) => b.payment).length ||
-                      0}
-                    )
+                    {t("yourPayments", {
+                      count:
+                        bookingsData?.data?.filter((b: any) => b.payment)
+                          .length || 0,
+                    })}
                   </h3>
                   <CollapsibleTrigger asChild>
                     <Button variant="ghost" size="sm">
@@ -544,16 +559,16 @@ export default function AccountPage() {
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>Montant</TableHead>
-                            <TableHead>Statut</TableHead>
+                            <TableHead>{t("table.amount")}</TableHead>
+                            <TableHead>{t("table.status")}</TableHead>
                             <TableHead className="hidden md:table-cell">
-                              Réservation
+                              {t("table.booking")}
                             </TableHead>
                             <TableHead className="hidden md:table-cell">
-                              Date
+                              {t("table.date")}
                             </TableHead>
                             <TableHead className="text-right">
-                              Actions
+                              {t("table.actions")}
                             </TableHead>
                           </TableRow>
                         </TableHeader>
@@ -577,8 +592,11 @@ export default function AccountPage() {
                                     </div>
                                     {payment.platformFee > 0 && (
                                       <div className="text-xs text-gray-500">
-                                        Frais:{" "}
-                                        {(payment.platformFee / 100).toFixed(2)}
+                                        {t("fees", {
+                                          amount: (
+                                            payment.platformFee / 100
+                                          ).toFixed(2),
+                                        })}
                                       </div>
                                     )}
                                   </TableCell>
@@ -587,6 +605,7 @@ export default function AccountPage() {
                                       status={
                                         payment.paymentStatus || "PENDING"
                                       }
+                                      t={tBooking}
                                     />
                                   </TableCell>
                                   <TableCell className="hidden md:table-cell">
@@ -599,18 +618,14 @@ export default function AccountPage() {
                                         );
                                       }}
                                     >
-                                      Voir réservation
+                                      {t("viewBooking")}
                                     </Button>
                                   </TableCell>
                                   <TableCell className="hidden md:table-cell">
                                     <span className="text-sm text-gray-600">
-                                      {payment.paidAt
-                                        ? dayjs(payment.paidAt).format(
-                                            "DD MMM YYYY"
-                                          )
-                                        : dayjs(payment.createdAt).format(
-                                            "DD MMM YYYY"
-                                          )}
+                                      {dayjs(payment.paidAt || payment.createdAt)
+                                        .locale(dl)
+                                        .format("DD MMM YYYY")}
                                     </span>
                                   </TableCell>
                                   <TableCell className="text-right">
@@ -623,7 +638,7 @@ export default function AccountPage() {
                                         );
                                       }}
                                     >
-                                      Détails
+                                      {t("details")}
                                     </Button>
                                   </TableCell>
                                 </TableRow>
@@ -634,7 +649,7 @@ export default function AccountPage() {
                     </div>
                   ) : (
                     <div className="text-center p-6 border border-dashed rounded-lg mt-2">
-                      <p className="text-gray-500">Aucun paiement trouvé.</p>
+                      <p className="text-gray-500">{t("noPayments")}</p>
                     </div>
                   )}
                 </CollapsibleContent>
@@ -643,31 +658,34 @@ export default function AccountPage() {
 
             {/* Informations du compte */}
             <div className="border-t pt-4">
-              <h3 className="font-medium mb-2">Informations du compte</h3>
+              <h3 className="font-medium mb-2">{t("accountInfo")}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <InfoRow
                   icon={Calendar}
-                  label="Date de création"
+                  label={t("createdAt")}
                   value={
                     user?.createdAt
-                      ? dayjs(user.createdAt).format("DD MMM YYYY")
+                      ? dayjs(user.createdAt).locale(dl).format("DD MMM YYYY")
                       : ""
                   }
                 />
                 <InfoRow
                   icon={Clock}
-                  label="Dernière mise à jour"
+                  label={t("updatedAt")}
                   value={
                     user?.updatedAt
-                      ? dayjs(user.updatedAt).format("DD MMM YYYY")
+                      ? dayjs(user.updatedAt).locale(dl).format("DD MMM YYYY")
                       : ""
                   }
                 />
                 {user?.lastLogin && (
                   <InfoRow
                     icon={Clock}
-                    label="Dernière connexion"
-                    value={dayjs(user.lastLogin).format("DD MMM YYYY à HH:mm")}
+                    label={t("lastLogin")}
+                    value={t("dateAtTime", {
+                      date: dayjs(user.lastLogin).locale(dl).format("DD MMM YYYY"),
+                      time: dayjs(user.lastLogin).format("HH:mm"),
+                    })}
                   />
                 )}
               </div>
@@ -678,7 +696,7 @@ export default function AccountPage() {
         <Dialog open={isEditing} onOpenChange={setIsEditing}>
           <DialogContent className="sm:max-w-[600px]">
             <DialogHeader>
-              <DialogTitle>Modifier mon profil</DialogTitle>
+              <DialogTitle>{t("editProfile")}</DialogTitle>
             </DialogHeader>
 
             <Form {...form}>
@@ -689,7 +707,7 @@ export default function AccountPage() {
                 {/* Informations personnelles */}
                 <div className="space-y-2">
                   <h3 className="text-sm font-medium text-gray-500">
-                    Informations personnelles
+                    {t("personalInfo")}
                   </h3>
 
                   <div className="grid grid-cols-2 gap-4">
@@ -698,7 +716,7 @@ export default function AccountPage() {
                       name="firstName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Prénom</FormLabel>
+                          <FormLabel>{t("firstName")}</FormLabel>
                           <FormControl>
                             <Input {...field} value={field.value ?? ""} />
                           </FormControl>
@@ -711,7 +729,7 @@ export default function AccountPage() {
                       name="lastName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Nom</FormLabel>
+                          <FormLabel>{t("lastName")}</FormLabel>
                           <FormControl>
                             <Input {...field} value={field.value ?? ""} />
                           </FormControl>
@@ -726,7 +744,7 @@ export default function AccountPage() {
                     name="email"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Email</FormLabel>
+                        <FormLabel>{t("email")}</FormLabel>
                         <FormControl>
                           <Input type="email" {...field} />
                         </FormControl>
@@ -741,7 +759,7 @@ export default function AccountPage() {
                       name="indicatif"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Indicatif</FormLabel>
+                          <FormLabel>{t("dialCode")}</FormLabel>
                           <FormControl>
                             <Input
                               {...field}
@@ -758,7 +776,7 @@ export default function AccountPage() {
                       name="phone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Téléphone</FormLabel>
+                          <FormLabel>{t("phone")}</FormLabel>
                           <FormControl>
                             <Input
                               type="tel"
@@ -777,7 +795,7 @@ export default function AccountPage() {
                     name="timezone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Fuseau horaire</FormLabel>
+                        <FormLabel>{t("timezone")}</FormLabel>
                         <FormControl>
                           <Input
                             {...field}
@@ -795,7 +813,7 @@ export default function AccountPage() {
                     name="gender"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Genre</FormLabel>
+                        <FormLabel>{t("gender")}</FormLabel>
                         <Select
                           onValueChange={(value: string) =>
                             field.onChange(
@@ -808,14 +826,22 @@ export default function AccountPage() {
                         >
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Sélectionner un genre" />
+                              <SelectValue placeholder={t("selectGender")} />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="null">Non spécifié</SelectItem>
-                            <SelectItem value="MALE">Homme</SelectItem>
-                            <SelectItem value="FEMALE">Femme</SelectItem>
-                            <SelectItem value="OTHER">Autre</SelectItem>
+                            <SelectItem value="null">
+                              {t("genders.unspecified")}
+                            </SelectItem>
+                            <SelectItem value="MALE">
+                              {t("genders.MALE")}
+                            </SelectItem>
+                            <SelectItem value="FEMALE">
+                              {t("genders.FEMALE")}
+                            </SelectItem>
+                            <SelectItem value="OTHER">
+                              {t("genders.OTHER")}
+                            </SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -828,12 +854,12 @@ export default function AccountPage() {
                     name="bio"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Biographie</FormLabel>
+                        <FormLabel>{t("bio")}</FormLabel>
                         <FormControl>
                           <Input
                             {...field}
                             value={field.value ?? ""}
-                            placeholder="Votre biographie"
+                            placeholder={t("bioPlaceholder")}
                           />
                         </FormControl>
                         <FormMessage />
@@ -848,10 +874,10 @@ export default function AccountPage() {
                     variant="outline"
                     onClick={() => setIsEditing(false)}
                   >
-                    Annuler
+                    {t("cancel")}
                   </Button>
                   <Button type="submit" disabled={isUpdating}>
-                    {isUpdating ? "Mise à jour..." : "Sauvegarder"}
+                    {isUpdating ? t("updating") : t("save")}
                   </Button>
                 </div>
               </form>

@@ -5,6 +5,7 @@ import googlePlayBadge from "@/assets/googleplay.png";
 import { trackMetaConversion } from "@/components/MetaPixel";
 import { trackTikTokConversion } from "@/components/TikTokPixel";
 import { Check, Loader2, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
@@ -34,6 +35,7 @@ export function SuccessModal({
   uploadState = "idle",
   onClose,
 }: SuccessModalProps) {
+  const t = useTranslations("auth");
   const [canClose, setCanClose] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(10);
   const trackedRef = useRef(false);
@@ -75,7 +77,7 @@ export function SuccessModal({
           <button
             onClick={onClose}
             className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
-            aria-label="Fermer"
+            aria-label={t("register.success.close")}
           >
             <X className="w-6 h-6" />
           </button>
@@ -86,15 +88,14 @@ export function SuccessModal({
             <Check className="w-12 h-12 text-white" strokeWidth={3} />
           </div>
           <h2 id="success-title" className="text-3xl font-bold text-gray-900 mb-2">
-            Félicitations ! 🎉
+            {t("register.success.title")}
           </h2>
           <p className="text-gray-600 text-lg">
-            Votre salon a été créé avec succès !
+            {t("register.success.subtitle")}
           </p>
           {!canClose && (
             <p className="text-sm text-gray-500 mt-2">
-              Vous pourrez fermer cette fenêtre dans {timeRemaining} seconde
-              {timeRemaining > 1 ? "s" : ""}
+              {t("register.success.closeIn", { seconds: timeRemaining })}
             </p>
           )}
         </div>
@@ -110,25 +111,28 @@ export function SuccessModal({
             {uploadState === "uploading" && (
               <>
                 <Loader2 className="size-3.5 animate-spin" />
-                Envoi de vos photos en cours…
+                {t("register.success.uploading")}
               </>
             )}
             {uploadState === "done" && (
               <>
                 <Check className="size-3.5 text-green-600" />
-                Photos ajoutées à votre profil
+                {t("register.success.uploaded")}
               </>
             )}
             {uploadState === "failed" && (
-              <>Photos non envoyées : vous pourrez les ajouter depuis l&apos;app.</>
+              <>{t("register.success.uploadFailed")}</>
             )}
           </p>
         )}
 
         <div className="mb-8">
           <p className="text-gray-700 text-base leading-relaxed">
-            Pour commencer à gérer votre salon et recevoir des réservations,
-            téléchargez l&apos;application mobile<span className="font-semibold text-primary"> korí.</span>
+            {t.rich("register.success.downloadApp", {
+              brand: (chunks) => (
+                <span className="font-semibold text-primary">{chunks}</span>
+              ),
+            })}
           </p>
         </div>
 
@@ -141,7 +145,7 @@ export function SuccessModal({
           >
             <Image
               src={appStoreBadge}
-              alt="Télécharger sur l'App Store"
+              alt={t("fields.appStoreAlt")}
               width={180}
               height={54}
               className="h-14 w-auto"
@@ -156,7 +160,7 @@ export function SuccessModal({
           >
             <Image
               src={googlePlayBadge}
-              alt="Disponible sur Google Play"
+              alt={t("fields.googlePlayAlt")}
               width={180}
               height={54}
               className="h-14 w-auto"
@@ -166,10 +170,15 @@ export function SuccessModal({
 
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
           <p className="text-sm text-gray-700">
-            <strong className="text-blue-900">💡 Astuce :</strong> Une fois
-            l&apos;application installée, connectez-vous avec votre email{" "}
-            <span className="font-semibold">{email}</span> pour commencer à
-            utiliser votre compte.
+            {t.rich("register.success.tip", {
+              email,
+              strong: (chunks) => (
+                <strong className="text-blue-900">{chunks}</strong>
+              ),
+              highlight: (chunks) => (
+                <span className="font-semibold">{chunks}</span>
+              ),
+            })}
           </p>
         </div>
       </div>

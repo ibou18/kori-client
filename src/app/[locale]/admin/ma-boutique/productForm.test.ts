@@ -6,7 +6,14 @@ import {
   parsePriceToCents,
   photoErrorsMessage,
   PRODUCT_PHOTO_MAX_BYTES,
+  productToForm,
+  type ShopTranslator,
 } from "./productForm";
+import type { AdminProduct } from "./types";
+
+/** Faux traducteur : renvoie la clé et ses variables, pour vérifier quel message est choisi. */
+const fakeT = ((key: string, values?: Record<string, unknown>) =>
+  values ? `${key} ${JSON.stringify(values)}` : key) as unknown as ShopTranslator;
 
 describe("formulaire produit", () => {
   it("convertit le prix saisi en centimes", () => {
@@ -63,5 +70,60 @@ describe("photoErrorsMessage", () => {
       { fileName: "b.png", message: "y" },
     ]);
     expect(two).toContain("2 photos");
+  });
+});
+
+describe("messages traduits (t fourni)", () => {
+  it("formToPayload renvoie les messages du traducteur", () => {
+    const result = formToPayload({ ...EMPTY_PRODUCT_FORM, trackStock: true, stock: "x" }, fakeT);
+    expect(result.ok).toBe(false);
+    if (!result.ok)
+      expect(result.errors).toEqual({
+        name: "validation.nameRequired",
+        price: "validation.priceInvalid",
+        stock: "validation.stockInvalid",
+      });
+  });
+  it("checkProductPhoto passe le nom du fichier au traducteur", () => {
+    expect(checkProductPhoto({ name: "c.gif", type: "image/gif", size: 10 }, fakeT)).toBe(
+      'validation.photoType {"name":"c.gif"}',
+    );
+    expect(checkProductPhoto({ name: "d.jpg", type: "image/jpeg", size: PRODUCT_PHOTO_MAX_BYTES + 1 }, fakeT)).toBe(
+      'validation.photoSize {"name":"d.jpg"}',
+    );
+    expect(checkProductPhoto({ name: "a.png", type: "image/png", size: 1000 }, fakeT)).toBeNull();
+  });
+  it("photoErrorsMessage distingue une et plusieurs photos", () => {
+    expect(photoErrorsMessage([], fakeT)).toBeNull();
+    expect(photoErrorsMessage([{ fileName: "a.jpg", message: "Trop lourde" }], fakeT)).toBe(
+      'validation.photoErrorsOne {"detail":"a.jpg (trop lourde)"}',
+    );
+    expect(
+      photoErrorsMessage(
+        [
+          { fileName: "a.jpg", message: "x" },
+          { fileName: "b.png", message: "y" },
+        ],
+        fakeT,
+      ),
+    ).toBe('validation.photoErrorsMany {"count":2,"detail":"a.jpg (x), b.png (y)"}');
+  });
+});
+
+describe("productToForm", () => {
+  const product = {
+    name: "Huile",
+    priceCents: 2450,
+    category: null,
+    size: null,
+    description: null,
+    tip: null,
+    stockQuantity: null,
+    isActive: true,
+    recommendedServices: [],
+  } as unknown as AdminProduct;
+  it("affiche le prix avec la virgule par défaut, le point sur demande", () => {
+    expect(productToForm(product).price).toBe("24,50");
+    expect(productToForm(product, ".").price).toBe("24.50");
   });
 });

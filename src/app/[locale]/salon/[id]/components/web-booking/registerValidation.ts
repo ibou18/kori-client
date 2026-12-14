@@ -8,16 +8,19 @@ import {
   validatePhoneNumber,
 } from "@/utils/phoneFormatter";
 
+import type { BookingTranslator } from "./i18n";
+
 const NAME_RE = /^[a-zA-ZÀ-ÿ\s\-']{2,50}$/;
 
 /** Téléphone optionnel : si saisi, doit correspondre au pays choisi. */
 export function validateOptionalRegistrationPhone(
+  t: BookingTranslator,
   dialCode: string,
   localFormatted: string
 ): string | null {
   if (!localFormatted.trim()) return null;
   if (!validatePhoneNumber(localFormatted, dialCode)) {
-    return `Format invalide pour cet indicatif. Ex. : ${getPhonePlaceholder(dialCode)}`;
+    return t("quickAuth.validation.phoneFormat", { example: getPhonePlaceholder(dialCode) });
   }
   return null;
 }
@@ -30,21 +33,22 @@ export function phoneE164ForRegister(
 }
 
 export function validateClientRegistrationNames(
+  t: BookingTranslator,
   firstName: string,
   lastName: string
 ): string | null {
   const fn = firstName.trim();
   const ln = lastName.trim();
   if (!NAME_RE.test(fn)) {
-    return "Prénom : 2 à 50 caractères (lettres, espaces, tiret ou apostrophe).";
+    return t("quickAuth.validation.firstName");
   }
   if (!NAME_RE.test(ln)) {
-    return "Nom : 2 à 50 caractères (lettres, espaces, tiret ou apostrophe).";
+    return t("quickAuth.validation.lastName");
   }
   return null;
 }
 
-export function getRegisterErrorMessage(err: unknown): string {
+export function getRegisterErrorMessage(t: BookingTranslator, err: unknown): string {
   const ax = err as {
     response?: {
       data?: {
@@ -68,6 +72,6 @@ export function getRegisterErrorMessage(err: unknown): string {
     data?.message ||
     ax?.formattedMessage ||
     ax?.message ||
-    "Erreur lors de l'inscription."
+    t("quickAuth.validation.registerError")
   );
 }

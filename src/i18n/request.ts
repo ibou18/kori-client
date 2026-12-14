@@ -1,15 +1,13 @@
-// change from docs https://next-intl.dev/blog/next-intl-3-22#await-request-locale
-
 import { getRequestConfig } from "next-intl/server";
-import { routing } from "./routing";
+import { defaultLocale, isLocale } from "./config";
+import { loadMessages } from "./messages";
 
 export default getRequestConfig(async ({ requestLocale }) => {
-  let locale = await requestLocale;
-  if (!locale || !routing.locales.includes(locale as string)) {
-    locale = routing.defaultLocale;
-  }
+  const requested = await requestLocale;
+  const locale = isLocale(requested) ? requested : defaultLocale;
   return {
     locale,
-    messages: (await import(`../../messages/${locale}.json`)).default,
+    messages: await loadMessages(locale),
+    timeZone: "America/Toronto",
   };
 });

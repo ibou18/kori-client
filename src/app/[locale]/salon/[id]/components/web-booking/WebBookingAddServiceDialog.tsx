@@ -3,19 +3,22 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useMemo, useState } from "react";
 
+import { formatDollars } from "../../shop/format";
+
 import {
+  addServiceRefusalMessage,
   canAddService,
   formatDurationMinutes,
-  formatServicesCount,
   getServicesTotalDollars,
   getTotalDurationMinutes,
   lineFromService,
   MAX_SERVICES_PER_BOOKING,
 } from "./bookingSelection";
-import { formatSalonPriceDollars, getOptionPriceDollars } from "./pricing";
+import { getOptionPriceDollars } from "./pricing";
 import type { WebBookingSelectedService, WebBookingServiceOption, WebBookingServicePayload } from "./types";
 import { WebBookingCta } from "./WebBookingStepActions";
 
@@ -28,8 +31,6 @@ interface WebBookingAddServiceDialogProps {
   selectedLines: WebBookingSelectedService[];
   onAdd: (line: WebBookingSelectedService) => void;
 }
-
-const money = (v: number) => `${formatSalonPriceDollars(v)} $`;
 
 /** Prix d'appel : l'option la moins chère, réduction incluse. */
 function startingPrice(service: WebBookingServicePayload): number {
@@ -44,6 +45,9 @@ function startingPrice(service: WebBookingServicePayload): number {
  * encore choisies. Les conditions sont confirmées ici même.
  */
 export function WebBookingAddServiceDialog({ open, onClose, services, selectedLines, onAdd }: WebBookingAddServiceDialogProps) {
+  const t = useTranslations("booking");
+  const locale = useLocale();
+  const money = (v: number) => formatDollars(v, locale);
   const [candidateId, setCandidateId] = useState<string | null>(null);
   const [pickedOptionId, setPickedOptionId] = useState<string | null>(null);
   const [acknowledged, setAcknowledged] = useState(false);
@@ -92,16 +96,16 @@ export function WebBookingAddServiceDialog({ open, onClose, services, selectedLi
       <DialogContent className="z-[110] max-h-[90vh] max-w-lg overflow-y-auto rounded-3xl border-site-border bg-site-bg text-site-fg">
         <DialogHeader>
           <DialogTitle className="pr-8 text-left font-site-display text-xl font-bold">
-            Ajouter une prestation · {selectedLines.length}/{MAX_SERVICES_PER_BOOKING}
+            {t("addService.title", { count: selectedLines.length, max: MAX_SERVICES_PER_BOOKING })}
           </DialogTitle>
           <DialogDescription className="text-left text-[13px] text-site-muted">
-            Les prestations s&apos;enchaînent pendant le même rendez-vous, avec la même professionnelle.
+            {t("addService.description")}
           </DialogDescription>
         </DialogHeader>
 
         {!candidate ? (
           candidates.length === 0 ? (
-            <p className="py-4 text-center text-sm italic text-site-muted">Aucune autre prestation compatible avec votre sélection.</p>
+            <p className="py-4 text-center text-sm italic text-site-muted">{t("addService.empty")}</p>
           ) : (
             <div className="flex flex-col">
               {candidates.map(({ service, check }) => (
@@ -124,11 +128,14 @@ export function WebBookingAddServiceDialog({ open, onClose, services, selectedLi
                   <div className="min-w-0 flex-1">
                     <p className="text-[15px] font-semibold">{service.name}</p>
                     <p className="text-[13px] text-site-fg-2">
-                      {formatDurationMinutes(service.duration ?? 0)} · dès {money(startingPrice(service))}
+                      {formatDurationMinutes(service.duration ?? 0)} ·{" "}
+                      {t("addService.from", { price: money(startingPrice(service)) })}
                     </p>
                     {!check.ok && (
                       <p className="mt-0.5 text-xs italic text-site-muted">
-                        {check.reason === "MAX_DURATION" ? "Dépasse la durée maximale de 12 h" : check.message}
+                        {check.reason === "MAX_DURATION"
+                          ? t("addService.exceedsMaxDuration")
+                          : addServiceRefusalMessage(t, check.reason)}
                       </p>
                     )}
                   </div>
@@ -145,12 +152,12 @@ export function WebBookingAddServiceDialog({ open, onClose, services, selectedLi
               className="inline-flex min-h-11 items-center gap-1 self-start text-sm text-site-fg-2 hover:text-site-fg"
             >
               <ChevronLeft className="size-4" />
-              Toutes les prestations
+              {t("addService.allServices")}
             </button>
 
             <div>
               <p className="text-base font-semibold">{candidate.name}</p>
-              <p className="text-sm text-site-muted">Sélectionnez une formule</p>
+              <p className="text-sm text-site-muted">{t("addService.selectOption")}</p>
             </div>
 
             <div className="flex flex-col">
@@ -184,7 +191,7 @@ export function WebBookingAddServiceDialog({ open, onClose, services, selectedLi
 
             {particularities ? (
               <div className="flex flex-col gap-2 rounded-2xl bg-site-surface-2 px-4 py-3.5 text-sm">
-                <p className="font-semibold">Conditions du service</p>
+                <p className="font-semibold">{t("shared.conditionsTitle")}</p>
                 <p className="max-h-[30vh] overflow-y-auto whitespace-pre-line text-site-fg-2">{particularities}</p>
                 <button
                   type="button"
@@ -202,7 +209,7 @@ export function WebBookingAddServiceDialog({ open, onClose, services, selectedLi
                   >
                     {acknowledged && <Check className="size-3.5" strokeWidth={3} />}
                   </span>
-                  <span className="font-semibold">J&apos;ai lu et j&apos;accepte les conditions</span>
+                  <span className="font-semibold">{t("addService.acceptConditions")}</span>
                 </button>
               </div>
             ) : null}
@@ -210,12 +217,13 @@ export function WebBookingAddServiceDialog({ open, onClose, services, selectedLi
             <div className="flex flex-col gap-3 border-t border-site-border pt-3">
               <div className="flex items-baseline justify-between gap-3">
                 <p className="text-xs text-site-muted">
-                  {formatServicesCount(previewLines.length)} · {formatDurationMinutes(getTotalDurationMinutes(previewLines))}
+                  {t("selection.servicesCount", { count: previewLines.length })} ·{" "}
+                  {formatDurationMinutes(getTotalDurationMinutes(previewLines))}
                 </p>
                 <p className="text-lg font-bold tabular-nums">{money(getServicesTotalDollars(previewLines))}</p>
               </div>
               <WebBookingCta type="button" disabled={!canConfirm} onClick={handleConfirm}>
-                Ajouter
+                {t("shared.add")}
               </WebBookingCta>
             </div>
           </div>

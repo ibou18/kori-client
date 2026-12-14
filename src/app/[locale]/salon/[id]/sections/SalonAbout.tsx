@@ -1,6 +1,7 @@
 "use client";
 
 import { ExternalLink, Globe, Home, Mail, MapPin, Phone } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { formatSalonAddress, isSalonAddressHidden, type PublicSalon } from "../types";
 
@@ -44,7 +45,8 @@ function ContactRow({ icon, href, children }: { icon: ReactNode; href?: string; 
 }
 
 /** Onglet À propos (maquette) : texte de présentation, puis coordonnées en carte. */
-export function SalonAbout({ salon, isEn }: { salon: PublicSalon; isEn: boolean }) {
+export function SalonAbout({ salon }: { salon: PublicSalon }) {
+  const t = useTranslations("salon.about");
   const description = salon.description?.trim();
   const a = salon.address;
   const addressHidden = isSalonAddressHidden(salon);
@@ -66,7 +68,7 @@ export function SalonAbout({ salon, isEn }: { salon: PublicSalon; isEn: boolean 
         className="font-site-display text-[22px] font-bold"
         style={{ textTransform: "var(--site-display-transform)" as never }}
       >
-        {isEn ? "About" : "À propos"}
+        {t("title")}
       </h2>
       {description && (
         <p className="max-w-[62ch] whitespace-pre-line text-sm leading-relaxed text-site-fg-2">{description}</p>
@@ -74,7 +76,7 @@ export function SalonAbout({ salon, isEn }: { salon: PublicSalon; isEn: boolean 
       {salon.offersHomeService && (
         <p className="inline-flex w-fit items-center gap-2 rounded-full bg-site-accent-soft px-3 py-1.5 text-xs font-semibold text-site-fg">
           <Home className="size-3.5" />
-          {isEn ? "Home service available" : "Service à domicile disponible"}
+          {t("homeService")}
         </p>
       )}
       {hasContact && (
@@ -83,11 +85,7 @@ export function SalonAbout({ salon, isEn }: { salon: PublicSalon; isEn: boolean 
             <ContactRow icon={<MapPin className="size-[18px]" />} href={mapsHref}>
               {addressLine}
               {addressHidden && (
-                <span className="block text-xs text-site-muted">
-                  {isEn
-                    ? "The exact address is shared once you book."
-                    : "L'adresse exacte vous est communiquée après la réservation."}
-                </span>
+                <span className="block text-xs text-site-muted">{t("addressHidden")}</span>
               )}
             </ContactRow>
           )}

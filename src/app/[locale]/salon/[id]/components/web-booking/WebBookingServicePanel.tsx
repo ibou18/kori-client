@@ -3,14 +3,17 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { Check, Plus, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+
+import { formatDollars } from "../../shop/format";
 
 import {
   formatDurationMinutes,
   getServicesTotalDollars,
   getTotalDurationMinutes,
 } from "./bookingSelection";
-import { formatSalonPriceDollars, getOptionPriceDollars } from "./pricing";
+import { getOptionPriceDollars } from "./pricing";
 import type {
   WebBookingSelectedService,
   WebBookingServiceOption,
@@ -38,8 +41,6 @@ interface WebBookingServicePanelProps {
   continueLabel: string;
   summary: WebBookingFooterSummary | null;
 }
-
-const price = (v: number) => `${formatSalonPriceDollars(v)} $`;
 
 /** Lignes des conditions : une par ligne non vide du texte « particularités ». */
 function splitConditions(text: string): string[] {
@@ -72,6 +73,9 @@ export function WebBookingServicePanel({
   continueLabel,
   summary,
 }: WebBookingServicePanelProps) {
+  const t = useTranslations("booking");
+  const locale = useLocale();
+  const price = (v: number) => formatDollars(v, locale);
   const options: WebBookingServiceOption[] = service.options?.length ? service.options : [];
   const conditions = splitConditions(service.particularities?.trim() ?? "");
   const hasConditions = conditions.length > 0;
@@ -102,7 +106,7 @@ export function WebBookingServicePanel({
     return (
       <div className="px-5 py-5">
         <p className="rounded-xl border border-site-warning-border bg-site-warning-bg px-3 py-2 text-sm text-site-warning">
-          Ce service ne propose pas de formule réservable en ligne pour le moment. Utilisez l&apos;application korí.
+          {t("service.noOption")}
         </p>
       </div>
     );
@@ -117,7 +121,7 @@ export function WebBookingServicePanel({
             <div className="flex min-h-16 items-center gap-3">
               <div className="flex flex-1 flex-col">
                 <p className="font-semibold">{service.name}</p>
-                <p className="text-sm text-site-fg-2">{mainMeta || "Choisissez une formule ci-dessous"}</p>
+                <p className="text-sm text-site-fg-2">{mainMeta || t("service.chooseOptionBelow")}</p>
               </div>
             </div>
             {additionalLines.map((line) => (
@@ -133,7 +137,7 @@ export function WebBookingServicePanel({
                 <button
                   type="button"
                   onClick={() => onRemoveAdditional(line.service.id)}
-                  aria-label={`Retirer ${line.service.name}`}
+                  aria-label={t("shared.removeName", { name: line.service.name })}
                   className="grid size-11 place-items-center rounded-full text-site-muted hover:bg-site-surface"
                 >
                   <X className="size-[18px]" />
@@ -148,7 +152,7 @@ export function WebBookingServicePanel({
             className="flex min-h-12 items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed border-site-accent bg-site-bg text-[15px] font-semibold text-site-accent transition-colors hover:bg-site-accent-soft disabled:border-site-border-strong disabled:text-site-muted disabled:hover:bg-transparent"
           >
             <Plus className="size-[18px]" />
-            Ajouter une prestation
+            {t("service.addService")}
           </button>
           {addServiceHelp && <p className="-mt-1 text-center text-xs text-site-muted">{addServiceHelp}</p>}
         </div>
@@ -156,7 +160,7 @@ export function WebBookingServicePanel({
         {/* Formules */}
         {options.length > 1 && (
           <fieldset className="m-0 flex flex-col border-0 p-0">
-            <legend className="mb-1.5 text-[15px] font-semibold">Choisissez votre formule</legend>
+            <legend className="mb-1.5 text-[15px] font-semibold">{t("service.chooseOption")}</legend>
             {options.map((opt) => {
               const picked = selectedOptionId === opt.id;
               const discounted = opt.discountPrice != null && opt.discountPrice < opt.price;
@@ -197,7 +201,7 @@ export function WebBookingServicePanel({
         {hasConditions && (
           <section aria-labelledby="wb-conditions-title" className="flex flex-col gap-2 rounded-2xl bg-site-surface-2 px-4 py-3.5">
             <p id="wb-conditions-title" className="text-[15px] font-semibold">
-              Conditions du service
+              {t("shared.conditionsTitle")}
             </p>
             <ul className="flex flex-col gap-1.5">
               {conditions.map((c, i) => (
@@ -223,7 +227,7 @@ export function WebBookingServicePanel({
               >
                 {conditionsAccepted && <Check className="size-3.5" strokeWidth={3} />}
               </span>
-              <span className="text-sm font-semibold">J&apos;ai lu et j&apos;accepte les conditions de ce service</span>
+              <span className="text-sm font-semibold">{t("service.acceptConditions")}</span>
             </button>
           </section>
         )}
@@ -234,7 +238,7 @@ export function WebBookingServicePanel({
           summary ??
           (selectedLines.length > 0
             ? {
-                label: `${selectedLines.length > 1 ? `${selectedLines.length} prestations` : service.name} · ${formatDurationMinutes(getTotalDurationMinutes(selectedLines))}`,
+                label: `${selectedLines.length > 1 ? t("selection.servicesCount", { count: selectedLines.length }) : service.name} · ${formatDurationMinutes(getTotalDurationMinutes(selectedLines))}`,
                 price: price(getServicesTotalDollars(selectedLines)),
               }
             : null)
@@ -249,9 +253,9 @@ export function WebBookingServicePanel({
         <Dialog open={conditionsDialogOpen} onOpenChange={setConditionsDialogOpen}>
           <DialogContent className="z-[110] flex max-h-[90vh] max-w-lg flex-col gap-4 rounded-3xl border-site-border bg-site-bg text-site-fg">
             <DialogHeader>
-              <DialogTitle className="pr-8 text-left font-site-display text-xl font-bold">Conditions du service</DialogTitle>
+              <DialogTitle className="pr-8 text-left font-site-display text-xl font-bold">{t("shared.conditionsTitle")}</DialogTitle>
               <DialogDescription className="text-left text-[13px] text-site-muted">
-                Avant de continuer, merci de lire et d&apos;accepter les conditions de « {service.name} ».
+                {t("service.conditionsDialogDescription", { name: service.name })}
               </DialogDescription>
             </DialogHeader>
             <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto rounded-2xl bg-site-surface-2 px-4 py-3.5">
@@ -264,9 +268,11 @@ export function WebBookingServicePanel({
             </ul>
             <div className="flex flex-col gap-1">
               <WebBookingCta type="button" onClick={handleAcceptAndContinue}>
-                J&apos;accepte et je continue
+                {t("service.acceptAndContinue")}
               </WebBookingCta>
-              <WebBookingSecondaryAction onClick={() => setConditionsDialogOpen(false)}>Annuler</WebBookingSecondaryAction>
+              <WebBookingSecondaryAction onClick={() => setConditionsDialogOpen(false)}>
+                {t("shared.cancel")}
+              </WebBookingSecondaryAction>
             </div>
           </DialogContent>
         </Dialog>

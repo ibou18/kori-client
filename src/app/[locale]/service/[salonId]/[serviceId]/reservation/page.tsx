@@ -5,6 +5,7 @@ import { resolveSalonTheme, type SalonSiteDto } from "@/app/[locale]/salon/[id]/
 import { SalonThemeProvider } from "@/app/[locale]/salon/[id]/theme/SalonThemeProvider";
 import { getSalonApi, getSalonServiceByIdApi } from "@/app/data/services";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -41,6 +42,7 @@ interface SalonMeta {
  * colonne centrée en carte sur ordinateur.
  */
 export default function ServiceReservationPage() {
+  const t = useTranslations("booking");
   const params = useParams();
   const salonId = params.salonId as string;
   const serviceId = params.serviceId as string;
@@ -49,7 +51,7 @@ export default function ServiceReservationPage() {
   const [service, setService] = useState<ServiceData | null>(null);
   const [salonMeta, setSalonMeta] = useState<SalonMeta>({ name: "", offersHomeService: false, province: "QC", site: null });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"notFound" | "loadFailed" | null>(null);
 
   const backHref = `/${locale}/salon/${salonId}`;
   const theme = useMemo(() => resolveSalonTheme(salonMeta.site), [salonMeta.site]);
@@ -68,7 +70,7 @@ export default function ServiceReservationPage() {
         if (svcRes?.success && svcRes?.data) {
           setService(svcRes.data as ServiceData);
         } else {
-          setError("Service introuvable ou indisponible.");
+          setError("notFound");
           setService(null);
         }
 
@@ -89,7 +91,7 @@ export default function ServiceReservationPage() {
         }
       } catch {
         if (!cancelled) {
-          setError("Impossible de charger la réservation.");
+          setError("loadFailed");
           setService(null);
         }
       } finally {
@@ -107,7 +109,7 @@ export default function ServiceReservationPage() {
     return (
       <div data-salon-page className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-neutral-600">
         <Loader2 className="size-10 animate-spin text-neutral-900" />
-        <p>Préparation de votre réservation…</p>
+        <p>{t("reservation.loading")}</p>
       </div>
     );
   }
@@ -115,9 +117,9 @@ export default function ServiceReservationPage() {
   if (error || !service?.options?.length) {
     return (
       <div data-salon-page className="flex min-h-[50vh] flex-col items-center justify-center px-4 text-center">
-        <p className="mb-4 text-neutral-700">{error || "Réservation indisponible."}</p>
+        <p className="mb-4 text-neutral-700">{t(error ? `reservation.${error}` : "reservation.unavailable")}</p>
         <Link href={backHref} className="font-semibold text-neutral-900 underline underline-offset-2">
-          Retour au salon
+          {t("shared.backToSalon")}
         </Link>
       </div>
     );
@@ -135,7 +137,7 @@ export default function ServiceReservationPage() {
     travelFees: service.travelFees ?? null,
   };
 
-  const displaySalonName = salonMeta.name || service.salon?.name || "Salon";
+  const displaySalonName = salonMeta.name || service.salon?.name || t("shared.salonFallback");
 
   return (
     <SalonThemeProvider theme={theme} className="-mx-4 -mb-12 -mt-4 min-h-screen lg:-mx-8">

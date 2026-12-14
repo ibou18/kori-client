@@ -35,72 +35,77 @@ import {
 import { ADMIN, EMPLOYEE, LOGO_BLACK, OWNER } from "@/shared/constantes";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import type { Messages } from "@/i18n/messages";
+import { useTranslations } from "next-intl";
 import { NavSecondary } from "./nav-secondary";
 
-const adminNavMain = [
+type NavKey = keyof Messages["pro"]["nav"];
+type NavItem = { titleKey: NavKey; url: string; icon: LucideIcon };
+
+const adminNavMain: NavItem[] = [
   {
-    title: "Dashboard",
+    titleKey: "dashboard",
     url: "/admin/dashboard",
     icon: LayoutDashboard,
   },
   {
-    title: "Utilisateurs",
+    titleKey: "users",
     url: "/admin/users",
     icon: Users,
   },
   {
-    title: "Prospects",
+    titleKey: "prospects",
     url: "/admin/prospect",
     icon: UserPlus,
   },
   {
-    title: "Salons",
+    titleKey: "salons",
     url: "/admin/salons",
     icon: Store,
   },
   {
-    title: "Relances CRM",
+    titleKey: "crm",
     url: "/admin/crm",
     icon: ClipboardList,
   },
   {
-    title: "Réservations",
+    titleKey: "bookings",
     url: "/admin/bookings",
     icon: Calendar,
   },
   {
-    title: "Paiements",
+    titleKey: "payments",
     url: "/admin/payments",
     icon: DollarSign,
   },
   {
-    title: "Services",
+    titleKey: "services",
     url: "/admin/services",
     icon: Wrench,
   },
   {
-    title: "Statistiques",
+    titleKey: "stats",
     url: "/admin/stats",
     icon: ChartBarIcon,
   },
   {
-    title: "Configuration",
+    titleKey: "config",
     url: "/admin/config",
     icon: Settings,
   },
   {
-    title: "Cartes",
+    titleKey: "maps",
     url: "/admin/maps",
     icon: MapIcon,
   },
   {
-    title: "Liens courts",
+    titleKey: "shortlinks",
     url: "/admin/shortlinks",
     icon: Link2,
   },
   {
-    title: "Campagnes",
+    titleKey: "campaigns",
     url: "/admin/campagnes",
     icon: Megaphone,
   },
@@ -112,8 +117,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { data: session }: any = useSession();
   const role = session?.user?.role as string | undefined;
   const salonId = session?.user?.salonId as string | undefined;
+  const t = useTranslations("pro");
 
-  const navMain = useMemo(() => {
+  const navItems = useMemo((): NavItem[] => {
     if (role === ADMIN) {
       return adminNavMain;
     }
@@ -121,7 +127,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     if (role === EMPLOYEE) {
       return [
         {
-          title: "Calendrier",
+          titleKey: "calendar",
           url: "/admin/calendrier",
           icon: Calendar,
         },
@@ -133,47 +139,47 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         : "/admin/salons";
       return [
         {
-          title: "Dashboard",
+          titleKey: "dashboard",
           url: "/admin/dashboard",
           icon: LayoutDashboard,
         },
         {
-          title: "Mon salon",
+          titleKey: "mySalon",
           url: salonPath,
           icon: Store,
         },
         {
-          title: "Mon mini-site",
+          titleKey: "myMiniSite",
           url: "/admin/mon-site",
           icon: Palette,
         },
         {
-          title: "Calendrier",
+          titleKey: "calendar",
           url: "/admin/calendrier",
           icon: Calendar,
         },
         {
-          title: "Réservations",
+          titleKey: "bookings",
           url: "/admin/bookings",
           icon: Calendar,
         },
         {
-          title: "Mes services",
+          titleKey: "myServices",
           url: "/admin/mes-services",
           icon: Scissors,
         },
         {
-          title: "Ma boutique",
+          titleKey: "myShop",
           url: "/admin/ma-boutique",
           icon: ShoppingBag,
         },
         {
-          title: "Paiements",
+          titleKey: "payments",
           url: "/admin/payments",
           icon: DollarSign,
         },
         {
-          title: "Encaissement en ligne",
+          titleKey: "onlineCheckout",
           url: "/admin/encaissement",
           icon: CreditCard,
         },
@@ -182,8 +188,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     return adminNavMain;
   }, [role, salonId]);
 
-  const shellLabel =
-    role === ADMIN ? "Administration" : "Espace professionnel";
+  const navMain = useMemo(
+    () =>
+      navItems.map(({ titleKey, ...item }) => ({
+        ...item,
+        title: t(`nav.${titleKey}`),
+      })),
+    [navItems, t],
+  );
+
+  const shellLabel = role === ADMIN ? t("shell.admin") : t("shell.pro");
 
   // Page d'accueil du shell selon le rôle (employé → planning uniquement)
   const homeUrl = role === EMPLOYEE ? "/admin/calendrier" : "/admin/dashboard";

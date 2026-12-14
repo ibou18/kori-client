@@ -2,52 +2,47 @@
 
 import { motion } from "framer-motion";
 import { Clock3, MapPin, ShieldCheck, Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { fadeInUp, staggerContainer, viewportOnce } from "./animations";
 import { SectionHeading } from "./SectionHeading";
 
 const benefits = [
   {
+    key: "nearby",
     icon: MapPin,
-    title: "Près de chez vous",
-    description:
-      "Géolocalisation précise et profils complets : photos, prestations, tarifs.",
     span: "lg:col-span-2",
     accent: "from-primary/15 to-transparent",
   },
   {
+    key: "allDay",
     icon: Clock3,
-    title: "24 h / 24",
-    description: "Réservez le soir, le dimanche, entre deux métros.",
     span: "",
     accent: "from-[#D9A441]/20 to-transparent",
   },
   {
+    key: "reviews",
     icon: Star,
-    title: "Avis authentiques",
-    description:
-      "Seuls les clients ayant réellement réservé peuvent laisser un avis.",
     span: "",
     accent: "from-[#D9A441]/20 to-transparent",
   },
   {
+    key: "payment",
     icon: ShieldCheck,
-    title: "Paiement sécurisé",
-    description:
-      "Acompte protégé via Stripe. Le reste se règle au salon, comme d'habitude.",
     span: "lg:col-span-2",
     accent: "from-primary/15 to-transparent",
   },
-];
+] as const;
 
 /** Grille « bento » des avantages côté client. */
 export function ClientBenefits() {
+  const t = useTranslations("home.clientBenefits");
   return (
     <section className="bg-[#F7F1E8] py-24 sm:py-32">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Pourquoi korí"
-          title="Pensé pour vos cheveux, votre style, votre emploi du temps."
-          description="Tresses, locs, coupes, barbe, ongles : des spécialistes qui connaissent leur métier, et une réservation qui ne vous fait pas perdre de temps."
+          eyebrow={t("eyebrow")}
+          title={t("title")}
+          description={t("description")}
         />
 
         <motion.div
@@ -59,7 +54,7 @@ export function ClientBenefits() {
         >
           {benefits.map((benefit) => (
             <motion.article
-              key={benefit.title}
+              key={benefit.key}
               variants={fadeInUp}
               whileHover={{ y: -4 }}
               className={`group relative overflow-hidden rounded-3xl border border-gray-900/5 bg-white p-8 shadow-sm ${benefit.span}`}
@@ -73,9 +68,11 @@ export function ClientBenefits() {
                   <benefit.icon className="size-5" />
                 </span>
                 <h3 className="mt-6 text-xl font-semibold text-gray-900">
-                  {benefit.title}
+                  {t(`items.${benefit.key}.title`)}
                 </h3>
-                <p className="mt-2 text-gray-600">{benefit.description}</p>
+                <p className="mt-2 text-gray-600">
+                  {t(`items.${benefit.key}.description`)}
+                </p>
               </div>
             </motion.article>
           ))}

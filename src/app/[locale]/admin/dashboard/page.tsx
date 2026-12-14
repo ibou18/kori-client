@@ -14,7 +14,9 @@ import {
   useGetSalons,
   useGetUsers,
 } from "@/app/data/hooks";
+import { dayjsLocale, intlLocale } from "@/i18n/format";
 import dayjs from "dayjs";
+import { useLocale, useTranslations } from "next-intl";
 import { EMPLOYEE, OWNER } from "@/shared/constantes";
 import {
   Select,
@@ -40,10 +42,11 @@ import { AdminKpiCards } from "./components/AdminKpiCards";
 import { DashboardHero } from "./components/DashboardHero";
 import { SalonProDashboard } from "./SalonProDashboard";
 
-type EvolutionRange = "7" | "15" | "30" | "90" | "180" | "365";
+const EVOLUTION_RANGES = ["7", "15", "30", "90", "180", "365"] as const;
+type EvolutionRange = (typeof EVOLUTION_RANGES)[number];
 
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat("fr-CA", {
+const formatCurrency = (amount: number, locale: string) => {
+  return new Intl.NumberFormat(intlLocale(locale), {
     style: "currency",
     currency: "CAD",
   }).format(amount);
@@ -61,22 +64,24 @@ const getEvolutionDateParams = (range: EvolutionRange) => {
   };
 };
 
-const formatEvolutionDateLabel = (value: string) => {
+const formatEvolutionDateLabel = (value: string, locale: string) => {
   if (/^\d{4}-\d{2}$/.test(value)) {
     const [year, month] = value.split("-");
-    return new Intl.DateTimeFormat("fr-CA", {
+    return new Intl.DateTimeFormat(intlLocale(locale), {
       month: "short",
       year: "2-digit",
     }).format(new Date(Number(year), Number(month) - 1, 1));
   }
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return dayjs(value).format("DD MMM");
+    return dayjs(value).locale(dayjsLocale(locale)).format("DD MMM");
   }
   return value;
 };
 
 export default function Dashboard() {
   const { data: session } = useSession();
+  const t = useTranslations("pro.adminDashboard");
+  const locale = useLocale();
   const salonUser = session?.user as
     | { role?: string; salonId?: string }
     | undefined;
@@ -95,9 +100,9 @@ export default function Dashboard() {
   if (salonUser?.role === OWNER || salonUser?.role === EMPLOYEE) {
     if (!salonUser.salonId) {
       return (
-        <PageWrapper title="Tableau de bord salon">
+        <PageWrapper title={t("noSalonTitle")}>
           <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900 text-sm">
-            Aucun salon n’est associé à votre compte. Contactez le support Korí.
+            {t("noSalon")}
           </p>
         </PageWrapper>
       );
@@ -113,7 +118,7 @@ export default function Dashboard() {
     : [];
 
   const getRangeLabel = (range: EvolutionRange) => {
-    return `${range} derniers jours`;
+    return t("rangeLabel", { days: range });
   };
 
   const buildRegistrationEvolution = (
@@ -167,8 +172,14 @@ export default function Dashboard() {
 
     const labelFormatter =
       grouping === "month"
-        ? new Intl.DateTimeFormat("fr-CA", { month: "short", year: "2-digit" })
-        : new Intl.DateTimeFormat("fr-CA", { day: "2-digit", month: "short" });
+        ? new Intl.DateTimeFormat(intlLocale(locale), {
+            month: "short",
+            year: "2-digit",
+          })
+        : new Intl.DateTimeFormat(intlLocale(locale), {
+            day: "2-digit",
+            month: "short",
+          });
 
     const incrementDate = (date: Date): Date => {
       const next = new Date(date);
@@ -235,30 +246,38 @@ export default function Dashboard() {
     Array.isArray(bookingEvolutionRaw) ? bookingEvolutionRaw : []
   ).map((item: { date: string; bookings: number; platformFees: number }) => ({
     ...item,
-    label: formatEvolutionDateLabel(item.date),
+    label: formatEvolutionDateLabel(item.date, locale),
   }));
   const hasBookingEvolutionData = bookingEvolutionSeries.length > 0;
 
   return (
     <div className="container mx-auto px-2 py-6">
       <DashboardHero
-        subtitle="Vue d'ensemble de la plateforme Korí"
+        subtitle={t("subtitle")}
         highlights={[
           {
-            label: "Réservations aujourd'hui",
+            label: t("bookingsToday"),
             value: adminStats?.data?.bookings?.today ?? "—",
           },
           {
-            label: "Revenus payés ce mois",
+            label: t("paidRevenueThisMonth"),
             value: adminStats?.data
-              ? formatCurrency(adminStats.data.revenue?.thisMonth || 0)
+              ? formatCurrency(adminStats.data.revenue?.thisMonth || 0, locale)
               : "—",
           },
         ]}
         actions={[
-          { label: "Salons", href: "/admin/salons", icon: Store },
-          { label: "Réservations", href: "/admin/bookings", icon: Calendar },
-          { label: "Paiements", href: "/admin/payments", icon: DollarSign },
+          { label: t("actions.salons"), href: "/admin/salons", icon: Store },
+          {
+            label: t("actions.bookings"),
+            href: "/admin/bookings",
+            icon: Calendar,
+          },
+          {
+            label: t("actions.payments"),
+            href: "/admin/payments",
+            icon: DollarSign,
+          },
         ]}
       />
 
@@ -271,11 +290,10 @@ export default function Dashboard() {
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div>
                 <h3 className="text-base font-semibold text-gray-900">
-                  Période des graphiques d'inscriptions
+                  {t("periodTitle")}
                 </h3>
                 <p className="text-sm text-gray-500">
-                  Filtre appliqué aux graphiques d&apos;inscriptions,
-                  réservations et frais Korí
+                  {t("periodDescription")}
                 </p>
               </div>
               <div className="w-full md:w-[240px]">
@@ -286,15 +304,14 @@ export default function Dashboard() {
                   }
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Choisir une période" />
+                    <SelectValue placeholder={t("choosePeriod")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="7">7 derniers jours</SelectItem>
-                    <SelectItem value="15">15 derniers jours</SelectItem>
-                    <SelectItem value="30">30 derniers jours</SelectItem>
-                    <SelectItem value="90">90 derniers jours</SelectItem>
-                    <SelectItem value="180">180 derniers jours</SelectItem>
-                    <SelectItem value="365">365 derniers jours</SelectItem>
+                    {EVOLUTION_RANGES.map((range) => (
+                      <SelectItem key={range} value={range}>
+                        {getRangeLabel(range)}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -303,10 +320,12 @@ export default function Dashboard() {
 
           <div className="rounded-lg bg-white p-6 shadow">
             <h3 className="text-lg font-semibold text-gray-900 mb-1">
-              Évolution des salons inscrits
+              {t("salonsEvolutionTitle")}
             </h3>
             <p className="text-sm text-gray-500 mb-4">
-              Nombre cumulé de salons sur les {getRangeLabel(evolutionRange)}
+              {t("salonsEvolutionDescription", {
+                range: getRangeLabel(evolutionRange),
+              })}
             </p>
             {isChartsLoading ? (
               <Skeleton className="h-72 w-full" />
@@ -321,8 +340,10 @@ export default function Dashboard() {
                     <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                     <Tooltip
-                      formatter={(value: number) => [`${value}`, "Salons"]}
-                      labelFormatter={(label: string) => `Mois: ${label}`}
+                      formatter={(value: number) => [`${value}`, t("salonsSeries")]}
+                      labelFormatter={(label: string) =>
+                        t("monthLabel", { label })
+                      }
                     />
                     <Area
                       type="monotone"
@@ -342,10 +363,12 @@ export default function Dashboard() {
 
           <div className="rounded-lg bg-white p-6 shadow">
             <h3 className="text-lg font-semibold text-gray-900 mb-1">
-              Évolution des clients inscrits
+              {t("clientsEvolutionTitle")}
             </h3>
             <p className="text-sm text-gray-500 mb-4">
-              Nombre cumulé de clients sur les {getRangeLabel(evolutionRange)}
+              {t("clientsEvolutionDescription", {
+                range: getRangeLabel(evolutionRange),
+              })}
             </p>
             {isChartsLoading ? (
               <Skeleton className="h-72 w-full" />
@@ -360,8 +383,10 @@ export default function Dashboard() {
                     <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                     <Tooltip
-                      formatter={(value: number) => [`${value}`, "Clients"]}
-                      labelFormatter={(label: string) => `Mois: ${label}`}
+                      formatter={(value: number) => [`${value}`, t("clientsSeries")]}
+                      labelFormatter={(label: string) =>
+                        t("monthLabel", { label })
+                      }
                     />
                     <Area
                       type="monotone"
@@ -382,17 +407,18 @@ export default function Dashboard() {
           <div className="rounded-lg bg-white p-6 shadow">
             <h3 className="text-lg font-semibold text-gray-900 mb-1 flex items-center">
               <Calendar className="w-5 h-5 mr-2 text-[#53745D]" />
-              Évolution des réservations
+              {t("bookingsEvolutionTitle")}
             </h3>
             <p className="text-sm text-gray-500 mb-4">
-              Nombre de réservations créées sur les{" "}
-              {getRangeLabel(evolutionRange)}
+              {t("bookingsEvolutionDescription", {
+                range: getRangeLabel(evolutionRange),
+              })}
             </p>
             {bookingEvolutionLoading ? (
               <Skeleton className="h-72 w-full" />
             ) : !hasBookingEvolutionData ? (
               <p className="text-sm text-gray-500 py-16 text-center">
-                Aucune réservation sur cette période.
+                {t("noBookings")}
               </p>
             ) : (
               <div className="h-72 w-full">
@@ -407,12 +433,13 @@ export default function Dashboard() {
                     <Tooltip
                       formatter={(value: number) => [
                         `${value}`,
-                        "Réservations",
+                        t("bookingsSeries"),
                       ]}
                       labelFormatter={(_label: string, payload) =>
                         payload?.[0]?.payload?.date
                           ? formatEvolutionDateLabel(
                               String(payload[0].payload.date),
+                              locale,
                             )
                           : _label
                       }
@@ -436,17 +463,16 @@ export default function Dashboard() {
           <div className="rounded-lg bg-white p-6 shadow">
             <h3 className="text-lg font-semibold text-gray-900 mb-1 flex items-center">
               <DollarSign className="w-5 h-5 mr-2 text-[#4A6854]" />
-              Frais de réservation Korí
+              {t("feesTitle")}
             </h3>
             <p className="text-sm text-gray-500 mb-4">
-              Commissions perçues (réservations payées) sur les{" "}
-              {getRangeLabel(evolutionRange)}
+              {t("feesDescription", { range: getRangeLabel(evolutionRange) })}
             </p>
             {bookingEvolutionLoading ? (
               <Skeleton className="h-72 w-full" />
             ) : !hasBookingEvolutionData ? (
               <p className="text-sm text-gray-500 py-16 text-center">
-                Aucun frais sur cette période.
+                {t("noFees")}
               </p>
             ) : (
               <div className="h-72 w-full">
@@ -460,7 +486,7 @@ export default function Dashboard() {
                     <YAxis
                       tick={{ fontSize: 12 }}
                       tickFormatter={(v) =>
-                        new Intl.NumberFormat("fr-CA", {
+                        new Intl.NumberFormat(intlLocale(locale), {
                           notation: "compact",
                           maximumFractionDigits: 1,
                         }).format(v)
@@ -468,13 +494,14 @@ export default function Dashboard() {
                     />
                     <Tooltip
                       formatter={(value: number) => [
-                        formatCurrency(value),
-                        "Frais Korí",
+                        formatCurrency(value, locale),
+                        t("feesSeries"),
                       ]}
                       labelFormatter={(_label: string, payload) =>
                         payload?.[0]?.payload?.date
                           ? formatEvolutionDateLabel(
                               String(payload[0].payload.date),
+                              locale,
                             )
                           : _label
                       }
@@ -497,13 +524,12 @@ export default function Dashboard() {
 
           <div className="xl:col-span-2 rounded-lg bg-white p-6 shadow">
             <h3 className="text-lg font-semibold text-gray-900 mb-1">
-              Inscriptions par période (non cumulé)
+              {t("registrationsTitle")}
             </h3>
             <p className="text-sm text-gray-500 mb-4">
-              Nombre de nouveaux salons et de nouveaux clients par intervalle sur
-              les {getRangeLabel(evolutionRange)} — chaque barre correspond à la
-              période affichée sur l&apos;axe, sans addition avec les périodes
-              précédentes.
+              {t("registrationsDescription", {
+                range: getRangeLabel(evolutionRange),
+              })}
             </p>
             {isChartsLoading ? (
               <Skeleton className="h-72 w-full" />
@@ -527,19 +553,21 @@ export default function Dashboard() {
                         `${value}`,
                         name,
                       ]}
-                      labelFormatter={(label: string) => `Période : ${label}`}
+                      labelFormatter={(label: string) =>
+                        t("periodLabel", { label })
+                      }
                     />
                     <Legend />
                     <Bar
                       dataKey="nouveauxSalons"
-                      name="Nouveaux salons"
+                      name={t("newSalons")}
                       fill="#4A6854"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={40}
                     />
                     <Bar
                       dataKey="nouveauxClients"
-                      name="Nouveaux clients"
+                      name={t("newClients")}
                       fill="#7A9B82"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={40}

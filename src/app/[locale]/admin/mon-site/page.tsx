@@ -59,6 +59,7 @@ import Link from "next/link";
 import { ADMIN } from "@/shared/constantes";
 import { useParams, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 interface Draft {
@@ -97,6 +98,7 @@ const LOGO_MAX_BYTES = 2 * 1024 * 1024;
  * poussé à l'iframe par `postMessage` ; rien n'est enregistré avant « Publier ».
  */
 export default function MonSitePage() {
+  const t = useTranslations("proSalon.miniSite");
   const params = useParams();
   const locale = (params.locale as string) || "fr";
   const searchParams = useSearchParams();
@@ -258,11 +260,11 @@ export default function MonSitePage() {
   const onPickLogo = (file: File | undefined) => {
     if (!file) return;
     if (!["image/png", "image/jpeg"].includes(file.type)) {
-      alert("Logo : PNG ou JPG uniquement.");
+      alert(t("logo.invalidFormat"));
       return;
     }
     if (file.size > LOGO_MAX_BYTES) {
-      alert("Logo : 2 Mo maximum.");
+      alert(t("logo.tooLarge"));
       return;
     }
     // Le gabarit par défaut est sans logo : importer un logo active son affichage
@@ -282,19 +284,25 @@ export default function MonSitePage() {
 
   if (!salonId) {
     return (
-      <PageWrapper title="Mon mini-site">
-        <p className="text-sm text-slate-600">Aucun salon associé à ce compte.</p>
+      <PageWrapper title={t("title")}>
+        <p className="text-sm text-slate-600">{t("noSalon")}</p>
       </PageWrapper>
     );
   }
 
   return (
     <PageWrapper
-      title={isAdminEditing ? `Mini-site${salon?.name ? ` de ${salon.name}` : ""}` : "Mon mini-site"}
+      title={
+        isAdminEditing
+          ? salon?.name
+            ? t("titleAdminNamed", { name: salon.name })
+            : t("titleAdmin")
+          : t("title")
+      }
       description={
         isAdminEditing
-          ? `Vous modifiez en tant qu'administrateur le mini-site de ${salon?.name ?? "ce salon"} : « Publier » le met en ligne pour ses clients.`
-          : "Gabarit, logo, couleurs, police : votre page de réservation à votre image."
+          ? t("descriptionAdmin", { name: salon?.name ?? t("thisSalon") })
+          : t("description")
       }
       actions={
         <div className="flex flex-wrap gap-2">
@@ -302,7 +310,7 @@ export default function MonSitePage() {
             <Button asChild variant="outline" size="sm">
               <Link href={`/${locale}/admin/salons/${salonId}`}>
                 <ArrowLeft className="size-4" />
-                Fiche du salon
+                {t("salonPage")}
               </Link>
             </Button>
           )}
@@ -310,7 +318,7 @@ export default function MonSitePage() {
             <Button asChild variant="outline" size="sm">
               <a href={publicUrl} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="size-4" />
-                Voir la page publique
+                {t("viewPublicPage")}
               </a>
             </Button>
           )}
@@ -321,24 +329,24 @@ export default function MonSitePage() {
         {/* ---------------- Formulaire ---------------- */}
         <aside className="space-y-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
           {/* Gabarit */}
-          <Field label="Gabarit d'entête" hint="La différence se joue sur l'entête ; le reste de la page est identique.">
+          <Field label={t("template.label")} hint={t("template.hint")}>
             <div className="grid grid-cols-3 gap-2">
-              {SALON_TEMPLATES.map((t) => {
-                const active = draft.template === t.key;
+              {SALON_TEMPLATES.map((tpl) => {
+                const active = draft.template === tpl.key;
                 return (
                   <button
-                    key={t.key}
+                    key={tpl.key}
                     type="button"
                     aria-pressed={active}
-                    title={t.description}
-                    onClick={() => patch({ template: t.key })}
+                    title={t(`templates.${tpl.key}.description`)}
+                    onClick={() => patch({ template: tpl.key })}
                     className={cn(
                       "rounded-xl border-2 p-2 text-left text-xs transition-colors",
                       active ? "border-slate-900" : "border-slate-200 hover:border-slate-300",
                     )}
                   >
-                    <TemplateSketch template={t.key} palette={palette} showLogo={draft.showLogo} />
-                    <span className="mt-1.5 block font-semibold text-slate-800">{t.label}</span>
+                    <TemplateSketch template={tpl.key} palette={palette} showLogo={draft.showLogo} />
+                    <span className="mt-1.5 block font-semibold text-slate-800">{t(`templates.${tpl.key}.label`)}</span>
                   </button>
                 );
               })}
@@ -346,7 +354,7 @@ export default function MonSitePage() {
           </Field>
 
           {/* Logo */}
-          <Field label="Logo">
+          <Field label={t("logo.label")}>
             <div className="flex items-center gap-3">
               <div
                 className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full text-xl font-bold shadow ring-4 ring-white"
@@ -358,7 +366,7 @@ export default function MonSitePage() {
                 }}
               >
                 {savedSite?.logoUrl ? (
-                  <Image src={savedSite.logoUrl} alt="Logo" width={64} height={64} className="size-full object-cover" />
+                  <Image src={savedSite.logoUrl} alt={t("logo.alt")} width={64} height={64} className="size-full object-cover" />
                 ) : (
                   initials
                 )}
@@ -383,7 +391,7 @@ export default function MonSitePage() {
                   onClick={() => fileInputRef.current?.click()}
                 >
                   {uploadLogo.isPending ? <Loader2 className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}
-                  {savedSite?.logoUrl ? "Remplacer" : "Importer un logo ou une photo"}
+                  {savedSite?.logoUrl ? t("logo.replace") : t("logo.upload")}
                 </Button>
                 {savedSite?.logoUrl && (
                   <Button
@@ -395,37 +403,37 @@ export default function MonSitePage() {
                     onClick={() => deleteLogo.mutate({ salonId })}
                   >
                     <Trash2 className="size-4" />
-                    Retirer (initiales « {initials} »)
+                    {t("logo.remove", { initials })}
                   </Button>
                 )}
-                <p className="text-[11px] text-slate-500">PNG ou JPG, carré, 2 Mo max.</p>
+                <p className="text-[11px] text-slate-500">{t("logo.help")}</p>
               </div>
             </div>
             <label className="mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2.5 text-sm">
               <span>
-                <span className="font-medium text-slate-800">Afficher le logo sur la page</span>
+                <span className="font-medium text-slate-800">{t("logo.show")}</span>
                 <span className="block text-[11px] text-slate-500">
-                  Désactivé : entête sans logo ni initiales, seulement votre nom.
+                  {t("logo.showHint")}
                 </span>
               </span>
-              <Switch checked={draft.showLogo} onChange={(v) => patch({ showLogo: v })} aria-label="Afficher le logo" className="shrink-0" />
+              <Switch checked={draft.showLogo} onChange={(v) => patch({ showLogo: v })} aria-label={t("logo.showAria")} className="shrink-0" />
             </label>
           </Field>
 
           {/* Thème de couleurs */}
-          <Field label="Thème de couleurs">
+          <Field label={t("colorTheme.label")}>
             <div className="grid grid-cols-2 gap-2">
-              {SALON_COLOR_THEMES.map((t) => {
-                const active = draft.colorTheme === t.key;
+              {SALON_COLOR_THEMES.map((theme) => {
+                const active = draft.colorTheme === theme.key;
                 const presets = previewMode === "dark" ? SALON_PRESET_DARK_PALETTES : SALON_PRESET_PALETTES;
-                const p = t.key === "CUSTOM" ? (active ? palette : null) : presets[t.key];
+                const p = theme.key === "CUSTOM" ? (active ? palette : null) : presets[theme.key];
                 return (
                   <button
-                    key={t.key}
+                    key={theme.key}
                     type="button"
                     aria-pressed={active}
-                    title={t.description}
-                    onClick={() => pickColorTheme(t.key)}
+                    title={t(`colorThemes.${theme.key}.description`)}
+                    onClick={() => pickColorTheme(theme.key)}
                     className={cn(
                       "flex items-center gap-2.5 rounded-xl border-2 p-2.5 text-left transition-colors",
                       active ? "border-slate-900" : "border-slate-200 hover:border-slate-300",
@@ -444,8 +452,10 @@ export default function MonSitePage() {
                       )}
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-sm font-semibold text-slate-800">{t.label}</span>
-                      <span className="block text-[11px] leading-snug text-slate-500">{t.description}</span>
+                      <span className="block text-sm font-semibold text-slate-800">{t(`colorThemes.${theme.key}.label`)}</span>
+                      <span className="block text-[11px] leading-snug text-slate-500">
+                        {t(`colorThemes.${theme.key}.description`)}
+                      </span>
                     </span>
                   </button>
                 );
@@ -456,16 +466,16 @@ export default function MonSitePage() {
               <div className="mt-3 space-y-4 rounded-xl bg-slate-50 p-3">
                 <ColorField
                   id="primaryColor"
-                  label="Couleur d'accent"
-                  hint="Boutons Réserver, filtres, barre de progression, liens."
+                  label={t("colorTheme.accent")}
+                  hint={t("colorTheme.accentHint")}
                   value={draft.primaryColor}
                   presets={CUSTOM_ACCENT_PRESETS}
                   onChange={(v) => patch({ primaryColor: v })}
                 />
                 <ColorField
                   id="secondaryColor"
-                  label="Fond doux"
-                  hint="Bande sous l'entête, pied de page, boutons retour."
+                  label={t("colorTheme.surface")}
+                  hint={t("colorTheme.surfaceHint")}
                   value={draft.secondaryColor}
                   presets={CUSTOM_SURFACE_PRESETS}
                   onChange={(v) => patch({ secondaryColor: v })}
@@ -479,14 +489,19 @@ export default function MonSitePage() {
                   {lowContrast ? <AlertTriangle className="mt-0.5 size-3.5 shrink-0" /> : <Check className="mt-0.5 size-3.5 shrink-0" />}
                   <span>
                     {lowContrast
-                      ? `Contraste faible (bouton ${ctaContrast.toFixed(1)}:1, accent sur fond ${accentOnSurface.toFixed(1)}:1). Choisissez un accent plus foncé ou un fond plus clair.`
-                      : `Lisibilité OK — bouton ${ctaContrast.toFixed(1)}:1, accent sur fond ${accentOnSurface.toFixed(1)}:1.`}
+                      ? t("colorTheme.lowContrast", {
+                          cta: ctaContrast.toFixed(1),
+                          surface: accentOnSurface.toFixed(1),
+                        })
+                      : t("colorTheme.contrastOk", {
+                          cta: ctaContrast.toFixed(1),
+                          surface: accentOnSurface.toFixed(1),
+                        })}
                   </span>
                 </div>
                 {draft.appearance !== "LIGHT" && (
                   <p className="text-[11px] text-slate-500">
-                    En sombre, l&apos;accent est éclairci automatiquement pour rester lisible ; le fond doux est remplacé par un gris
-                    teinté de l&apos;accent.
+                    {t("colorTheme.darkNote")}
                   </p>
                 )}
               </div>
@@ -494,8 +509,8 @@ export default function MonSitePage() {
           </Field>
 
           {/* Apparence */}
-          <Field label="Apparence" hint="Automatique : clair ou sombre selon le réglage du téléphone ou de l'ordinateur du visiteur.">
-            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Apparence">
+          <Field label={t("appearance.label")} hint={t("appearance.hint")}>
+            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("appearance.label")}>
               {SALON_APPEARANCES.map((a) => {
                 const active = draft.appearance === a.key;
                 const Icon = APPEARANCE_ICONS[a.key];
@@ -513,7 +528,7 @@ export default function MonSitePage() {
                     type="button"
                     role="radio"
                     aria-checked={active}
-                    title={a.description}
+                    title={t(`appearances.${a.key}.description`)}
                     onClick={() => pickAppearance(a.key)}
                     className={cn(
                       "flex flex-col items-start gap-1.5 rounded-xl border-2 p-2.5 text-left transition-colors",
@@ -530,7 +545,7 @@ export default function MonSitePage() {
                         aria-hidden
                       />
                     </span>
-                    <span className="text-sm font-semibold text-slate-800">{a.label}</span>
+                    <span className="text-sm font-semibold text-slate-800">{t(`appearances.${a.key}.label`)}</span>
                   </button>
                 );
               })}
@@ -538,7 +553,7 @@ export default function MonSitePage() {
           </Field>
 
           {/* Police */}
-          <Field label="Police" hint="Trois paires titres + texte. La police ne change pas la mise en page.">
+          <Field label={t("font.label")} hint={t("font.hint")}>
             <div className="grid grid-cols-3 gap-2">
               {fontChoices.map((f) => {
                 const active = draft.font === f.key;
@@ -547,7 +562,7 @@ export default function MonSitePage() {
                     key={f.key}
                     type="button"
                     aria-pressed={active}
-                    title={f.mood}
+                    title={t(`fonts.${f.key}.mood`)}
                     onClick={() => patch({ font: f.key })}
                     className={cn(
                       "flex flex-col items-start rounded-xl border-2 px-2.5 py-2 text-left transition-colors",
@@ -560,8 +575,10 @@ export default function MonSitePage() {
                     >
                       Aa
                     </span>
-                    <span className="mt-1.5 w-full text-xs font-semibold leading-tight text-slate-800">{f.label}</span>
-                    <span className="w-full min-w-0 text-[10px] leading-snug text-slate-500">{f.mood}</span>
+                    <span className="mt-1.5 w-full text-xs font-semibold leading-tight text-slate-800">
+                      {t(`fonts.${f.key}.label`)}
+                    </span>
+                    <span className="w-full min-w-0 text-[10px] leading-snug text-slate-500">{t(`fonts.${f.key}.mood`)}</span>
                   </button>
                 );
               })}
@@ -573,16 +590,16 @@ export default function MonSitePage() {
                 textTransform: getFontOption(draft.font).uppercase ? "uppercase" : "none",
               }}
             >
-              {salon?.name || "Nom du salon"}
+              {salon?.name || t("font.sampleName")}
             </p>
           </Field>
 
           {/* Accroche */}
-          <Field label="Phrase d'accroche (optionnelle)" htmlFor="tagline" hint="Remplace la liste de vos spécialités sous l'entête.">
+          <Field label={t("tagline.label")} htmlFor="tagline" hint={t("tagline.hint")}>
             <Input
               id="tagline"
               maxLength={120}
-              placeholder="Ex. Coiffeuse afro · Tresses · Locs · Tissage"
+              placeholder={t("tagline.placeholder")}
               value={draft.tagline}
               onChange={(e) => patch({ tagline: e.target.value })}
             />
@@ -592,7 +609,7 @@ export default function MonSitePage() {
           <div className="flex gap-2 border-t border-slate-100 pt-4">
             <Button type="button" variant="outline" onClick={onReset} className="flex-1">
               <RotateCcw className="size-4" />
-              Réinitialiser
+              {t("reset")}
             </Button>
             <Button
               type="button"
@@ -601,34 +618,34 @@ export default function MonSitePage() {
               className="flex-1 bg-slate-900 hover:bg-slate-800"
             >
               {updateSite.isPending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />}
-              Publier
+              {t("publish")}
             </Button>
           </div>
           {dirty && (
-            <p className="text-center text-[11px] text-amber-700">Modifications non publiées : l&apos;aperçu seul les montre.</p>
+            <p className="text-center text-[11px] text-amber-700">{t("unpublished")}</p>
           )}
         </aside>
 
         {/* ---------------- Aperçu ---------------- */}
         <section className="min-w-0">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <p className="text-sm text-slate-600">Aperçu en direct de votre page publique.</p>
+            <p className="text-sm text-slate-600">{t("preview.intro")}</p>
             <div className="flex items-center gap-2">
             {draft.appearance === "AUTO" && (
-              <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5" aria-label="Mode de l'aperçu">
-                <DeviceButton active={previewMode === "light"} onClick={() => setAutoPreviewMode("light")} label="Aperçu clair">
+              <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5" aria-label={t("preview.modeAria")}>
+                <DeviceButton active={previewMode === "light"} onClick={() => setAutoPreviewMode("light")} label={t("preview.light")}>
                   <Sun className="size-4" />
                 </DeviceButton>
-                <DeviceButton active={previewMode === "dark"} onClick={() => setAutoPreviewMode("dark")} label="Aperçu sombre">
+                <DeviceButton active={previewMode === "dark"} onClick={() => setAutoPreviewMode("dark")} label={t("preview.dark")}>
                   <Moon className="size-4" />
                 </DeviceButton>
               </div>
             )}
             <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
-              <DeviceButton active={device === "mobile"} onClick={() => setDevice("mobile")} label="Mobile">
+              <DeviceButton active={device === "mobile"} onClick={() => setDevice("mobile")} label={t("preview.mobile")}>
                 <Smartphone className="size-4" />
               </DeviceButton>
-              <DeviceButton active={device === "desktop"} onClick={() => setDevice("desktop")} label="Ordinateur">
+              <DeviceButton active={device === "desktop"} onClick={() => setDevice("desktop")} label={t("preview.desktop")}>
                 <Monitor className="size-4" />
               </DeviceButton>
             </div>
@@ -647,7 +664,7 @@ export default function MonSitePage() {
                   ref={iframeRef}
                   key={previewUrl}
                   src={previewUrl}
-                  title="Aperçu du mini-site"
+                  title={t("preview.iframeTitle")}
                   className="size-full"
                   onLoad={() => setIframeReady(true)}
                 />
@@ -738,6 +755,7 @@ function ColorField({
   presets: readonly string[];
   onChange: (hex: string) => void;
 }) {
+  const t = useTranslations("proSalon.miniSite.colorTheme");
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);
   return (
@@ -760,7 +778,7 @@ function ColorField({
             style={{ background: c }}
           />
         ))}
-        <label className="relative size-7 cursor-pointer overflow-hidden rounded-full border border-dashed border-slate-400" title="Couleur personnalisée">
+        <label className="relative size-7 cursor-pointer overflow-hidden rounded-full border border-dashed border-slate-400" title={t("customColor")}>
           <input
             id={id}
             type="color"
@@ -774,7 +792,7 @@ function ColorField({
           />
         </label>
         <Input
-          aria-label={`${label} (hex)`}
+          aria-label={t("hexAria", { label })}
           value={text}
           onChange={(e) => {
             setText(e.target.value);

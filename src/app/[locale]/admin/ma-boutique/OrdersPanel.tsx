@@ -4,37 +4,53 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { intlLocale } from "@/i18n/format";
 import { CalendarDays, Loader2, PackageCheck, Store } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 import type { AdminProductOrder, ProductOrderStatus } from "./types";
 import { useAdminProductOrders, useOrderAction } from "./useShopAdmin";
 
-const cad = (cents: number) =>
-  new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(cents / 100);
+const cad = (cents: number, locale: string) =>
+  new Intl.NumberFormat(intlLocale(locale), { style: "currency", currency: "CAD" }).format(cents / 100);
 
-const dateTime = (iso: string) =>
-  new Intl.DateTimeFormat("fr-CA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+const dateTime = (iso: string, locale: string) =>
+  new Intl.DateTimeFormat(intlLocale(locale), { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
-const STATUS: Record<ProductOrderStatus, { label: string; variant: "default" | "secondary" | "outline" | "success" | "warning" | "destructive" }> = {
-  PENDING_PAYMENT: { label: "En attente de paiement", variant: "outline" },
-  PAID: { label: "Payée — à préparer", variant: "warning" },
-  READY_FOR_PICKUP: { label: "Prête", variant: "default" },
-  PICKED_UP: { label: "Remise", variant: "success" },
-  CANCELLED: { label: "Abandonnée", variant: "outline" },
-  REFUNDED: { label: "Remboursée", variant: "secondary" },
+/** Libellé : clé `proShop.orders.status.*`. */
+const STATUS: Record<
+  ProductOrderStatus,
+  {
+    key: "pendingPayment" | "paid" | "readyForPickup" | "pickedUp" | "cancelled" | "refunded";
+    variant: "default" | "secondary" | "outline" | "success" | "warning" | "destructive";
+  }
+> = {
+  PENDING_PAYMENT: { key: "pendingPayment", variant: "outline" },
+  PAID: { key: "paid", variant: "warning" },
+  READY_FOR_PICKUP: { key: "readyForPickup", variant: "default" },
+  PICKED_UP: { key: "pickedUp", variant: "success" },
+  CANCELLED: { key: "cancelled", variant: "outline" },
+  REFUNDED: { key: "refunded", variant: "secondary" },
 };
 
-const FILTERS: { key: string; label: string; status?: ProductOrderStatus }[] = [
-  { key: "all", label: "Toutes" },
-  { key: "PAID", label: "À préparer", status: "PAID" },
-  { key: "READY_FOR_PICKUP", label: "Prêtes", status: "READY_FOR_PICKUP" },
-  { key: "PICKED_UP", label: "Remises", status: "PICKED_UP" },
-  { key: "REFUNDED", label: "Remboursées", status: "REFUNDED" },
+/** Libellé : clé `proShop.orders.filters.*`. */
+const FILTERS: {
+  key: string;
+  label: "all" | "paid" | "readyForPickup" | "pickedUp" | "refunded";
+  status?: ProductOrderStatus;
+}[] = [
+  { key: "all", label: "all" },
+  { key: "PAID", label: "paid", status: "PAID" },
+  { key: "READY_FOR_PICKUP", label: "readyForPickup", status: "READY_FOR_PICKUP" },
+  { key: "PICKED_UP", label: "pickedUp", status: "PICKED_UP" },
+  { key: "REFUNDED", label: "refunded", status: "REFUNDED" },
 ];
 
 /** Commandes de produits du salon : à préparer, prêtes, remises ; annulation = remboursement intégral. */
 export function OrdersPanel({ salonId }: { salonId: string }) {
+  const t = useTranslations("proShop.orders");
+  const locale = useLocale();
   const [filter, setFilter] = useState("all");
   const status = FILTERS.find((f) => f.key === filter)?.status;
   const { data: orders = [], isLoading } = useAdminProductOrders(salonId, status);
@@ -55,7 +71,7 @@ export function OrdersPanel({ salonId }: { salonId: string }) {
               filter === f.key ? "border-primary bg-primary text-primary-foreground" : "hover:bg-accent",
             )}
           >
-            {f.label}
+            {t(`filters.${f.label}`)}
           </button>
         ))}
       </div>
@@ -66,14 +82,14 @@ export function OrdersPanel({ salonId }: { salonId: string }) {
         </div>
       ) : orders.length === 0 ? (
         <p className="rounded-lg border border-dashed py-12 text-center text-sm text-muted-foreground">
-          Aucune commande pour le moment.
+          {t("empty")}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
           {orders.map((order) => {
             const s = STATUS[order.status];
             const busy = action.isPending && action.variables?.id === order.id;
-            const clientName = [order.client.firstName, order.client.lastName].filter(Boolean).join(" ") || "Client";
+            const clientName = [order.client.firstName, order.client.lastName].filter(Boolean).join(" ") || t("clientFallback");
             const canReady = order.status === "PAID" && order.fulfillmentMode === "PICKUP";
             const canPickUp = order.status === "PAID" || order.status === "READY_FOR_PICKUP";
             return (
@@ -85,18 +101,18 @@ export function OrdersPanel({ salonId }: { salonId: string }) {
                       {order.fulfillmentMode === "WITH_BOOKING" && order.booking ? (
                         <>
                           <CalendarDays className="size-4" />
-                          Avec le rendez-vous du {dateTime(order.booking.appointmentStartDateTime)}
+                          {t("withBooking", { date: dateTime(order.booking.appointmentStartDateTime, locale) })}
                         </>
                       ) : (
                         <>
                           <Store className="size-4" />
-                          Retrait sans rendez-vous · payée le {order.paidAt ? dateTime(order.paidAt) : "—"}
+                          {t("pickup", { date: order.paidAt ? dateTime(order.paidAt, locale) : "—" })}
                         </>
                       )}
                     </p>
                     {order.client.phone && <p className="text-sm text-muted-foreground">{order.client.phone}</p>}
                   </div>
-                  <Badge variant={s.variant}>{s.label}</Badge>
+                  <Badge variant={s.variant}>{t(`status.${s.key}`)}</Badge>
                 </div>
 
                 <ul className="flex flex-col gap-2">
@@ -110,38 +126,42 @@ export function OrdersPanel({ salonId }: { salonId: string }) {
                       <span className="min-w-0 flex-1 truncate">
                         {item.productName} × {item.quantity}
                       </span>
-                      <span className="tabular-nums">{cad(item.lineTotalCents)}</span>
+                      <span className="tabular-nums">{cad(item.lineTotalCents, locale)}</span>
                     </li>
                   ))}
                 </ul>
 
                 {order.clientNotes && (
                   <p className="rounded-md bg-muted px-3 py-2 text-sm">
-                    <span className="font-medium">Note du client : </span>
+                    <span className="font-medium">{t("clientNote")}</span>
                     {order.clientNotes}
                   </p>
                 )}
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
                   <p className="text-sm text-muted-foreground">
-                    Payé {cad(order.subtotalCents)} · commission korí {cad(order.commissionCents)} ·{" "}
-                    <span className="font-medium text-foreground">vous recevez {cad(order.salonAmountCents)}</span>
+                    {t.rich("summary", {
+                      subtotal: cad(order.subtotalCents, locale),
+                      commission: cad(order.commissionCents, locale),
+                      amount: cad(order.salonAmountCents, locale),
+                      strong: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+                    })}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {canReady && (
                       <Button size="sm" variant="outline" disabled={busy} onClick={() => action.mutate({ id: order.id, action: "ready" })}>
-                        Marquer prête
+                        {t("actions.markReady")}
                       </Button>
                     )}
                     {canPickUp && (
                       <Button size="sm" disabled={busy} onClick={() => action.mutate({ id: order.id, action: "picked-up" })}>
                         {busy ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : <PackageCheck className="mr-1.5 size-4" />}
-                        Remise au client
+                        {t("actions.pickedUp")}
                       </Button>
                     )}
                     {canPickUp && (
                       <Button size="sm" variant="ghost" disabled={busy} onClick={() => setCancelling(order)}>
-                        Annuler et rembourser
+                        {t("actions.cancelRefund")}
                       </Button>
                     )}
                   </div>
@@ -155,16 +175,15 @@ export function OrdersPanel({ salonId }: { salonId: string }) {
       <Dialog open={!!cancelling} onOpenChange={(o) => !o && setCancelling(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Annuler cette commande ?</DialogTitle>
+            <DialogTitle>{t("cancelDialog.title")}</DialogTitle>
             <DialogDescription>
-              Le client est remboursé en entier ({cancelling ? cad(cancelling.subtotalCents) : ""}) et le stock est
-              recrédité. Cette action est définitive.
-              {cancelling?.fulfillmentMode === "WITH_BOOKING" && " Le rendez-vous associé n'est pas annulé."}
+              {t("cancelDialog.description", { amount: cancelling ? cad(cancelling.subtotalCents, locale) : "" })}
+              {cancelling?.fulfillmentMode === "WITH_BOOKING" && ` ${t("cancelDialog.bookingNotCancelled")}`}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setCancelling(null)}>
-              Garder la commande
+              {t("cancelDialog.keep")}
             </Button>
             <Button
               variant="destructive"
@@ -175,7 +194,7 @@ export function OrdersPanel({ salonId }: { salonId: string }) {
               }
             >
               {action.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
-              Annuler et rembourser
+              {t("cancelDialog.confirm")}
             </Button>
           </DialogFooter>
         </DialogContent>

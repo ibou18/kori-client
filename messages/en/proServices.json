@@ -1,0 +1,149 @@
+{
+  "salonTypes": {
+    "hairdresser": "Hair",
+    "barber": "Barber",
+    "nailSalon": "Nails",
+    "makeup": "Makeup",
+    "lashes": "Lashes and brows",
+    "bodyCare": "Body care"
+  },
+  "thickness": {
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large"
+  },
+  "list": {
+    "title": "My services",
+    "noSalon": "No salon is linked to your account.",
+    "searchPlaceholder": "Search for a service…",
+    "filters": {
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "serviceCount": "{count, plural, =1 {# service} other {# services}}",
+    "emptySection": "No services in this category.",
+    "addService": "Add a service",
+    "inactive": "Inactive",
+    "reactivate": "Reactivate",
+    "deleteDialog": {
+      "title": "Delete this service?",
+      "body": "This can't be undone. Existing bookings won't be affected.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    }
+  },
+  "new": {
+    "title": "New service",
+    "titleWithType": "New service – {type}"
+  },
+  "edit": {
+    "title": "Edit service",
+    "notFound": "Service not found. It may have been deleted."
+  },
+  "backToServices": "Back to services",
+  "form": {
+    "select": {
+      "intro": "Pick a predefined service (pre-filled) or create your own.",
+      "defaultTitle": "Choose a default service",
+      "defaultSubtitle": "Browse the catalogue by category",
+      "customTitle": "Create a custom service",
+      "customSubtitle": "Define your own service"
+    },
+    "banner": {
+      "default": "Default service: {name}",
+      "custom": "Custom service",
+      "change": "Change"
+    },
+    "name": {
+      "label": "Service name *",
+      "placeholder": "E.g. Women's haircut"
+    },
+    "description": {
+      "label": "Description",
+      "placeholder": "Describe the service…"
+    },
+    "pricing": {
+      "labelWithOptions": "Options & prices",
+      "label": "Price",
+      "add": "Add",
+      "removeOption": "Remove this option",
+      "optionName": "Option name",
+      "optionNamePlaceholder": "E.g. Medium size",
+      "basePrice": "Base price",
+      "basePriceHint": "Regular price shown to clients",
+      "promoPrice": "Sale price",
+      "optional": "(optional)",
+      "promoPriceHint": "Discounted price; leave empty if there's no promotion",
+      "currencyNote": "Amounts in Canadian dollars. The sale price must be lower than or equal to the base price."
+    },
+    "extension": {
+      "label": "Extensions included",
+      "hint": "Does the service include extensions?"
+    },
+    "duration": {
+      "label": "Duration",
+      "hoursOne": "{hours} hour",
+      "hoursOther": "{hours} hours"
+    },
+    "location": {
+      "label": "Location",
+      "salon": "At the salon",
+      "home": "At home"
+    },
+    "travelFees": "Travel fee ($) *",
+    "specifics": {
+      "label": "Details",
+      "placeholder": "E.g. Includes shampoo and styling"
+    },
+    "photo": {
+      "label": "Service photo",
+      "previewAlt": "Preview",
+      "remove": "Remove photo",
+      "change": "Change",
+      "add": "Add a photo",
+      "hint": "JPG, PNG, WebP — 5 MB max"
+    },
+    "cancel": "Cancel",
+    "save": "Save",
+    "create": "Create",
+    "invalid": "Invalid form",
+    "categoryRequired": "Please select a category"
+  },
+  "validation": {
+    "selectService": "Please select a default service or create a custom one",
+    "nameRequired": "Service name is required",
+    "optionRequired": "At least one price option is required",
+    "optionLabel": "Option {index}",
+    "priceRequired": "The regular price for \"{label}\" is required and must be greater than 0",
+    "durationRequired": "Duration is required and must be greater than 0",
+    "travelFeesRequired": "A travel fee is required for an at-home service"
+  },
+  "selection": {
+    "title": "Choose a service",
+    "searchPlaceholder": "Search for a service…",
+    "allCategories": "All categories",
+    "empty": "No default services in this category",
+    "groups": {
+      "withOptions": "With options",
+      "simple": "Simple"
+    }
+  },
+  "custom": {
+    "title": "Create a custom service",
+    "thicknessTitle": "Thickness options",
+    "back": "Back",
+    "categoryLabel": "Choose a category *",
+    "categoryHint": "Select the category your service belongs to",
+    "noCategory": "No categories available for this salon type.",
+    "thicknessLabel": "Thickness options *",
+    "thicknessHint": "Will your service have thickness options (Small, Medium, Large)?",
+    "withThickness": "With thickness options",
+    "withThicknessDesc": "The service will have 3 price options (Small, Medium, Large)",
+    "withoutThickness": "Without thickness options",
+    "withoutThicknessDesc": "The service will have a single price",
+    "cancel": "Cancel",
+    "next": "Next",
+    "continue": "Continue"
+  }
+}

@@ -5,9 +5,10 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
+import { dateFnsLocale } from "@/i18n/format";
 import { addDays, format, startOfDay } from "date-fns";
-import { fr } from "date-fns/locale";
 import { Calendar as CalendarIcon, Loader2 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import type {
@@ -84,6 +85,8 @@ export function WebBookingSlotPanel({
   summary,
   extra,
 }: WebBookingSlotPanelProps) {
+  const t = useTranslations("booking");
+  const dateLocale = dateFnsLocale(useLocale());
   const today = useMemo(() => startOfDay(new Date()), []);
   const [date, setDate] = useState(() => localDateToISO(today));
   const [stripStart, setStripStart] = useState<Date>(today);
@@ -128,18 +131,18 @@ export function WebBookingSlotPanel({
   };
 
   const slotNote = isLoading || isFetching
-    ? "Chargement…"
+    ? t("shared.loading")
     : isError || !data
       ? ""
       : slots.length === 0
-        ? "Aucun créneau"
-        : `${slots.length} créneau${slots.length > 1 ? "x" : ""}`;
+        ? t("slot.none")
+        : t("slot.count", { count: slots.length });
 
   if (!selectedOptionId) {
     return (
       <div className="px-5 py-5">
         <p className="rounded-xl border border-site-warning-border bg-site-warning-bg px-3 py-2 text-sm text-site-warning">
-          Choisissez d&apos;abord une formule de prestation.
+          {t("slot.chooseOptionFirst")}
         </p>
       </div>
     );
@@ -159,7 +162,7 @@ export function WebBookingSlotPanel({
             onClick={onEditSelection}
             className="flex min-h-11 items-center text-sm font-semibold text-site-accent hover:underline"
           >
-            Modifier
+            {t("shared.edit")}
           </button>
         </div>
 
@@ -169,13 +172,13 @@ export function WebBookingSlotPanel({
         {hasEmployees && staffOptions.length > 0 && (
           <div role="radiogroup" aria-labelledby="wb-pro-title" className="flex flex-col gap-2.5">
             <p id="wb-pro-title" className="font-semibold">
-              Avec qui ?
+              {t("slot.withWhom")}
             </p>
             <div className="scrollbar-hide flex gap-2 overflow-x-auto pb-1">
               <StaffChoice
                 checked={assignmentMode === "FIRST_AVAILABLE"}
                 initials="✓"
-                name="Peu importe"
+                name={t("slot.anyone")}
                 onClick={() => {
                   onSelectSlot(null);
                   onAssignmentModeChange("FIRST_AVAILABLE");
@@ -203,18 +206,20 @@ export function WebBookingSlotPanel({
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-3">
             <p className="font-semibold capitalize">
-              {selectedCalendarDate ? format(selectedCalendarDate, "MMMM yyyy", { locale: fr }) : "Date"}
+              {selectedCalendarDate
+                ? format(selectedCalendarDate, t("formats.monthYear"), { locale: dateLocale })
+                : t("slot.date")}
             </p>
             <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen} modal={false}>
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  aria-label="Ouvrir le calendrier"
+                  aria-label={t("slot.openCalendar")}
                   aria-expanded={datePickerOpen}
                   className="flex min-h-10 items-center gap-1.5 rounded-full border border-site-border-strong bg-site-bg px-3.5 text-sm font-semibold text-site-fg hover:bg-site-surface"
                 >
                   <CalendarIcon className="size-4" />
-                  Calendrier
+                  {t("slot.calendar")}
                 </button>
               </PopoverTrigger>
               <PopoverContent
@@ -223,7 +228,7 @@ export function WebBookingSlotPanel({
               >
                 <Calendar
                   mode="single"
-                  locale={fr}
+                  locale={dateLocale}
                   selected={selectedCalendarDate}
                   onSelect={(d) => {
                     if (!d) return;
@@ -259,7 +264,7 @@ export function WebBookingSlotPanel({
                   key={iso}
                   type="button"
                   aria-pressed={active}
-                  aria-label={format(d, "EEEE d MMMM", { locale: fr })}
+                  aria-label={format(d, t("formats.dayLong"), { locale: dateLocale })}
                   onClick={() => pickDate(d)}
                   className={cn(
                     "flex h-[68px] flex-col items-center justify-center gap-0.5 rounded-[14px] border transition-colors",
@@ -268,7 +273,7 @@ export function WebBookingSlotPanel({
                       : "border-site-border-strong bg-site-bg text-site-fg hover:bg-site-surface",
                   )}
                 >
-                  <span className="text-xs capitalize">{format(d, "EEE", { locale: fr }).replace(".", "")}</span>
+                  <span className="text-xs capitalize">{format(d, "EEE", { locale: dateLocale }).replace(".", "")}</span>
                   <span className="text-lg font-semibold tabular-nums">{format(d, "d")}</span>
                 </button>
               );
@@ -279,27 +284,27 @@ export function WebBookingSlotPanel({
         {/* Créneaux */}
         <div className="flex flex-col gap-2.5">
           <div className="flex items-baseline justify-between gap-3">
-            <p className="font-semibold">Créneaux</p>
+            <p className="font-semibold">{t("slot.slotsTitle")}</p>
             <p className="text-[13px] text-site-muted">{slotNote}</p>
           </div>
           {isLoading || isFetching ? (
             <div className="flex items-center justify-center gap-2 py-6 text-sm text-site-muted">
               <Loader2 className="size-4 animate-spin text-site-accent" />
-              Chargement des disponibilités…
+              {t("slot.loadingAvailability")}
             </div>
           ) : isError || !data ? (
             <div className="flex flex-col items-start gap-2 py-2">
-              <p className="text-sm text-site-danger">Impossible de charger les créneaux.</p>
+              <p className="text-sm text-site-danger">{t("slot.loadError")}</p>
               <button type="button" onClick={() => refetch()} className="text-sm font-semibold text-site-accent underline">
-                Réessayer
+                {t("shared.retry")}
               </button>
             </div>
           ) : data.day?.hasHoliday ? (
             <p className="rounded-xl border border-site-warning-border bg-site-warning-bg px-3 py-2 text-sm text-site-warning">
-              {data.day.holidayReason || "Le salon est fermé ce jour-là."}
+              {data.day.holidayReason || t("slot.closedThatDay")}
             </p>
           ) : slots.length === 0 ? (
-            <p className="py-2 text-sm text-site-muted">Aucun créneau libre pour cette date. Choisissez un autre jour.</p>
+            <p className="py-2 text-sm text-site-muted">{t("slot.noSlotForDate")}</p>
           ) : (
             <div className="grid grid-cols-3 gap-2">
               {slots.map((slot) => {
@@ -333,7 +338,7 @@ export function WebBookingSlotPanel({
 
       <WebBookingStepActions summary={summary}>
         <WebBookingCta type="button" disabled={!canContinue} onClick={onContinue}>
-          Continuer
+          {t("shared.continue")}
         </WebBookingCta>
       </WebBookingStepActions>
     </>

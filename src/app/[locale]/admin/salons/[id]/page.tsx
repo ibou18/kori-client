@@ -10,7 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { ADMIN, OWNER } from "@/shared/constantes";
-import { SalonStatusBadge } from "@/utils/statusUtils";
+import { getSalonStatusConfig, StatusPill } from "@/utils/statusUtils";
+import { dayjsLocale, intlLocale } from "@/i18n/format";
+import { useRouter } from "@/i18n/navigation";
 import dayjs from "dayjs";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -38,7 +40,8 @@ import {
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
-import { useParams, useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 import { SalonPhotosManager } from "./SalonPhotosManager";
 
 interface Address {
@@ -189,11 +192,41 @@ function InfoRow({
   );
 }
 
+const WEEK_DAYS = [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
+] as const;
+
+/** Nom du jour dans la langue de la page, avec majuscule (« Lundi », « Monday »). */
+function weekdayLabel(index: number, locale: string) {
+  // 1er janvier 2024 = un lundi.
+  const name = new Intl.DateTimeFormat(intlLocale(locale), {
+    weekday: "long",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(2024, 0, 1 + index)));
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+/** Types de salon dont le libellé est traduit (proSalon.salonTypes). */
+const SALON_TYPE_KEYS = {
+  HAIRDRESSER: true,
+  BARBER: true,
+  NAIL_SALON: true,
+  SPA: true,
+  BEAUTY: true,
+} as const;
+
 export default function SalonDetailPage() {
+  const t = useTranslations("proSalon");
+  const locale = useLocale();
   const { data: session } = useSession();
   const router = useRouter();
   const params = useParams();
-  const locale = params?.locale as string;
   const salonId = params?.id as string;
 
   const { data: salonData, isLoading, error } = useGetSalon(salonId);
@@ -203,9 +236,9 @@ export default function SalonDetailPage() {
 
   if (!session) {
     return (
-      <PageWrapper title="Détails du salon">
+      <PageWrapper title={t("salonDetail.title")}>
         <p className="text-center mt-10">
-          Connexion requise pour accéder à cette page!
+          {t("shared.loginRequired")}
         </p>
       </PageWrapper>
     );
@@ -213,7 +246,7 @@ export default function SalonDetailPage() {
 
   if (isLoading) {
     return (
-      <PageWrapper title="Détails du salon">
+      <PageWrapper title={t("salonDetail.title")}>
         <div className="space-y-6">
           <Skeleton className="h-32 w-full" />
           <Skeleton className="h-64 w-full" />
@@ -225,17 +258,17 @@ export default function SalonDetailPage() {
 
   if (error || !salon) {
     return (
-      <PageWrapper title="Détails du salon">
+      <PageWrapper title={t("salonDetail.title")}>
         <div className="text-center mt-10">
           <p className="text-red-600 mb-4">
-            {error ? "Erreur lors du chargement du salon" : "Salon non trouvé"}
+            {error ? t("shared.loadError") : t("shared.notFound")}
           </p>
           <Button
             onClick={() => router.push("/admin/salons")}
             variant="outline"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Retour à la liste
+            {t("shared.backToList")}
           </Button>
         </div>
       </PageWrapper>
@@ -247,29 +280,25 @@ export default function SalonDetailPage() {
   // Propriétaire ou admin : le serveur revérifie la propriété du salon.
   const canManagePhotos = isAdmin || (session.user as any)?.role === OWNER;
 
-  const DAYS: [key: string, label: string][] = [
-    ["monday", "Lundi"],
-    ["tuesday", "Mardi"],
-    ["wednesday", "Mercredi"],
-    ["thursday", "Jeudi"],
-    ["friday", "Vendredi"],
-    ["saturday", "Samedi"],
-    ["sunday", "Dimanche"],
-  ];
-  // dayjs : 0 = dimanche ; DAYS commence au lundi
+  const dl = dayjsLocale(locale);
+  const formatDate = (value: string) => dayjs(value).locale(dl).format(t("shared.dateFormat"));
+  const formatDateTime = (value: string) =>
+    dayjs(value).locale(dl).format(t("shared.dateTimeFormat"));
+  // dayjs : 0 = dimanche ; WEEK_DAYS commence au lundi
   const todayIndex = (dayjs().day() + 6) % 7;
   const openingHoursList = salon.openingHours
-    ? DAYS.map(([key, label], index) => {
+    ? WEEK_DAYS.map((key, index) => {
         const dayHours = salon.openingHours[key];
         return {
-          day: label,
+          day: weekdayLabel(index, locale),
           hours: dayHours ? `${dayHours.open} – ${dayHours.close}` : null,
           isToday: index === todayIndex,
         };
       })
     : null;
 
-  const publicSalonHref = `/${locale}/salon/${salon.id}`;
+  // Le routeur de @/i18n/navigation ajoute la langue.
+  const publicSalonHref = `/salon/${salon.id}`;
   const addressLine = salon.address
     ? [
         salon.address.street,
@@ -287,11 +316,11 @@ export default function SalonDetailPage() {
   const holidays = salon.holidays ?? [];
 
   const kpis: { label: string; value: string | number; icon: LucideIcon }[] = [
-    { label: "Note moyenne", value: salon.rating?.toFixed(1) || "0.0", icon: Star },
-    { label: "Avis", value: salon.reviewCount || 0, icon: MessageSquare },
-    { label: "Services", value: services.length, icon: Scissors },
-    { label: "Employés", value: employees.length, icon: Users },
-    { label: "Photos", value: photos.length, icon: ImageIcon },
+    { label: t("salonDetail.kpis.rating"), value: salon.rating?.toFixed(1) || "0.0", icon: Star },
+    { label: t("salonDetail.kpis.reviews"), value: salon.reviewCount || 0, icon: MessageSquare },
+    { label: t("salonDetail.kpis.services"), value: services.length, icon: Scissors },
+    { label: t("salonDetail.kpis.employees"), value: employees.length, icon: Users },
+    { label: t("salonDetail.kpis.photos"), value: photos.length, icon: ImageIcon },
   ];
 
   return (
@@ -335,16 +364,24 @@ export default function SalonDetailPage() {
               {salon.name}
             </h2>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <SalonStatusBadge
-                isActive={salon.isActive}
-                isVerified={salon.isVerified}
+              <StatusPill
+                config={{
+                  ...getSalonStatusConfig(salon.isActive, salon.isVerified),
+                  label: t(
+                    !salon.isActive
+                      ? "status.inactive"
+                      : !salon.isVerified
+                        ? "status.unverified"
+                        : "status.active",
+                  ),
+                }}
               />
               {salon.offersHomeService && (
                 <Badge
                   variant="outline"
                   className="border-green-200 bg-green-50 text-green-700"
                 >
-                  Service à domicile
+                  {t("salonDetail.homeService")}
                 </Badge>
               )}
               {salon.accountSuspended && (
@@ -353,7 +390,7 @@ export default function SalonDetailPage() {
                   className="border-red-200 bg-red-50 text-red-700"
                 >
                   <AlertTriangle className="mr-1 h-3 w-3" />
-                  Suspendu
+                  {t("salonDetail.suspended")}
                 </Badge>
               )}
               {salon.visibilityReduced && (
@@ -361,12 +398,14 @@ export default function SalonDetailPage() {
                   variant="outline"
                   className="border-yellow-200 bg-yellow-50 text-yellow-700"
                 >
-                  Visibilité réduite
+                  {t("salonDetail.visibilityReduced")}
                 </Badge>
               )}
               {salon.salonTypes?.map((type) => (
                 <Badge key={type} variant="outline" className="text-slate-600">
-                  {type}
+                  {type in SALON_TYPE_KEYS
+                    ? t(`salonTypes.${type as keyof typeof SALON_TYPE_KEYS}`)
+                    : type}
                 </Badge>
               ))}
             </div>
@@ -378,8 +417,7 @@ export default function SalonDetailPage() {
             )}
             {salon.showFullAddress === false && (
               <p className="mt-1 text-xs text-slate-500">
-                Adresse masquée au public : ville et code postal seulement, adresse
-                complète après réservation.
+                {t("salonDetail.addressHidden")}
               </p>
             )}
           </div>
@@ -392,7 +430,7 @@ export default function SalonDetailPage() {
                 onClick={() => router.push("/admin/salons")}
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Retour
+                {t("shared.back")}
               </Button>
             )}
             <Button
@@ -401,7 +439,7 @@ export default function SalonDetailPage() {
               onClick={() => router.push(publicSalonHref)}
             >
               <ExternalLink className="mr-2 h-4 w-4" />
-              Page publique
+              {t("salonDetail.publicPage")}
             </Button>
             {isAdmin && (
               <Button
@@ -410,7 +448,7 @@ export default function SalonDetailPage() {
                 onClick={() => router.push(`/admin/mon-site?salonId=${salon.id}`)}
               >
                 <Palette className="mr-2 h-4 w-4" />
-                Mini-site
+                {t("salonDetail.miniSite")}
               </Button>
             )}
             <Button
@@ -418,7 +456,7 @@ export default function SalonDetailPage() {
               onClick={() => router.push(`/admin/salons/${salon.id}/edit`)}
             >
               <Edit className="mr-2 h-4 w-4" />
-              Modifier
+              {t("salonDetail.edit")}
             </Button>
           </div>
         </div>
@@ -451,10 +489,10 @@ export default function SalonDetailPage() {
         <div className="mt-4 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
-            <span className="font-semibold">Compte suspendu.</span>{" "}
+            <span className="font-semibold">{t("salonDetail.accountSuspended")}</span>{" "}
             {salon.suspensionReason}
             {salon.suspensionEndDate &&
-              ` Jusqu'au ${dayjs(salon.suspensionEndDate).format("DD MMM YYYY")}.`}
+              ` ${t("salonDetail.suspendedUntil", { date: formatDate(salon.suspensionEndDate) })}`}
           </p>
         </div>
       )}
@@ -463,20 +501,20 @@ export default function SalonDetailPage() {
         {/* Colonne principale */}
         <div className="space-y-6 lg:col-span-2">
           <div className="grid gap-6 md:grid-cols-2">
-            <Section title="Coordonnées" icon={Phone}>
+            <Section title={t("salonDetail.contact.title")} icon={Phone}>
               <dl className="space-y-3">
-                <InfoRow icon={Mail} label="Email">
+                <InfoRow icon={Mail} label={t("salonDetail.contact.email")}>
                   <a href={`mailto:${salon.email}`} className="hover:underline">
                     {salon.email}
                   </a>
                 </InfoRow>
-                <InfoRow icon={Phone} label="Téléphone">
+                <InfoRow icon={Phone} label={t("salonDetail.contact.phone")}>
                   <a href={`tel:${salon.phone}`} className="hover:underline">
                     {salon.phone}
                   </a>
                 </InfoRow>
                 {salon.website && (
-                  <InfoRow icon={Globe} label="Site web">
+                  <InfoRow icon={Globe} label={t("salonDetail.contact.website")}>
                     <a
                       href={salon.website}
                       target="_blank"
@@ -489,18 +527,18 @@ export default function SalonDetailPage() {
                   </InfoRow>
                 )}
                 {addressLine && (
-                  <InfoRow icon={MapPin} label="Adresse">
+                  <InfoRow icon={MapPin} label={t("salonDetail.contact.address")}>
                     {addressLine}
                   </InfoRow>
                 )}
-                <InfoRow icon={Clock} label="Fuseau horaire">
+                <InfoRow icon={Clock} label={t("salonDetail.contact.timezone")}>
                   {salon.timezone}
                 </InfoRow>
               </dl>
             </Section>
 
             {openingHoursList && (
-              <Section title="Horaires d'ouverture" icon={Clock}>
+              <Section title={t("salonDetail.openingHours")} icon={Clock}>
                 <ul className="space-y-0.5 text-sm">
                   {openingHoursList.map((item) => (
                     <li
@@ -517,7 +555,7 @@ export default function SalonDetailPage() {
                           !item.hours && "text-slate-400",
                         )}
                       >
-                        {item.hours ?? "Fermé"}
+                        {item.hours ?? t("salonDetail.closed")}
                       </span>
                     </li>
                   ))}
@@ -527,12 +565,12 @@ export default function SalonDetailPage() {
           </div>
 
           {canManagePhotos ? (
-            <Section title="Photos du salon" icon={ImageIcon} count={photos.length}>
+            <Section title={t("salonDetail.salonPhotos")} icon={ImageIcon} count={photos.length}>
               <SalonPhotosManager salonId={salon.id} salonName={salon.name} />
             </Section>
           ) : (
             photos.length > 0 && (
-              <Section title="Photos" icon={ImageIcon} count={photos.length}>
+              <Section title={t("salonDetail.photos")} icon={ImageIcon} count={photos.length}>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
                   {photos.map((photo) => (
                     <div key={photo.id} className="relative aspect-square overflow-hidden rounded-lg bg-slate-100">
@@ -545,7 +583,7 @@ export default function SalonDetailPage() {
                       />
                       {photo.isMain && (
                         <span className="absolute left-1.5 top-1.5 rounded-full bg-[#53745D] px-2 py-0.5 text-[10px] font-semibold text-white">
-                          Principale
+                          {t("salonDetail.mainPhoto")}
                         </span>
                       )}
                     </div>
@@ -556,7 +594,7 @@ export default function SalonDetailPage() {
           )}
 
           {services.length > 0 && (
-            <Section title="Services" icon={Scissors} count={services.length}>
+            <Section title={t("salonDetail.services")} icon={Scissors} count={services.length}>
               <ul className="divide-y divide-slate-100">
                 {services.slice(0, 10).map((service) => (
                   <li
@@ -578,7 +616,7 @@ export default function SalonDetailPage() {
                             variant="outline"
                             className="bg-slate-50 text-xs text-slate-500"
                           >
-                            Inactif
+                            {t("salonDetail.inactive")}
                           </Badge>
                         )}
                       </div>
@@ -590,21 +628,21 @@ export default function SalonDetailPage() {
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
                       <Clock className="h-3 w-3" />
-                      {service.duration} min
+                      {t("salonDetail.durationMinutes", { minutes: service.duration })}
                     </span>
                   </li>
                 ))}
               </ul>
               {services.length > 10 && (
                 <p className="mt-3 text-center text-xs text-slate-500">
-                  +{services.length - 10} autres services
+                  {t("salonDetail.moreServices", { count: services.length - 10 })}
                 </p>
               )}
             </Section>
           )}
 
           {employees.length > 0 && (
-            <Section title="Employés" icon={Users} count={employees.length}>
+            <Section title={t("salonDetail.employees")} icon={Users} count={employees.length}>
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {employees.map((employee) => (
                   <button
@@ -635,13 +673,13 @@ export default function SalonDetailPage() {
           )}
 
           {holidays.length > 0 && (
-            <Section title="Vacances" icon={Calendar} count={holidays.length}>
+            <Section title={t("salonDetail.holidays")} icon={Calendar} count={holidays.length}>
               <ul className="divide-y divide-slate-100">
                 {holidays.map((holiday) => (
                   <li key={holiday.id} className="py-2.5 first:pt-0 last:pb-0">
                     <p className="text-sm font-medium text-slate-900">
-                      {dayjs(holiday.startDate).format("DD MMM YYYY")} –{" "}
-                      {dayjs(holiday.endDate).format("DD MMM YYYY")}
+                      {formatDate(holiday.startDate)} –{" "}
+                      {formatDate(holiday.endDate)}
                     </p>
                     {holiday.reason && (
                       <p className="text-sm text-slate-500">{holiday.reason}</p>
@@ -653,13 +691,13 @@ export default function SalonDetailPage() {
           )}
 
           {/* Suivi CRM (admin / support) */}
-          <CrmNotesPanel subject={{ salonId: salon.id }} subjectLabel="ce salon" />
+          <CrmNotesPanel subject={{ salonId: salon.id }} subjectLabel={t("salonDetail.crmSubject")} />
         </div>
 
         {/* Colonne latérale */}
         <div className="space-y-6">
           {salon.owner && (
-            <Section title="Propriétaire" icon={User}>
+            <Section title={t("salonDetail.owner")} icon={User}>
               <div className="flex items-center gap-3">
                 {salon.owner.avatar ? (
                   <Image
@@ -692,17 +730,17 @@ export default function SalonDetailPage() {
                 className="mt-4 w-full"
                 onClick={() => router.push(`/admin/users/${salon.owner?.id}`)}
               >
-                Voir le profil
+                {t("salonDetail.viewProfile")}
               </Button>
             </Section>
           )}
 
           {(salon.stripeAccountId ||
             salon.stripeConnectEnabled !== undefined) && (
-            <Section title="Paiements" icon={CreditCard}>
+            <Section title={t("salonDetail.payments.title")} icon={CreditCard}>
               <dl className="space-y-3 text-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-slate-500">Stripe Connect</dt>
+                  <dt className="text-slate-500">{t("salonDetail.payments.stripeConnect")}</dt>
                   <dd>
                     <Badge
                       variant="outline"
@@ -712,43 +750,45 @@ export default function SalonDetailPage() {
                           : "border-yellow-200 bg-yellow-50 text-yellow-700"
                       }
                     >
-                      {salon.stripeConnectEnabled ? "Activé" : "Non activé"}
+                      {salon.stripeConnectEnabled
+                        ? t("salonDetail.payments.enabled")
+                        : t("salonDetail.payments.notEnabled")}
                     </Badge>
                   </dd>
                 </div>
                 {salon.commissionRate !== undefined && (
                   <div className="flex items-center justify-between gap-2">
-                    <dt className="text-slate-500">Commission</dt>
+                    <dt className="text-slate-500">{t("salonDetail.payments.commission")}</dt>
                     <dd className="font-semibold tabular-nums text-slate-900">
                       {(salon.commissionRate * 100).toFixed(1)} %
                     </dd>
                   </div>
                 )}
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-slate-500">Acompte à la réservation</dt>
+                  <dt className="text-slate-500">{t("salonDetail.payments.deposit")}</dt>
                   <dd className="text-right">
                     {salon.depositEnabled ? (
                       <>
                         <span className="font-semibold text-[#53745D]">
                           {salon.depositPercentage != null
                             ? `${Math.round(salon.depositPercentage * 100)} %`
-                            : "Taux plateforme"}
+                            : t("salonDetail.payments.platformRate")}
                         </span>
                         <span className="block text-xs text-slate-500">
                           {salon.depositPercentage != null
-                            ? "choisi par le salon"
-                            : "par défaut"}
+                            ? t("salonDetail.payments.chosenBySalon")
+                            : t("salonDetail.payments.byDefault")}
                         </span>
                       </>
                     ) : (
                       <Badge variant="outline" className="text-slate-600">
-                        Désactivé
+                        {t("salonDetail.payments.disabled")}
                       </Badge>
                     )}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <dt className="text-slate-500">Politique d&apos;annulation</dt>
+                  <dt className="text-slate-500">{t("salonDetail.payments.cancellationPolicy")}</dt>
                   <dd className="text-right">
                     {salon.cancellationNoticeHours != null &&
                     salon.cancellationLateRefundPercent != null ? (
@@ -757,19 +797,19 @@ export default function SalonDetailPage() {
                           {salon.cancellationNoticeHours} h · {salon.cancellationLateRefundPercent} %
                         </span>
                         <span className="block text-xs text-slate-500">
-                          délai · acompte remboursé si tardif
+                          {t("salonDetail.payments.cancellationPolicyHint")}
                         </span>
                       </>
                     ) : (
                       <Badge variant="outline" className="text-slate-600">
-                        Règle Kori
+                        {t("salonDetail.payments.koriRule")}
                       </Badge>
                     )}
                   </dd>
                 </div>
                 {salon.stripeAccountId && (
                   <div>
-                    <dt className="text-slate-500">Account ID</dt>
+                    <dt className="text-slate-500">{t("salonDetail.payments.accountId")}</dt>
                     <dd className="mt-0.5 break-all font-mono text-xs text-slate-700">
                       {salon.stripeAccountId}
                     </dd>
@@ -783,46 +823,45 @@ export default function SalonDetailPage() {
                   rel="noopener noreferrer"
                   className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-[#53745D] hover:underline"
                 >
-                  Ouvrir le dashboard Stripe
+                  {t("salonDetail.payments.openStripeDashboard")}
                   <ExternalLink className="h-3 w-3" />
                 </a>
               )}
             </Section>
           )}
 
-          <Section title="Informations système" icon={Shield}>
+          <Section title={t("salonDetail.system.title")} icon={Shield}>
             <dl className="space-y-3 text-sm">
               {salon.providerCancellationCount !== undefined &&
                 salon.providerCancellationCount > 0 && (
                   <div className="flex items-start justify-between gap-2">
-                    <dt className="text-slate-500">Annulations</dt>
+                    <dt className="text-slate-500">{t("salonDetail.system.cancellations")}</dt>
                     <dd className="text-right font-semibold text-slate-900">
                       {salon.providerCancellationCount}
                       {salon.lastProviderCancellation && (
                         <span className="block text-xs font-normal text-slate-500">
-                          dernière le{" "}
-                          {dayjs(salon.lastProviderCancellation).format(
-                            "DD MMM YYYY",
-                          )}
+                          {t("salonDetail.system.lastCancellation", {
+                            date: formatDate(salon.lastProviderCancellation),
+                          })}
                         </span>
                       )}
                     </dd>
                   </div>
                 )}
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500">Créé le</dt>
+                <dt className="text-slate-500">{t("salonDetail.system.createdAt")}</dt>
                 <dd className="font-medium text-slate-900">
-                  {dayjs(salon.createdAt).format("DD MMM YYYY à HH:mm")}
+                  {formatDateTime(salon.createdAt)}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-slate-500">Modifié le</dt>
+                <dt className="text-slate-500">{t("salonDetail.system.updatedAt")}</dt>
                 <dd className="font-medium text-slate-900">
-                  {dayjs(salon.updatedAt).format("DD MMM YYYY à HH:mm")}
+                  {formatDateTime(salon.updatedAt)}
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-500">ID salon</dt>
+                <dt className="text-slate-500">{t("salonDetail.system.salonId")}</dt>
                 <dd className="mt-0.5 break-all font-mono text-xs text-slate-700">
                   {salon.id}
                 </dd>

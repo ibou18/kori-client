@@ -1,4 +1,10 @@
-export const routing = {
-  locales: ["en", "fr", "es"], // Add your supported locales here
-  defaultLocale: "en", // Set your default locale here
-};
+import { defineRouting } from "next-intl/routing";
+import { defaultLocale, locales } from "./config";
+
+export const routing = defineRouting({
+  locales,
+  defaultLocale,
+  // Toutes les URL portent la langue (/fr/…, /en/…) : les liens du site sont
+  // construits ainsi et les URL canoniques / le sitemap en dépendent.
+  localePrefix: "always",
+});

@@ -15,18 +15,21 @@ export const LANDING_COLORS = {
   amberSoft: "#F6E7C8",
 } as const;
 
-/** Services mis en avant dans le ruban défilant du hero. */
+/**
+ * Services mis en avant dans le ruban défilant du hero : clés de
+ * `home.marquee.tags.<clé>` dans messages/<langue>/home.json.
+ */
 export const SERVICE_TAGS = [
-  "Coiffure",
-  "Tresses",
-  "Barbier",
-  "Manucure",
-  "Locs",
-  "Perruques",
-  "Soins capillaires",
-  "Maquillage",
-  "Cils & sourcils",
-  "Coloration",
-  "Lissage",
-  "Pédicure",
-];
+  "hair",
+  "braids",
+  "barber",
+  "manicure",
+  "locs",
+  "wigs",
+  "hairCare",
+  "makeup",
+  "lashesBrows",
+  "coloring",
+  "straightening",
+  "pedicure",
+] as const;

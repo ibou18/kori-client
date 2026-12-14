@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { BellRing, CalendarCheck, Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 
 interface FloatingCardProps {
@@ -39,6 +40,7 @@ function FloatingCard({ className, delay, children }: FloatingCardProps) {
 /** Mockup iPhone en CSS avec capture de l'app et cartes flottantes. */
 export function PhoneMockup() {
   const reduce = useReducedMotion();
+  const t = useTranslations("home.phoneMockup");
 
   return (
     <div className="relative mx-auto w-[280px] sm:w-[300px] lg:w-[320px]">
@@ -64,7 +66,7 @@ export function PhoneMockup() {
           <div className="overflow-hidden rounded-[2.4rem] bg-[#F7F1E8]">
             <Image
               src="/assets/screenshot/2.PNG"
-              alt="Aperçu de l'application korí : recherche de services"
+              alt={t("screenshotAlt")}
               width={1179}
               height={2556}
               priority
@@ -80,9 +82,9 @@ export function PhoneMockup() {
         </span>
         <div className="text-left leading-tight">
           <p className="text-xs font-semibold text-gray-900">
-            Réservation confirmée
+            {t("bookingConfirmed")}
           </p>
-          <p className="text-[11px] text-gray-500">Box braids · sam. 14 h</p>
+          <p className="text-[11px] text-gray-500">{t("bookingDetail")}</p>
         </div>
       </FloatingCard>
 
@@ -91,8 +93,8 @@ export function PhoneMockup() {
           <Star className="size-4 fill-current" />
         </span>
         <div className="text-left leading-tight">
-          <p className="text-xs font-semibold text-gray-900">Nouvel avis</p>
-          <p className="text-[11px] text-gray-500">★★★★★ « Parfait ! »</p>
+          <p className="text-xs font-semibold text-gray-900">{t("newReview")}</p>
+          <p className="text-[11px] text-gray-500">{t("reviewText")}</p>
         </div>
       </FloatingCard>
 
@@ -101,8 +103,8 @@ export function PhoneMockup() {
           <BellRing className="size-4" />
         </span>
         <div className="text-left leading-tight">
-          <p className="text-xs font-semibold text-gray-900">Rappel envoyé</p>
-          <p className="text-[11px] text-gray-500">SMS 24 h avant</p>
+          <p className="text-xs font-semibold text-gray-900">{t("reminderSent")}</p>
+          <p className="text-[11px] text-gray-500">{t("reminderDetail")}</p>
         </div>
       </FloatingCard>
     </div>

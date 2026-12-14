@@ -4,10 +4,11 @@ import { BookingDetailsModal } from "@/app/components/BookingDetailsModal";
 import { GenericModal } from "@/app/components/GenericModal";
 import { useGetClientBookings } from "@/app/data/hooks";
 import { Button } from "@/components/ui/button";
+import { dayjsLocale, intlLocale } from "@/i18n/format";
 import { BookingStatusBadge, PaymentStatusBadge } from "@/utils/statusUtils";
 import dayjs from "dayjs";
-import "dayjs/locale/fr";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -41,9 +42,9 @@ interface Booking {
   createdAt: string;
 }
 
-function formatCadFromCents(cents: number | undefined | null): string {
+function formatCadFromCents(cents: number | undefined | null, locale: string): string {
   if (cents === undefined || cents === null) return "—";
-  return new Intl.NumberFormat("fr-CA", {
+  return new Intl.NumberFormat(intlLocale(locale), {
     style: "currency",
     currency: "CAD",
     minimumFractionDigits: 2,
@@ -60,6 +61,7 @@ function BookingCard({
   locale: string;
   onOpen: () => void;
 }) {
+  const t = useTranslations("booking");
   const salonLink =
     booking.salon?.id != null
       ? `/${locale}/salon/${booking.salon.id}`
@@ -73,10 +75,10 @@ function BookingCard({
           <p className="font-semibold text-slate-900">
             {salonLink ? (
               <Link href={salonLink} className="text-[#53745D] hover:underline">
-                {booking.salon?.name || "Salon"}
+                {booking.salon?.name || t("shared.salonFallback")}
               </Link>
             ) : (
-              booking.salon?.name || "Salon"
+              booking.salon?.name || t("shared.salonFallback")
             )}
           </p>
           {serviceName && (
@@ -85,23 +87,23 @@ function BookingCard({
           <p className="text-sm text-slate-700 mt-2">
             <span className="font-medium">
               {dayjs(booking.appointmentStartDateTime)
-                .locale("fr")
-                .format("ddd D MMM YYYY · HH:mm")}
+                .locale(dayjsLocale(locale))
+                .format(t("formats.cardDate"))}
             </span>
             {" — "}
-            {dayjs(booking.appointmentEndDateTime).locale("fr").format("HH:mm")}
+            {dayjs(booking.appointmentEndDateTime).locale(dayjsLocale(locale)).format("HH:mm")}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <BookingStatusBadge status={booking.status} />
+          <BookingStatusBadge status={booking.status} t={t} />
           {booking.paymentStatus && (
-            <PaymentStatusBadge status={booking.paymentStatus} />
+            <PaymentStatusBadge status={booking.paymentStatus} t={t} />
           )}
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
         <span className="text-sm tabular-nums text-slate-600">
-          {formatCadFromCents(booking.payment?.total)}
+          {formatCadFromCents(booking.payment?.total, locale)}
         </span>
         <Button
           type="button"
@@ -110,7 +112,7 @@ function BookingCard({
           className="border-[#53745D] text-[#53745D] hover:bg-[#F0F4F1]"
           onClick={onOpen}
         >
-          Détails et gestion
+          {t("myBookings.details")}
         </Button>
       </div>
     </div>
@@ -156,6 +158,7 @@ function Section({
 }
 
 export default function MesRendezVousPage() {
+  const t = useTranslations("booking");
   const params = useParams();
   const locale = (params.locale as string) || "fr";
   const { data: session, status } = useSession();
@@ -191,7 +194,7 @@ export default function MesRendezVousPage() {
     return (
       <div className="flex min-h-[40vh] items-center justify-center gap-2 text-slate-600">
         <Loader2 className="h-6 w-6 animate-spin text-[#53745D]" />
-        Chargement…
+        {t("shared.loading")}
       </div>
     );
   }
@@ -200,10 +203,10 @@ export default function MesRendezVousPage() {
     return (
       <div className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
         <h1 className="text-xl font-semibold text-slate-900 mb-2">
-          Connexion requise
+          {t("myBookings.loginRequired")}
         </h1>
         <p className="text-sm text-slate-600 mb-6">
-          Connectez-vous pour voir et gérer vos rendez-vous.
+          {t("myBookings.loginPrompt")}
         </p>
         <Button
           asChild
@@ -212,7 +215,7 @@ export default function MesRendezVousPage() {
           <Link
             href={`/${locale}/auth/signin?callbackUrl=${encodeURIComponent(callbackUrl)}`}
           >
-            Se connecter
+            {t("myBookings.login")}
           </Link>
         </Button>
       </div>
@@ -222,7 +225,7 @@ export default function MesRendezVousPage() {
   if ((session?.user as { role?: string } | undefined)?.role !== CLIENT) {
     return (
       <div className="mx-auto max-w-lg rounded-xl border border-amber-200 bg-amber-50 p-6 text-center text-sm text-amber-900">
-        Cette page est réservée aux comptes client Korí.
+        {t("myBookings.clientOnly")}
       </div>
     );
   }
@@ -235,39 +238,39 @@ export default function MesRendezVousPage() {
   return (
     <div className="mx-auto max-w-3xl pb-16">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-900">Mes rendez-vous</h1>
+        <h1 className="text-2xl font-bold text-slate-900">{t("myBookings.title")}</h1>
         <p className="text-sm text-slate-600 mt-1">
-          Consultez vos réservations à venir, passées ou annulées.
+          {t("myBookings.subtitle")}
         </p>
       </div>
 
       {isLoading ? (
         <div className="flex items-center justify-center gap-2 py-16 text-slate-600">
           <Loader2 className="h-6 w-6 animate-spin text-[#53745D]" />
-          Chargement de vos réservations…
+          {t("myBookings.loadingBookings")}
         </div>
       ) : (
         <div className="space-y-10">
           <Section
-            title="À venir"
+            title={t("myBookings.upcoming")}
             bookings={lists.upcoming}
             locale={locale}
             onSelect={openDetails}
-            empty="Aucun rendez-vous à venir."
+            empty={t("myBookings.upcomingEmpty")}
           />
           <Section
-            title="Passés"
+            title={t("myBookings.past")}
             bookings={lists.past}
             locale={locale}
             onSelect={openDetails}
-            empty="Aucun rendez-vous passé."
+            empty={t("myBookings.pastEmpty")}
           />
           <Section
-            title="Annulés"
+            title={t("myBookings.cancelled")}
             bookings={lists.cancelled}
             locale={locale}
             onSelect={openDetails}
-            empty="Aucune réservation annulée."
+            empty={t("myBookings.cancelledEmpty")}
           />
         </div>
       )}
@@ -275,8 +278,8 @@ export default function MesRendezVousPage() {
       <GenericModal
         open={modalOpen}
         onOpenChange={setModalOpen}
-        title="Détails de la réservation"
-        description="Informations sur votre rendez-vous"
+        title={t("myBookings.modalTitle")}
+        description={t("myBookings.modalDescription")}
         size="2xl"
       >
         {/* Types API allégés vs modal détail — cast pour réutiliser le modal existant */}

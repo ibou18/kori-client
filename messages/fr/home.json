@@ -1,0 +1,318 @@
+{
+  "metadata": {
+    "title": "Réservez coiffure, tresses, barbier et soins en 2 minutes",
+    "description": "Trouvez les meilleurs coiffeurs, barbiers et spécialistes beauté près de chez vous et réservez en ligne 24 h / 24. Professionnels : créez votre salon gratuitement, sans abonnement."
+  },
+  "hero": {
+    "proBadge": "Pros",
+    "proPitch": "100 % gratuit pour les professionnels",
+    "title": "Votre prochain rendez-vous <highlight>beauté</highlight> se réserve en 2 minutes.",
+    "subtitle": "Coiffure, tresses, barbier, manucure, soins : korí réunit les meilleurs pros près de chez vous. Choisissez un créneau, confirmez, c'est réservé.",
+    "bookWithApp": "Réserver avec l'app",
+    "imAPro": "Je suis un professionnel",
+    "trust": {
+      "instantConfirmation": "Confirmation instantanée",
+      "autoReminders": "Rappels automatiques",
+      "securePayment": "Paiement sécurisé"
+    },
+    "availableOn": "Disponible sur iOS et Android"
+  },
+  "phoneMockup": {
+    "screenshotAlt": "Aperçu de l'application korí : recherche de services",
+    "bookingConfirmed": "Réservation confirmée",
+    "bookingDetail": "Box braids · sam. 14 h",
+    "newReview": "Nouvel avis",
+    "reviewText": "★★★★★ « Parfait ! »",
+    "reminderSent": "Rappel envoyé",
+    "reminderDetail": "SMS 24 h avant"
+  },
+  "storeBadges": {
+    "appStoreLabel": "Télécharger korí sur l'App Store",
+    "googlePlayLabel": "Télécharger korí sur Google Play"
+  },
+  "marquee": {
+    "label": "Services disponibles sur korí",
+    "tags": {
+      "hair": "Coiffure",
+      "braids": "Tresses",
+      "barber": "Barbier",
+      "manicure": "Manucure",
+      "locs": "Locs",
+      "wigs": "Perruques",
+      "hairCare": "Soins capillaires",
+      "makeup": "Maquillage",
+      "lashesBrows": "Cils & sourcils",
+      "coloring": "Coloration",
+      "straightening": "Lissage",
+      "pedicure": "Pédicure"
+    }
+  },
+  "howItWorks": {
+    "eyebrow": "Réserver",
+    "title": "Trois étapes, <highlight>zéro appel</highlight>.",
+    "description": "Plus besoin d'appeler ou d'attendre une réponse par message. Tout se passe dans l'app, à n'importe quelle heure.",
+    "steps": {
+      "find": {
+        "title": "Trouvez votre pro",
+        "description": "Parcourez les salons et indépendants près de chez vous. Photos, prestations, avis : tout est là."
+      },
+      "slot": {
+        "title": "Choisissez votre créneau",
+        "description": "Agenda en temps réel. Sélectionnez la prestation, l'heure qui vous convient et confirmez."
+      },
+      "enjoy": {
+        "title": "Profitez, on s'occupe du reste",
+        "description": "Rappel automatique avant le rendez-vous, acompte sécurisé et avis après la prestation."
+      }
+    }
+  },
+  "proFree": {
+    "eyebrow": "Pour les professionnels",
+    "title": "Gratuit pour les pros. <highlight>Pour de vrai.</highlight>",
+    "description": "Pas d'abonnement, pas de frais d'inscription, pas d'engagement. Créez votre salon, publiez vos prestations et recevez vos premières réservations aujourd'hui.",
+    "perMonth": "par mois,",
+    "forever": "pour toujours.",
+    "createSalon": "Créer mon salon gratuitement",
+    "haveAccount": "J'ai déjà un compte",
+    "signupNote": "Inscription en 2 minutes. Aucune carte bancaire demandée.",
+    "comparison": {
+      "elsewhere": "Ailleurs",
+      "rows": {
+        "subscription": {
+          "label": "Abonnement mensuel",
+          "elsewhere": "29 à 99 $/mois",
+          "kori": "0 $"
+        },
+        "signupFee": {
+          "label": "Frais d'inscription",
+          "elsewhere": "Souvent",
+          "kori": "0 $"
+        },
+        "commitment": {
+          "label": "Engagement",
+          "elsewhere": "12 mois",
+          "kori": "Aucun"
+        },
+        "card": {
+          "label": "Carte bancaire requise",
+          "elsewhere": "Oui",
+          "kori": "Non"
+        }
+      }
+    },
+    "features": {
+      "calendar": {
+        "title": "Agenda intelligent",
+        "description": "Vos créneaux, vos pauses, vos jours off. Fini les doubles réservations."
+      },
+      "reminders": {
+        "title": "Rappels automatiques",
+        "description": "SMS et notifications envoyés à vos clients. Moins de no-show."
+      },
+      "deposit": {
+        "title": "Acompte à la réservation",
+        "description": "Un acompte sécurisé versé à la réservation pour protéger votre temps."
+      },
+      "sharePage": {
+        "title": "Page salon partageable",
+        "description": "Un lien à mettre sur Instagram, TikTok ou WhatsApp. Vos clients réservent seuls."
+      },
+      "team": {
+        "title": "Gestion d'équipe",
+        "description": "Invitez vos employés, chacun gère son propre agenda."
+      }
+    }
+  },
+  "clientBenefits": {
+    "eyebrow": "Pourquoi korí",
+    "title": "Pensé pour vos cheveux, votre style, votre emploi du temps.",
+    "description": "Tresses, locs, coupes, barbe, ongles : des spécialistes qui connaissent leur métier, et une réservation qui ne vous fait pas perdre de temps.",
+    "items": {
+      "nearby": {
+        "title": "Près de chez vous",
+        "description": "Géolocalisation précise et profils complets : photos, prestations, tarifs."
+      },
+      "allDay": {
+        "title": "24 h / 24",
+        "description": "Réservez le soir, le dimanche, entre deux métros."
+      },
+      "reviews": {
+        "title": "Avis authentiques",
+        "description": "Seuls les clients ayant réellement réservé peuvent laisser un avis."
+      },
+      "payment": {
+        "title": "Paiement sécurisé",
+        "description": "Acompte protégé via Stripe. Le reste se règle au salon, comme d'habitude."
+      }
+    }
+  },
+  "testimonials": {
+    "eyebrow": "Témoignages",
+    "title": "Ils ont réservé. Ils ont recommandé.",
+    "quoted": "« {quote} »",
+    "items": {
+      "amina": {
+        "quote": "korí m'a permis de trouver la coiffeuse parfaite pour mes tresses. Réservation simple et résultat impeccable !",
+        "role": "Cliente"
+      },
+      "marieClaire": {
+        "quote": "En tant que coiffeuse spécialisée, korí m'apporte de nouveaux clients chaque semaine. Et je ne paie rien, c'est ça le plus fou.",
+        "role": "Coiffeuse"
+      },
+      "fatima": {
+        "quote": "J'ai réservé ma coupe en 2 minutes. Le salon était exactement comme décrit et le service parfait !",
+        "role": "Cliente"
+      }
+    }
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Questions fréquentes",
+    "description": "Tout ce que vous devez savoir avant de réserver ou de vous inscrire.",
+    "otherQuestion": "Une autre question ?",
+    "contactUs": "Contactez-nous",
+    "items": {
+      "free": {
+        "question": "korí est-il vraiment gratuit pour les professionnels ?",
+        "answer": "Oui. Aucun abonnement, aucun frais d'inscription, aucun engagement et aucune carte bancaire demandée. Vous créez votre salon et commencez à recevoir des réservations sans rien payer."
+      },
+      "howToBook": {
+        "question": "Comment réserver une prestation ?",
+        "answer": "Téléchargez l'app, trouvez un pro près de chez vous, choisissez la prestation et le créneau, puis confirmez. Vous recevez une confirmation immédiate et un rappel avant le rendez-vous."
+      },
+      "payments": {
+        "question": "Les paiements sont-ils sécurisés ?",
+        "answer": "Oui. L'acompte versé à la réservation passe par Stripe. Vos informations bancaires ne sont jamais stockées par korí."
+      },
+      "cancel": {
+        "question": "Puis-je annuler ma réservation ?",
+        "answer": "Oui, depuis l'app, selon la politique d'annulation du prestataire. Les conditions sont affichées avant de confirmer."
+      },
+      "independent": {
+        "question": "Je suis coiffeuse à domicile, puis-je m'inscrire ?",
+        "answer": "Bien sûr. korí accueille les salons comme les indépendants : à domicile, en studio ou en déplacement. Vous paramétrez vos lieux de prestation."
+      },
+      "region": {
+        "question": "korí est-il disponible dans ma région ?",
+        "answer": "korí se développe progressivement au Canada. Ouvrez l'app pour voir les prestataires disponibles autour de vous."
+      }
+    }
+  },
+  "finalCta": {
+    "clients": {
+      "badge": "Clients",
+      "title": "Téléchargez korí et réservez votre prochain rendez-vous.",
+      "description": "Gratuit sur iOS et Android. Vos pros préférés, vos rendez-vous, vos rappels : tout au même endroit."
+    },
+    "pros": {
+      "badge": "Professionnels",
+      "title": "Ouvrez votre salon sur korí. <highlight>0 $, pour toujours.</highlight>",
+      "description": "Agenda, rappels, acomptes, page partageable. Tout ce qu'il faut pour remplir votre planning, sans abonnement.",
+      "cta": "Créer mon salon gratuitement"
+    }
+  },
+  "footer": {
+    "tagline": "La plateforme de réservation beauté qui connecte les clients aux meilleurs coiffeurs, barbiers et spécialistes près de chez eux.",
+    "columns": {
+      "kori": {
+        "about": "À propos",
+        "support": "Support"
+      },
+      "pros": {
+        "title": "Professionnels",
+        "createSalon": "Créer mon salon",
+        "signIn": "Se connecter",
+        "terms": "Conditions pros"
+      },
+      "legal": {
+        "title": "Légal",
+        "clientTerms": "Conditions clients",
+        "privacy": "Confidentialité",
+        "salesTerms": "CGV"
+      }
+    },
+    "rights": "© {year} korí. Tous droits réservés.",
+    "madeIn": "Fait avec soin au Canada."
+  },
+  "support": {
+    "title": "Support Kori",
+    "tabs": {
+      "contact": "Nous contacter",
+      "help": "Aide & Astuces"
+    },
+    "contact": {
+      "title": "Contactez-nous",
+      "description": "Nous sommes là pour vous aider. Envoyez-nous votre message.",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Votre nom",
+      "emailLabel": "Email",
+      "emailPlaceholder": "Votre email",
+      "subjectLabel": "Sujet",
+      "subjectPlaceholder": "Sujet (Réservation, Prestation, Paiement, Autre)",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Décrivez votre besoin ou votre problème (le plus de détails possible).",
+      "sending": "Envoi en cours...",
+      "send": "Envoyer le message",
+      "success": "Message envoyé avec succès!",
+      "error": "Une erreur est survenue"
+    },
+    "help": {
+      "title": "FAQ interactive",
+      "description": "Trouvez rapidement des réponses aux questions les plus fréquentes."
+    },
+    "faq": {
+      "howItWorks": {
+        "question": "Comment fonctionne Kori ?",
+        "answer": "Kori est une plateforme de mise en relation pour des prestations du quotidien. Vous pouvez réserver des services (coiffure, esthétique, massage, etc.) ou proposer vos propres services. Tout se fait en ligne avec paiement sécurisé via Stripe."
+      },
+      "howToBook": {
+        "question": "Comment réserver une prestation ?",
+        "answer": "Parcourez les prestataires disponibles, sélectionnez le service souhaité, choisissez votre créneau horaire et effectuez le paiement en ligne. Vous recevrez une confirmation par e-mail avec tous les détails de votre rendez-vous."
+      },
+      "offerServices": {
+        "question": "Comment proposer mes services sur Kori ?",
+        "answer": "Créez votre profil de prestataire, ajoutez vos services avec descriptions et photos, définissez vos tarifs et disponibilités. Une fois validé, vos services apparaîtront dans les résultats de recherche."
+      },
+      "payments": {
+        "question": "Comment fonctionnent les paiements ?",
+        "answer": "Au moment de réserver, vous payez en ligne les frais de service Kori. Certains salons demandent aussi un acompte, qui est déduit du prix de la prestation. Le reste est payé directement au salon le jour du rendez-vous. Tous les montants sont clairement affichés avant confirmation."
+      },
+      "cancel": {
+        "question": "Puis-je annuler ma réservation ?",
+        "answer": "Oui, vous pouvez annuler votre réservation jusqu'à 24h avant le rendez-vous pour obtenir un remboursement intégral. En cas d'annulation par le prestataire, le remboursement est automatique."
+      },
+      "security": {
+        "question": "Comment sécuriser mes transactions ?",
+        "answer": "Tous les paiements passent par Stripe, garantissant la sécurité de vos données bancaires. Ne payez jamais en dehors de la plateforme. Signalez tout comportement suspect au support."
+      },
+      "manageBookings": {
+        "question": "Comment gérer mes réservations ?",
+        "answer": "Consultez toutes vos réservations dans 'Mes rendez-vous'. Vous pouvez voir l'historique, les prochains rendez-vous, et gérer vos annulations depuis cette section."
+      },
+      "rate": {
+        "question": "Comment noter un prestataire ?",
+        "answer": "Après chaque prestation, évaluez votre expérience (1 à 5 étoiles) et laissez un commentaire. Cela aide les autres utilisateurs à choisir les meilleurs prestataires."
+      },
+      "serviceTypes": {
+        "question": "Quels types de prestations sont disponibles ?",
+        "answer": "Une large gamme de services : coiffure, esthétique, massage, manucure, pédicure, soins du visage, épilation, maquillage, et bien d'autres. Chaque prestataire peut proposer ses spécialités."
+      },
+      "contactProvider": {
+        "question": "Comment contacter un prestataire ?",
+        "answer": "Vous pouvez contacter le prestataire via la messagerie intégrée de Kori après avoir effectué une réservation. Cela permet d'échanger sur les détails de la prestation en toute sécurité."
+      },
+      "problem": {
+        "question": "Que faire en cas de problème ?",
+        "answer": "Contactez notre support client via le formulaire de contact ou à support@koribeauty.com. Nous nous engageons à résoudre rapidement tout problème lié à votre expérience sur la plateforme."
+      },
+      "fees": {
+        "question": "Quels sont les frais de service ?",
+        "answer": "Kori perçoit des frais de service calculés en pourcentage du prix de la prestation. Aucune taxe n'est ajoutée à ces frais. Ils couvrent la gestion du système, le support client et la maintenance technique. Le montant exact est affiché avant que vous confirmiez la réservation."
+      }
+    },
+    "meta": {
+      "title": "Support",
+      "description": "Contactez l'équipe korí ou trouvez la réponse à vos questions sur la réservation, les paiements et les annulations."
+    }
+  }
+}

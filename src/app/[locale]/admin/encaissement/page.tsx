@@ -11,8 +11,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { OWNER } from "@/shared/constantes";
 import { useQueryClient } from "@tanstack/react-query";
+import { dayjsLocale } from "@/i18n/format";
 import dayjs from "dayjs";
-import "dayjs/locale/fr";
 import {
   AlertTriangle,
   ArrowRight,
@@ -31,6 +31,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import { useSession } from "next-auth/react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
@@ -43,7 +44,7 @@ import {
   useStartStripeOnboarding,
 } from "./useStripeConnect";
 
-dayjs.locale("fr");
+type EncaissementTranslator = ReturnType<typeof useTranslations<"proBookings.encaissement">>;
 
 /**
  * Espace pro — Encaissement en ligne (Stripe Connect).
@@ -62,6 +63,7 @@ export default function EncaissementPage() {
 
 function EncaissementContent() {
   const { data: session, status: sessionStatus } = useSession();
+  const t = useTranslations("proBookings.encaissement");
   const params = useParams();
   const locale = (params.locale as string) || "fr";
   const role = (session?.user as { role?: string } | undefined)?.role;
@@ -101,20 +103,18 @@ function EncaissementContent() {
 
   if (!isOwner) {
     return (
-      <PageWrapper title="Encaissement en ligne">
-        <p className="text-sm text-muted-foreground">
-          Seul le propriétaire du salon peut configurer l&apos;encaissement en ligne.
-        </p>
+      <PageWrapper title={t("title")}>
+        <p className="text-sm text-muted-foreground">{t("ownerOnly")}</p>
       </PageWrapper>
     );
   }
 
   if (stripeParam === "expire") {
     return (
-      <CenteredSpinner label="Nous rouvrons la configuration de vos paiements…">
+      <CenteredSpinner label={t("reopening")}>
         {onboarding.isError && (
           <Button variant="outline" className="mt-4" onClick={() => onboarding.mutate()}>
-            Réessayer
+            {t("retry")}
           </Button>
         )}
       </CenteredSpinner>
@@ -125,8 +125,8 @@ function EncaissementContent() {
 
   return (
     <PageWrapper
-      title="Encaissement en ligne"
-      description="Recevez les acomptes et les achats de vos clients directement sur votre compte bancaire."
+      title={t("title")}
+      description={t("description")}
     >
       <div className="mx-auto flex max-w-4xl flex-col gap-6">
         {isLoading ? (
@@ -135,10 +135,10 @@ function EncaissementContent() {
           </div>
         ) : isError || !account ? (
           <div className="flex flex-col items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-900">
-            <p className="font-semibold">Impossible de récupérer l&apos;état de votre compte de paiement.</p>
+            <p className="font-semibold">{t("loadError")}</p>
             <Button variant="outline" size="sm" onClick={() => refetch()}>
               <RefreshCw className="mr-2 size-4" />
-              Réessayer
+              {t("retry")}
             </Button>
           </div>
         ) : (
@@ -177,39 +177,38 @@ function EncaissementContent() {
 // Carte principale : un message et une action selon l'état du compte
 // ─────────────────────────────────────────────────────────────────────────────
 
-const STATUS_COPY: Record<
-  StripeConnectStatus,
-  { tone: "neutral" | "amber" | "blue" | "green"; title: string; text: string; cta?: string }
-> = {
-  NOT_STARTED: {
-    tone: "neutral",
-    title: "Activez l'encaissement en ligne",
-    text: "Encaissez des acomptes à la réservation et vendez vos produits sur votre page korí. L'argent est versé automatiquement sur votre compte bancaire.",
-    cta: "Commencer la configuration",
-  },
-  INCOMPLETE: {
-    tone: "amber",
-    title: "Votre configuration n'est pas terminée",
-    text: "Vous avez commencé à remplir le formulaire Stripe. Reprenez là où vous vous êtes arrêté : vos réponses sont conservées.",
-    cta: "Reprendre la configuration",
-  },
-  ACTION_REQUIRED: {
-    tone: "amber",
-    title: "Stripe a besoin de quelques informations",
-    text: "Pour activer ou garder actifs vos paiements, complétez les informations demandées par Stripe.",
-    cta: "Compléter mes informations",
-  },
-  IN_REVIEW: {
-    tone: "blue",
-    title: "Vérification en cours",
-    text: "Stripe vérifie vos informations. C'est souvent fait en quelques minutes, parfois jusqu'à 2 jours ouvrables. Vous recevrez un courriel dès que vos paiements seront actifs.",
-  },
-  ACTIVE: {
-    tone: "green",
-    title: "Vos paiements en ligne sont actifs",
-    text: "Les paiements de vos clients sont versés automatiquement sur votre compte bancaire. Consultez votre solde et vos virements depuis votre tableau de bord Stripe.",
-  },
-};
+function statusCopy(
+  status: StripeConnectStatus,
+  t: EncaissementTranslator,
+): { tone: "neutral" | "amber" | "blue" | "green"; title: string; text: string; cta?: string } {
+  switch (status) {
+    case "NOT_STARTED":
+      return {
+        tone: "neutral",
+        title: t("status.notStarted.title"),
+        text: t("status.notStarted.text"),
+        cta: t("status.notStarted.cta"),
+      };
+    case "INCOMPLETE":
+      return {
+        tone: "amber",
+        title: t("status.incomplete.title"),
+        text: t("status.incomplete.text"),
+        cta: t("status.incomplete.cta"),
+      };
+    case "ACTION_REQUIRED":
+      return {
+        tone: "amber",
+        title: t("status.actionRequired.title"),
+        text: t("status.actionRequired.text"),
+        cta: t("status.actionRequired.cta"),
+      };
+    case "IN_REVIEW":
+      return { tone: "blue", title: t("status.inReview.title"), text: t("status.inReview.text") };
+    case "ACTIVE":
+      return { tone: "green", title: t("status.active.title"), text: t("status.active.text") };
+  }
+}
 
 const TONES = {
   neutral: { card: "border-[#34503F]/20 bg-[#F0F4F1]", icon: "bg-[#34503F] text-white" },
@@ -243,7 +242,9 @@ function StatusCard({
   onRefresh: () => void;
   refreshing: boolean;
 }) {
-  const copy = STATUS_COPY[account.status];
+  const t = useTranslations("proBookings.encaissement");
+  const locale = useLocale();
+  const copy = statusCopy(account.status, t);
   const tone = TONES[copy.tone];
   const Icon = STATUS_ICON[account.status];
   const canOpenDashboard = account.detailsSubmitted;
@@ -260,18 +261,26 @@ function StatusCard({
 
           {account.status === "ACTION_REQUIRED" && (
             <p className="text-sm font-medium text-amber-900">
-              {account.requirementsCount > 1
-                ? `${account.requirementsCount} informations à fournir`
-                : "1 information à fournir"}
+              {t("requirements", { count: Math.max(1, account.requirementsCount) })}
               {account.currentDeadline &&
-                ` · avant le ${dayjs(account.currentDeadline).format("D MMMM YYYY")}`}
+                t("deadline", {
+                  date: dayjs(account.currentDeadline)
+                    .locale(dayjsLocale(locale))
+                    .format(t("deadlineFormat")),
+                })}
             </p>
           )}
 
           {account.hasAccount && (
             <div className="mt-1 flex flex-wrap gap-2">
-              <Capability ok={account.chargesEnabled} label="Encaissements" />
-              <Capability ok={account.payoutsEnabled} label="Virements vers votre banque" />
+              <Capability
+                ok={account.chargesEnabled}
+                label={account.chargesEnabled ? t("capabilities.chargesOn") : t("capabilities.chargesPending")}
+              />
+              <Capability
+                ok={account.payoutsEnabled}
+                label={account.payoutsEnabled ? t("capabilities.payoutsOn") : t("capabilities.payoutsPending")}
+              />
             </div>
           )}
 
@@ -288,7 +297,7 @@ function StatusCard({
                 ) : (
                   <ArrowRight className="mr-2 size-4" />
                 )}
-                {starting ? "Ouverture de Stripe…" : copy.cta}
+                {starting ? t("openingStripe") : copy.cta}
               </Button>
             )}
             {canOpenDashboard && (
@@ -304,13 +313,13 @@ function StatusCard({
                 ) : (
                   <ExternalLink className="mr-2 size-4" />
                 )}
-                Mon tableau de bord Stripe
+                {t("stripeDashboard")}
               </Button>
             )}
             {account.status === "IN_REVIEW" && (
               <Button size="lg" variant="ghost" onClick={onRefresh} disabled={refreshing}>
                 <RefreshCw className={cn("mr-2 size-4", refreshing && "animate-spin")} />
-                Actualiser
+                {t("refresh")}
               </Button>
             )}
           </div>
@@ -318,8 +327,7 @@ function StatusCard({
           {account.status === "NOT_STARTED" && (
             <p className="mt-2 flex items-center gap-2 text-xs text-slate-600">
               <LockKeyhole className="size-3.5 shrink-0" />
-              Vous serez redirigé vers Stripe, le partenaire de paiement de korí. Vos coordonnées bancaires sont
-              saisies chez Stripe : korí n&apos;y a jamais accès.
+              {t("redirectNotice")}
             </p>
           )}
         </div>
@@ -337,12 +345,13 @@ function Capability({ ok, label }: { ok: boolean; label: string }) {
       )}
     >
       {ok ? <Check className="size-3.5" /> : <Clock className="size-3.5" />}
-      {label} {ok ? "actifs" : "en attente"}
+      {label}
     </span>
   );
 }
 
 function ReturnNotice({ status, onDismiss }: { status: StripeConnectStatus; onDismiss: () => void }) {
+  const t = useTranslations("proBookings.encaissement.returnNotice");
   const done = status === "ACTIVE";
   const pending = status === "IN_REVIEW" || status === "INCOMPLETE";
   return (
@@ -355,14 +364,14 @@ function ReturnNotice({ status, onDismiss }: { status: StripeConnectStatus; onDi
         )}
         <p className="text-slate-700">
           {done
-            ? "C'est fait : votre compte de paiement est actif."
+            ? t("done")
             : pending
-              ? "Bon retour ! Nous récupérons l'état de votre compte auprès de Stripe…"
-              : "Bon retour ! Voici où en est votre compte de paiement."}
+              ? t("pending")
+              : t("other")}
         </p>
       </div>
       <button onClick={onDismiss} className="text-xs text-slate-500 underline-offset-2 hover:underline">
-        Fermer
+        {t("close")}
       </button>
     </div>
   );
@@ -372,11 +381,8 @@ function ReturnNotice({ status, onDismiss }: { status: StripeConnectStatus; onDi
 // Étapes
 // ─────────────────────────────────────────────────────────────────────────────
 
-const STEPS = [
-  { title: "Vos informations", text: "Identité et compte bancaire, sur le formulaire sécurisé de Stripe." },
-  { title: "Vérification", text: "Stripe vérifie vos informations, souvent en quelques minutes." },
-  { title: "Paiements actifs", text: "Acomptes et ventes versés automatiquement sur votre compte." },
-];
+/** Textes : `proBookings.encaissement.steps.<clé>.{title,text}`. */
+const STEPS = ["info", "review", "active"] as const;
 
 function currentStep(status: StripeConnectStatus): number {
   switch (status) {
@@ -392,15 +398,17 @@ function currentStep(status: StripeConnectStatus): number {
 }
 
 function Progress({ status }: { status: StripeConnectStatus }) {
+  const t = useTranslations("proBookings.encaissement.steps");
   const current = currentStep(status);
   return (
     <ol className="grid gap-3 sm:grid-cols-3">
-      {STEPS.map((step, index) => {
+      {STEPS.map((stepKey, index) => {
+        const step = { title: t(`${stepKey}.title`), text: t(`${stepKey}.text`) };
         const done = index < current;
         const active = index === current;
         return (
           <li
-            key={step.title}
+            key={stepKey}
             className={cn(
               "flex gap-3 rounded-xl border p-4",
               active ? "border-[#34503F]/40 bg-white shadow-sm" : "border-slate-200 bg-white/60",
@@ -432,18 +440,19 @@ function Progress({ status }: { status: StripeConnectStatus }) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 function WhatYouNeed() {
+  const t = useTranslations("proBookings.encaissement.whatYouNeed");
   const items = [
-    { icon: IdCard, title: "Une pièce d'identité", text: "Permis de conduire, passeport ou carte d'identité." },
-    { icon: Landmark, title: "Vos coordonnées bancaires", text: "Numéros d'institution, de transit et de compte." },
-    { icon: Banknote, title: "Votre adresse et date de naissance", text: "Exigées par la réglementation financière." },
+    { icon: IdCard, title: t("idTitle"), text: t("idText") },
+    { icon: Landmark, title: t("bankTitle"), text: t("bankText") },
+    { icon: Banknote, title: t("addressTitle"), text: t("addressText") },
   ];
   return (
     <section className="rounded-2xl border bg-white p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="font-semibold text-slate-900">Ce dont vous aurez besoin</h3>
+        <h3 className="font-semibold text-slate-900">{t("title")}</h3>
         <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Clock className="size-3.5" />
-          Environ 5 minutes
+          {t("duration")}
         </span>
       </div>
       <ul className="mt-4 grid gap-4 sm:grid-cols-3">
@@ -460,13 +469,14 @@ function WhatYouNeed() {
         ))}
       </ul>
       <p className="mt-4 text-xs text-muted-foreground">
-        Vous pouvez vous arrêter à tout moment : vos réponses sont conservées et vous reprendrez ici.
+        {t("resume")}
       </p>
     </section>
   );
 }
 
 function Unlocked({ account, locale }: { account: StripeConnectOverview; locale: string }) {
+  const t = useTranslations("proBookings.encaissement.unlocked");
   return (
     <section className="grid gap-3 sm:grid-cols-2">
       <Link
@@ -476,12 +486,12 @@ function Unlocked({ account, locale }: { account: StripeConnectOverview; locale:
         <CalendarCheck className="mt-0.5 size-5 shrink-0 text-[#34503F]" />
         <div>
           <p className="text-sm font-semibold">
-            Acomptes à la réservation {account.depositEnabled ? "· activés" : "· désactivés"}
+            {account.depositEnabled ? t("depositsOn") : t("depositsOff")}
           </p>
           <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
             {account.depositEnabled
-              ? "Vos clients versent un acompte en réservant : moins de rendez-vous manqués."
-              : "Activez-les depuis la fiche de votre salon pour limiter les rendez-vous manqués."}
+              ? t("depositsOnText")
+              : t("depositsOffText")}
           </p>
         </div>
       </Link>
@@ -491,9 +501,9 @@ function Unlocked({ account, locale }: { account: StripeConnectOverview; locale:
       >
         <ShoppingBag className="mt-0.5 size-5 shrink-0 text-[#34503F]" />
         <div>
-          <p className="text-sm font-semibold">Ma boutique</p>
+          <p className="text-sm font-semibold">{t("shopTitle")}</p>
           <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-            Vos produits peuvent être achetés en ligne et retirés au salon.
+            {t("shopText")}
           </p>
         </div>
       </Link>
@@ -502,37 +512,25 @@ function Unlocked({ account, locale }: { account: StripeConnectOverview; locale:
 }
 
 function Faq() {
+  const t = useTranslations("proBookings.encaissement.faq");
   return (
     <section className="rounded-2xl border bg-white px-6 py-2">
       <Accordion type="single" collapsible>
         <AccordionItem value="stripe">
-          <AccordionTrigger className="text-sm">Pourquoi passer par Stripe ?</AccordionTrigger>
-          <AccordionContent className="text-sm text-muted-foreground">
-            Stripe est le partenaire de paiement de korí. Il encaisse les paiements de vos clients, vérifie votre
-            identité comme l&apos;exige la réglementation, puis verse l&apos;argent sur votre compte bancaire. korí ne
-            voit jamais vos coordonnées bancaires.
-          </AccordionContent>
+          <AccordionTrigger className="text-sm">{t("whyStripeQ")}</AccordionTrigger>
+          <AccordionContent className="text-sm text-muted-foreground">{t("whyStripeA")}</AccordionContent>
         </AccordionItem>
         <AccordionItem value="virements">
-          <AccordionTrigger className="text-sm">Quand est-ce que je reçois l&apos;argent ?</AccordionTrigger>
-          <AccordionContent className="text-sm text-muted-foreground">
-            Les virements vers votre compte bancaire sont automatiques, selon le calendrier de votre compte Stripe.
-            Vous pouvez suivre votre solde et chaque virement depuis votre tableau de bord Stripe.
-          </AccordionContent>
+          <AccordionTrigger className="text-sm">{t("payoutsQ")}</AccordionTrigger>
+          <AccordionContent className="text-sm text-muted-foreground">{t("payoutsA")}</AccordionContent>
         </AccordionItem>
         <AccordionItem value="banque">
-          <AccordionTrigger className="text-sm">Comment changer de compte bancaire ?</AccordionTrigger>
-          <AccordionContent className="text-sm text-muted-foreground">
-            Depuis votre tableau de bord Stripe, rubrique des comptes de versement. Le bouton « Mon tableau de bord
-            Stripe » apparaît sur cette page une fois votre formulaire envoyé.
-          </AccordionContent>
+          <AccordionTrigger className="text-sm">{t("bankQ")}</AccordionTrigger>
+          <AccordionContent className="text-sm text-muted-foreground">{t("bankA")}</AccordionContent>
         </AccordionItem>
         <AccordionItem value="sans">
-          <AccordionTrigger className="text-sm">Et si je n&apos;active pas l&apos;encaissement en ligne ?</AccordionTrigger>
-          <AccordionContent className="text-sm text-muted-foreground">
-            Vos clients peuvent toujours réserver. Vous ne pourrez simplement pas demander d&apos;acompte ni vendre
-            vos produits en ligne.
-          </AccordionContent>
+          <AccordionTrigger className="text-sm">{t("withoutQ")}</AccordionTrigger>
+          <AccordionContent className="text-sm text-muted-foreground">{t("withoutA")}</AccordionContent>
         </AccordionItem>
       </Accordion>
     </section>

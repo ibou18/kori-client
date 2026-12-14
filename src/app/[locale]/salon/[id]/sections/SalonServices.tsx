@@ -2,20 +2,24 @@
 
 import { ChevronDown, Clock } from "lucide-react";
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ServicePhotoLightbox } from "../components/ServicePhotoLightbox";
-import { formatSalonPriceDollars, getServiceDurationMinutes } from "../components/web-booking/pricing";
+import { getServiceDurationMinutes } from "../components/web-booking/pricing";
+import { formatDollars } from "../shop/format";
 import type { PublicService } from "../types";
 
-const formatDuration = (minutes: number) => {
-  if (minutes < 60) return `${minutes} min`;
+type Translate = ReturnType<typeof useTranslations<"salon.services">>;
+
+const formatDuration = (minutes: number, t: Translate) => {
+  if (minutes < 60) return t("durationMinutes", { minutes });
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`;
+  return m === 0
+    ? t("durationHours", { hours: h })
+    : t("durationHoursMinutes", { hours: h, minutes: String(m).padStart(2, "0") });
 };
-
-const price = (v: number) => `${formatSalonPriceDollars(v)} $`;
 
 /**
  * Onglet Prestations (maquette) : pastilles de catégories, puis une liste par
@@ -24,16 +28,15 @@ const price = (v: number) => `${formatSalonPriceDollars(v)} $`;
  */
 export function SalonServices({
   services,
-  isEn,
   onBookService,
   disabled = false,
 }: {
   services: PublicService[];
-  isEn: boolean;
   onBookService: (service: PublicService) => void;
   /** Mode aperçu : les boutons restent visibles mais inertes. */
   disabled?: boolean;
 }) {
+  const t = useTranslations("salon.services");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [lightboxService, setLightboxService] = useState<PublicService | null>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -51,17 +54,17 @@ export function SalonServices({
     const byCat = new Map<string, { name: string; items: PublicService[] }>();
     for (const s of visible) {
       const key = s.category?.id ?? "__none";
-      const name = s.category?.name ?? (isEn ? "Other services" : "Autres prestations");
+      const name = s.category?.name ?? t("otherCategory");
       if (!byCat.has(key)) byCat.set(key, { name, items: [] });
       byCat.get(key)!.items.push(s);
     }
     return Array.from(byCat.entries());
-  }, [services, selectedCategoryId, isEn]);
+  }, [services, selectedCategoryId, t]);
 
   if (services.length === 0) {
     return (
       <p className="px-5 py-10 text-center text-sm text-site-muted">
-        {isEn ? "No service bookable online yet." : "Aucune prestation réservable en ligne pour le moment."}
+        {t("empty")}
       </p>
     );
   }
@@ -70,10 +73,10 @@ export function SalonServices({
     <>
       {categories.length > 1 && (
         <nav
-          aria-label={isEn ? "Categories" : "Catégories"}
+          aria-label={t("categoriesAria")}
           className="scrollbar-hide flex gap-2 overflow-x-auto px-5 pb-1 pt-4"
         >
-          {[{ id: null as string | null, name: isEn ? "All" : "Tout" }, ...categories].map((category) => {
+          {[{ id: null as string | null, name: t("all") }, ...categories].map((category) => {
             const active = selectedCategoryId === category.id;
             return (
               <button
@@ -100,7 +103,7 @@ export function SalonServices({
           className="font-site-display text-2xl font-bold tracking-[-0.3px]"
           style={{ textTransform: "var(--site-display-transform)" as never }}
         >
-          {isEn ? "Services" : "Prestations"}
+          {t("title")}
         </h2>
         {groups.map(([key, group]) => (
           <section key={key} className="flex flex-col [&:last-child>div:last-child]:border-b-0">
@@ -111,7 +114,6 @@ export function SalonServices({
               <ServiceRow
                 key={service.id}
                 service={service}
-                isEn={isEn}
                 disabled={disabled}
                 onBook={() => onBookService(service)}
                 onOpenPhoto={() => {
@@ -129,7 +131,6 @@ export function SalonServices({
         onClose={() => setLightboxOpen(false)}
         photos={lightboxService?.photos?.filter((photo) => photo.url) ?? []}
         title={lightboxService?.name ?? ""}
-        isEn={isEn}
       />
     </>
   );
@@ -137,17 +138,18 @@ export function SalonServices({
 
 function ServiceRow({
   service,
-  isEn,
   disabled,
   onBook,
   onOpenPhoto,
 }: {
   service: PublicService;
-  isEn: boolean;
   disabled: boolean;
   onBook: () => void;
   onOpenPhoto: () => void;
 }) {
+  const t = useTranslations("salon.services");
+  const locale = useLocale();
+  const price = (v: number) => formatDollars(v, locale);
   const [open, setOpen] = useState(false);
   const opts = service.options ?? [];
   const effective = (o: (typeof opts)[number]) => o.discountPrice ?? o.price;
@@ -156,7 +158,7 @@ function ServiceRow({
   const hasSizes = opts.length > 1;
   const single = opts.length === 1 ? opts[0] : null;
   const singleDiscounted = !!single && single.discountPrice != null && single.discountPrice < single.price;
-  const duration = service.duration ? formatDuration(getServiceDurationMinutes(service.duration)) : null;
+  const duration = service.duration ? formatDuration(getServiceDurationMinutes(service.duration), t) : null;
   const description = service.description?.trim();
   const photo = service.photos?.find((p) => p.url);
   const detailsId = `service-sizes-${service.id}`;
@@ -168,7 +170,7 @@ function ServiceRow({
         <button
           type="button"
           onClick={onOpenPhoto}
-          aria-label={isEn ? `Enlarge photo of ${service.name}` : `Agrandir la photo de ${service.name}`}
+          aria-label={t("enlargePhoto", { name: service.name })}
           className="relative size-16 shrink-0 cursor-zoom-in overflow-hidden rounded-xl bg-site-media"
         >
           <Image src={photo.url} alt="" fill sizes="64px" className="object-cover" />
@@ -196,9 +198,7 @@ function ServiceRow({
               <strong className="text-sm text-site-fg">{price(effective(single))}</strong>
             </>
           ) : minPrice !== null ? (
-            <strong className="text-sm text-site-fg">
-              {isEn ? "from" : "dès"} {price(minPrice)}
-            </strong>
+            <strong className="text-sm text-site-fg">{t("fromPrice", { price: price(minPrice) })}</strong>
           ) : null}
         </p>
       </div>
@@ -208,10 +208,10 @@ function ServiceRow({
           type="button"
           onClick={onBook}
           aria-disabled={disabled}
-          aria-label={isEn ? `Book ${service.name}` : `Réserver ${service.name}`}
+          aria-label={t("bookAria", { name: service.name })}
           className="flex h-9 items-center justify-center rounded-full border border-site-accent bg-site-bg px-3 text-[13px] font-semibold text-site-accent transition-colors hover:bg-site-accent hover:text-site-on-accent"
         >
-          {isEn ? "Book" : "Réserver"}
+          {t("book")}
         </button>
         {hasSizes && (
           <button
@@ -221,7 +221,7 @@ function ServiceRow({
             aria-controls={detailsId}
             className="flex min-h-8 items-center gap-0.5 px-1 text-xs font-semibold text-site-fg-2"
           >
-            {open ? (isEn ? "Hide" : "Masquer") : isEn ? "Options" : "Options"}
+            {open ? t("hideOptions") : t("showOptions")}
             <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} strokeWidth={2.2} />
           </button>
         )}
@@ -232,14 +232,14 @@ function ServiceRow({
       {hasSizes && open && (
         <ul
           id={detailsId}
-          aria-label={isEn ? "Prices by option" : "Prix selon la formule"}
+          aria-label={t("pricesByOption")}
           className="mt-2 flex flex-col pl-[78px]"
         >
           {opts.map((o, i) => {
             const discounted = o.discountPrice != null && o.discountPrice < o.price;
             return (
               <li key={o.id} className="flex min-h-[28px] items-center gap-3 border-t border-site-border text-[13px]">
-                <span className="min-w-0 flex-1">{o.name?.trim() || `Option ${i + 1}`}</span>
+                <span className="min-w-0 flex-1">{o.name?.trim() || t("optionFallback", { index: i + 1 })}</span>
                 {discounted && <s className="shrink-0 text-site-muted">{price(o.price)}</s>}
                 <span className="shrink-0 font-semibold tabular-nums">{price(effective(o))}</span>
               </li>

@@ -1,0 +1,410 @@
+{
+  "shared": {
+    "loginRequired": "Connexion requise pour accéder à cette page!",
+    "loadError": "Erreur lors du chargement du salon",
+    "notFound": "Salon non trouvé",
+    "backToList": "Retour à la liste",
+    "back": "Retour",
+    "dateFormat": "DD MMM YYYY",
+    "dateTimeFormat": "DD MMM YYYY [à] HH:mm"
+  },
+  "salonTypes": {
+    "HAIRDRESSER": "Coiffeur",
+    "BARBER": "Barbier",
+    "NAIL_SALON": "Manucure",
+    "SPA": "Spa",
+    "BEAUTY": "Beauté"
+  },
+  "status": {
+    "inactive": "Inactif",
+    "unverified": "Non vérifié",
+    "active": "Actif"
+  },
+  "salonDetail": {
+    "title": "Détails du salon",
+    "homeService": "Service à domicile",
+    "suspended": "Suspendu",
+    "visibilityReduced": "Visibilité réduite",
+    "addressHidden": "Adresse masquée au public : ville et code postal seulement, adresse complète après réservation.",
+    "publicPage": "Page publique",
+    "miniSite": "Mini-site",
+    "edit": "Modifier",
+    "kpis": {
+      "rating": "Note moyenne",
+      "reviews": "Avis",
+      "services": "Services",
+      "employees": "Employés",
+      "photos": "Photos"
+    },
+    "accountSuspended": "Compte suspendu.",
+    "suspendedUntil": "Jusqu'au {date}.",
+    "contact": {
+      "title": "Coordonnées",
+      "email": "Email",
+      "phone": "Téléphone",
+      "website": "Site web",
+      "address": "Adresse",
+      "timezone": "Fuseau horaire"
+    },
+    "openingHours": "Horaires d'ouverture",
+    "closed": "Fermé",
+    "salonPhotos": "Photos du salon",
+    "photos": "Photos",
+    "mainPhoto": "Principale",
+    "services": "Services",
+    "inactive": "Inactif",
+    "durationMinutes": "{minutes} min",
+    "moreServices": "+{count} autres services",
+    "employees": "Employés",
+    "holidays": "Vacances",
+    "crmSubject": "ce salon",
+    "owner": "Propriétaire",
+    "viewProfile": "Voir le profil",
+    "payments": {
+      "title": "Paiements",
+      "stripeConnect": "Stripe Connect",
+      "enabled": "Activé",
+      "notEnabled": "Non activé",
+      "commission": "Commission",
+      "deposit": "Acompte à la réservation",
+      "platformRate": "Taux plateforme",
+      "chosenBySalon": "choisi par le salon",
+      "byDefault": "par défaut",
+      "disabled": "Désactivé",
+      "cancellationPolicy": "Politique d'annulation",
+      "cancellationPolicyHint": "délai · acompte remboursé si tardif",
+      "koriRule": "Règle Kori",
+      "accountId": "Account ID",
+      "openStripeDashboard": "Ouvrir le dashboard Stripe"
+    },
+    "system": {
+      "title": "Informations système",
+      "cancellations": "Annulations",
+      "lastCancellation": "dernière le {date}",
+      "createdAt": "Créé le",
+      "updatedAt": "Modifié le",
+      "salonId": "ID salon"
+    }
+  },
+  "salonEdit": {
+    "title": "Modifier le salon",
+    "titleNamed": "Modifier le salon: {name}",
+    "description": "Modifiez les informations du salon"
+  },
+  "salonNew": {
+    "loginTitle": "Créer un salon",
+    "title": "Créer un nouveau salon",
+    "description": "Remplissez le formulaire pour créer un nouveau salon"
+  },
+  "photos": {
+    "errors": {
+      "unsupportedFormat": "Format non supporté : PNG, JPG ou WebP.",
+      "tooLarge": "Photo trop lourde (10 Mo maximum)."
+    },
+    "maxReached": "{max} photos maximum.",
+    "maxPartial": "{max} photos maximum : seules les {room} premières sont ajoutées.",
+    "fileError": "{name} : {message}",
+    "uploadFailed": "envoi impossible.",
+    "added": "{count, plural, one {Photo ajoutée} other {# photos ajoutées}}",
+    "mainChanged": "Photo principale modifiée",
+    "deleted": "Photo supprimée",
+    "main": "Principale",
+    "deleteAria": "Supprimer la photo",
+    "addAria": "Ajouter des photos",
+    "uploading": "Envoi… ({count})",
+    "add": "Ajouter",
+    "help": "PNG, JPG ou WebP, 10 Mo maximum, {max} photos au plus. La photo principale ouvre votre page salon et apparaît dans les résultats de recherche.",
+    "deleteDialog": {
+      "title": "Supprimer cette photo ?",
+      "description": "Elle disparaît de votre page salon et de l'app.",
+      "nextMain": "La photo suivante deviendra la photo principale.",
+      "cancel": "Annuler",
+      "confirm": "Supprimer"
+    }
+  },
+  "salonForm": {
+    "validation": {
+      "nameRequired": "Le nom est requis",
+      "phoneRequired": "Le téléphone est requis",
+      "emailInvalid": "Email invalide",
+      "urlInvalid": "URL invalide",
+      "salonTypesRequired": "Au moins un type de salon est requis",
+      "depositRange": "Entre {min} % et {max} %",
+      "noticeRange": "Entre 1 et {max} heures",
+      "refundRange": "Entre 0 et 100 %",
+      "streetRequired": "La rue est requise",
+      "cityRequired": "La ville est requise",
+      "countryRequired": "Le pays est requis"
+    },
+    "general": {
+      "title": "Informations générales",
+      "name": "Nom du salon *",
+      "namePlaceholder": "Nom du salon",
+      "description": "Description",
+      "descriptionPlaceholder": "Description du salon",
+      "phone": "Téléphone *",
+      "email": "Email *",
+      "website": "Site web",
+      "websiteHint": "URL du site web du salon (optionnel)",
+      "salonTypes": "Types de salon *",
+      "salonTypesHint": "Sélectionnez au moins un type de salon"
+    },
+    "address": {
+      "title": "Adresse",
+      "search": "Rechercher l'adresse",
+      "searchPlaceholder": "Commencez à taper l'adresse du salon…",
+      "searchHint": "Sélectionnez une suggestion pour renseigner l'adresse et localiser le salon (fuseau horaire déterminé automatiquement).",
+      "street": "Rue *",
+      "streetPlaceholder": "123 Rue Example",
+      "city": "Ville *",
+      "cityPlaceholder": "Montréal",
+      "postalCode": "Code postal",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "province": "Province",
+      "provincePlaceholder": "Québec",
+      "country": "Pays *",
+      "countryPlaceholder": "Canada",
+      "showFull": "Afficher l'adresse complète",
+      "showFullOn": "Les clientes voient la rue sur votre page et dans la recherche.",
+      "showFullOff": "Seuls la ville et le code postal sont affichés. L'adresse complète est communiquée à la cliente après sa réservation."
+    },
+    "openingHours": {
+      "title": "Horaires d'ouverture"
+    },
+    "options": {
+      "title": "Options",
+      "timezone": "Fuseau horaire",
+      "timezoneAuto": "Automatique (selon l'adresse)",
+      "timezoneHintCurrent": "Déterminé automatiquement depuis l'adresse. Fuseau actuel : {timezone}. Choisissez une valeur pour forcer un fuseau.",
+      "timezoneHint": "Déterminé automatiquement depuis l'adresse du salon. Choisissez une valeur pour forcer un fuseau.",
+      "homeService": "Service à domicile",
+      "homeServiceHint": "Le salon propose des services à domicile",
+      "active": "Actif",
+      "activeHint": "Le salon est actif et visible",
+      "verified": "Vérifié",
+      "verifiedHint": "Le salon a été vérifié par l'administration"
+    },
+    "deposit": {
+      "title": "Acompte à la réservation",
+      "enabled": "Collecte d'acompte",
+      "enabledHint": "Un acompte est demandé en ligne à la réservation, le solde est réglé sur place. Nécessite un compte Stripe finalisé.",
+      "percentage": "Pourcentage de l'acompte",
+      "percentageHint": "Part du prix de la prestation demandée en ligne, entre {min} % et {max} %.",
+      "platformRate": "taux plateforme (par défaut)",
+      "salonRate": "taux choisi par le salon",
+      "default": "Par défaut ({percent} %)",
+      "customHint": "Autre valeur : saisissez librement. Laisser vide = taux plateforme.",
+      "disabled": "Collecte désactivée : aucun acompte n'est demandé, le client paie seulement les frais de service en ligne."
+    },
+    "cancellation": {
+      "title": "Politique d'annulation",
+      "custom": "Politique personnalisée",
+      "customHint": "Fixez le délai d'annulation et la part de l'acompte remboursée après ce délai. Désactivée : règle Kori (les frais de service sont remboursés jusqu'à 24 h avant, l'acompte reste au salon).",
+      "notice": "Délai avant le rendez-vous",
+      "noticeHint": "Jusqu'à ce délai, l'acompte est remboursé en entier.",
+      "presetDays": "{days, plural, one {# jour} other {# jours}}",
+      "presetHours": "{hours} h",
+      "hoursUnit": "heures",
+      "lateRefund": "Remboursement après ce délai",
+      "lateRefundHint": "Part de l'acompte rendue au client s'il annule trop tard. 0 % = aucun remboursement.",
+      "previewLabel": "Affiché au client au moment du paiement :",
+      "preview": "« Acompte remboursé si vous annulez plus de {hours} h avant le rendez-vous ; ensuite, {refund}. »",
+      "refundFull": "l'acompte reste remboursé en entier",
+      "refundPartial": "{percent} % de l'acompte est remboursé",
+      "refundNone": "l'acompte n'est pas remboursé",
+      "koriRule": "Règle Kori appliquée : annulation gratuite jusqu'à 24 h avant le rendez-vous."
+    },
+    "submitting": "Enregistrement...",
+    "update": "Mettre à jour",
+    "create": "Créer"
+  },
+  "miniSite": {
+    "title": "Mon mini-site",
+    "noSalon": "Aucun salon associé à ce compte.",
+    "titleAdmin": "Mini-site",
+    "titleAdminNamed": "Mini-site de {name}",
+    "descriptionAdmin": "Vous modifiez en tant qu'administrateur le mini-site de {name} : « Publier » le met en ligne pour ses clients.",
+    "thisSalon": "ce salon",
+    "description": "Gabarit, logo, couleurs, police : votre page de réservation à votre image.",
+    "salonPage": "Fiche du salon",
+    "viewPublicPage": "Voir la page publique",
+    "template": {
+      "label": "Gabarit d'entête",
+      "hint": "La différence se joue sur l'entête ; le reste de la page est identique."
+    },
+    "templates": {
+      "CLASSIC": {
+        "label": "Carrousel",
+        "description": "Vos réalisations défilent en haut, puis votre nom centré."
+      },
+      "BANNER": {
+        "label": "Bannière",
+        "description": "Une photo du salon en bandeau, puis votre nom centré."
+      },
+      "COMPACT": {
+        "label": "Compact",
+        "description": "Logo et nom en ligne, puis un carrousel arrondi."
+      }
+    },
+    "logo": {
+      "label": "Logo",
+      "alt": "Logo",
+      "replace": "Remplacer",
+      "upload": "Importer un logo ou une photo",
+      "remove": "Retirer (initiales « {initials} »)",
+      "help": "PNG ou JPG, carré, 2 Mo max.",
+      "show": "Afficher le logo sur la page",
+      "showHint": "Désactivé : entête sans logo ni initiales, seulement votre nom.",
+      "showAria": "Afficher le logo",
+      "invalidFormat": "Logo : PNG ou JPG uniquement.",
+      "tooLarge": "Logo : 2 Mo maximum."
+    },
+    "colorTheme": {
+      "label": "Thème de couleurs",
+      "accent": "Couleur d'accent",
+      "accentHint": "Boutons Réserver, filtres, barre de progression, liens.",
+      "surface": "Fond doux",
+      "surfaceHint": "Bande sous l'entête, pied de page, boutons retour.",
+      "lowContrast": "Contraste faible (bouton {cta}:1, accent sur fond {surface}:1). Choisissez un accent plus foncé ou un fond plus clair.",
+      "contrastOk": "Lisibilité OK — bouton {cta}:1, accent sur fond {surface}:1.",
+      "darkNote": "En sombre, l'accent est éclairci automatiquement pour rester lisible ; le fond doux est remplacé par un gris teinté de l'accent.",
+      "customColor": "Couleur personnalisée",
+      "hexAria": "{label} (hex)"
+    },
+    "colorThemes": {
+      "MONO": {
+        "label": "Noir & blanc",
+        "description": "Noir, blanc, gris. Sobre et intemporel."
+      },
+      "KORI": {
+        "label": "Korí",
+        "description": "Vert sauge et beige. Naturel et doux."
+      },
+      "ROSY": {
+        "label": "Rosy",
+        "description": "Rose vif, blanc et noir. Féminin et affirmé."
+      },
+      "CUSTOM": {
+        "label": "Personnalisé",
+        "description": "Choisissez votre accent et votre fond."
+      }
+    },
+    "appearance": {
+      "label": "Apparence",
+      "hint": "Automatique : clair ou sombre selon le réglage du téléphone ou de l'ordinateur du visiteur."
+    },
+    "appearances": {
+      "LIGHT": {
+        "label": "Clair",
+        "description": "Fond clair, toujours."
+      },
+      "DARK": {
+        "label": "Sombre",
+        "description": "Fond sombre, toujours."
+      },
+      "AUTO": {
+        "label": "Automatique",
+        "description": "Suit le réglage de l'appareil du visiteur."
+      }
+    },
+    "font": {
+      "label": "Police",
+      "hint": "Trois paires titres + texte. La police ne change pas la mise en page.",
+      "sampleName": "Nom du salon"
+    },
+    "fonts": {
+      "BRICOLAGE": {
+        "label": "Moderne",
+        "mood": "Bricolage Grotesque · Inter"
+      },
+      "PLAYFAIR": {
+        "label": "Élégant",
+        "mood": "Playfair Display · Inter"
+      },
+      "DM_SANS": {
+        "label": "Doux",
+        "mood": "DM Sans"
+      },
+      "FRAUNCES": {
+        "label": "Fraunces",
+        "mood": "élégant, chaleureux"
+      },
+      "CORMORANT": {
+        "label": "Cormorant Garamond",
+        "mood": "fin, raffiné"
+      },
+      "MANROPE": {
+        "label": "Manrope",
+        "mood": "moderne, doux"
+      },
+      "SPACE_GROTESK": {
+        "label": "Space Grotesk",
+        "mood": "technique, tendance"
+      },
+      "POPPINS": {
+        "label": "Poppins",
+        "mood": "rond, amical"
+      },
+      "BEBAS": {
+        "label": "Bebas Neue",
+        "mood": "enseigne, capitales"
+      }
+    },
+    "tagline": {
+      "label": "Phrase d'accroche (optionnelle)",
+      "hint": "Remplace la liste de vos spécialités sous l'entête.",
+      "placeholder": "Ex. Coiffeuse afro · Tresses · Locs · Tissage"
+    },
+    "reset": "Réinitialiser",
+    "publish": "Publier",
+    "unpublished": "Modifications non publiées : l'aperçu seul les montre.",
+    "preview": {
+      "intro": "Aperçu en direct de votre page publique.",
+      "modeAria": "Mode de l'aperçu",
+      "light": "Aperçu clair",
+      "dark": "Aperçu sombre",
+      "mobile": "Mobile",
+      "desktop": "Ordinateur",
+      "iframeTitle": "Aperçu du mini-site"
+    }
+  },
+  "calendar": {
+    "title": "Calendrier",
+    "pageTitle": "Calendrier des rendez-vous",
+    "noSalon": "Aucun salon associé à votre compte.",
+    "today": "Aujourd'hui",
+    "views": {
+      "day": "Jour",
+      "week": "Semaine",
+      "month": "Mois"
+    },
+    "employeeFilter": "Employé :",
+    "all": "Tous",
+    "colorLegend": "— chaque couleur représente un employé",
+    "loading": "Chargement des rendez-vous…",
+    "client": "Client",
+    "detailsTitle": "Détails du rendez-vous",
+    "formats": {
+      "month": "MMMM YYYY",
+      "weekStart": "D MMM",
+      "weekEnd": "D MMM YYYY",
+      "day": "dddd D MMMM YYYY"
+    },
+    "bigCalendar": {
+      "allDay": "Journée",
+      "previous": "Précédent",
+      "next": "Suivant",
+      "today": "Aujourd'hui",
+      "month": "Mois",
+      "week": "Semaine",
+      "day": "Jour",
+      "agenda": "Agenda",
+      "date": "Date",
+      "time": "Heure",
+      "event": "Événement",
+      "noEventsInRange": "Aucun rendez-vous sur cette période",
+      "showMore": "+{count} de plus"
+    }
+  }
+}

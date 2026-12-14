@@ -3,6 +3,7 @@
 import { useReducedMotion } from "framer-motion";
 import { ImageIcon } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, type UIEvent } from "react";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +46,7 @@ export function SalonPhotoCarousel({
   emptyLabel: string;
   emptyHint: string;
 }) {
+  const t = useTranslations("salon.carousel");
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -95,7 +97,7 @@ export function SalonPhotoCarousel({
 
   return (
     <section
-      aria-roledescription="carrousel"
+      aria-roledescription={t("roleDescription")}
       aria-label={altBase}
       className={cn("relative overflow-hidden bg-site-media", rounded && "rounded-[20px]", className)}
       onMouseEnter={() => setPaused(true)}
@@ -112,7 +114,7 @@ export function SalonPhotoCarousel({
           <div
             key={p.id ?? i}
             role="group"
-            aria-roledescription="diapositive"
+            aria-roledescription={t("slideRoleDescription")}
             aria-label={`${i + 1} / ${count}`}
             className="relative h-full w-full shrink-0 snap-start"
           >
@@ -148,7 +150,7 @@ export function SalonPhotoCarousel({
             <button
               key={p.id ?? i}
               type="button"
-              aria-label={`Photo ${i + 1}`}
+              aria-label={t("photo", { index: i + 1 })}
               aria-current={i === index}
               onClick={() => scrollTo(i)}
               className="grid size-6 place-items-center"

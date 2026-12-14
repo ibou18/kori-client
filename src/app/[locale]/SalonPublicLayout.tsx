@@ -1,5 +1,6 @@
 "use client";
 
+import { localeFromPathname } from "@/i18n/config";
 import { ADMIN, EMPLOYEE, OWNER } from "@/shared/constantes";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -15,8 +16,7 @@ export default function SalonPublicLayout({
 }) {
   const pathname = usePathname() || "";
   const { data: session, status } = useSession();
-  const localeMatch = pathname.match(/^\/(fr|en)(?:\/|$)/);
-  const locale = localeMatch?.[1] ?? "fr";
+  const locale = localeFromPathname(pathname);
 
   const role = (session?.user as { role?: string } | undefined)?.role;
   const useProNavbar =
@@ -28,7 +28,7 @@ export default function SalonPublicLayout({
 
   return (
     <div className="min-h-full">
-      <SalonPublicNavbar locale={locale} pathname={pathname} />
+      <SalonPublicNavbar locale={locale} />
       <main className="mx-auto px-4 sm:px-4 lg:px-8 pb-12">
         <div className="min-h-screen mt-4">{children}</div>
       </main>

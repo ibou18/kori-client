@@ -1,0 +1,66 @@
+{
+  "language": {
+    "label": "Language",
+    "fr": "Français",
+    "en": "English"
+  },
+  "actions": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "continue": "Continue",
+    "retry": "Try again",
+    "save": "Save",
+    "seeMore": "See more"
+  },
+  "states": {
+    "loading": "Loading…",
+    "error": "Something went wrong.",
+    "empty": "No results."
+  },
+  "nav": {
+    "home": "Home",
+    "professionals": "Professionals",
+    "support": "Support",
+    "terms": "Terms",
+    "myAppointments": "My appointments",
+    "mySpace": "My dashboard",
+    "myAccount": "My account",
+    "account": "Account",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "mainNavigation": "Main navigation",
+    "homeLabel": "Korí — home",
+    "signIn": "Sign in",
+    "createSalon": "Create my salon"
+  },
+  "errorPages": {
+    "notFound": {
+      "title": "Page not found",
+      "description": "Sorry, the page you're looking for doesn't exist.",
+      "backHome": "Back to home"
+    },
+    "error": {
+      "title": "Oops! Something went wrong",
+      "description": "Sorry, something went wrong in your korí space.",
+      "reassurance": "Don't worry, we're here to help you get back to your beauty routine.",
+      "retry": "Try again",
+      "backHome": "Back to home",
+      "help": "If the problem persists, contact our customer support"
+    },
+    "global": {
+      "title": "Critical error",
+      "description": "A critical error occurred. Please reload the page.",
+      "retry": "Try again",
+      "backHome": "Back to home"
+    }
+  },
+  "site": {
+    "title": "korí · Online beauty booking, free for professionals",
+    "description": "Book hair, braids, barber, nails and beauty services in 2 minutes with korí. For beauty professionals: calendar, reminders and deposits, no subscription."
+  },
+  "phone": {
+    "countryCode": "Country code"
+  }
+}

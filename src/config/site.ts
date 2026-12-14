@@ -48,16 +48,18 @@ type OpenGraphInput = {
   description: string;
   url: string;
   images?: { url: string; width?: number; height?: number; alt?: string }[];
+  /** Locale Open Graph de la page (« en_CA ») ; défaut : siteConfig.locale. */
+  locale?: string;
 };
 
 /**
  * Open Graph complet pour une page. Next remplace l'objet openGraph du layout
  * au lieu de le fusionner : chaque page doit donc fournir tous les champs.
  */
-export const buildOpenGraph = ({ images, ...rest }: OpenGraphInput) => ({
+export const buildOpenGraph = ({ images, locale, ...rest }: OpenGraphInput) => ({
   type: "website" as const,
   siteName: siteConfig.name,
-  locale: siteConfig.locale,
+  locale: locale ?? siteConfig.locale,
   images: images ?? [defaultOgImage],
   ...rest,
 });

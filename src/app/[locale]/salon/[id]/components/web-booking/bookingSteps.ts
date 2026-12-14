@@ -1,24 +1,6 @@
 import { getCombinedAvailableLocations } from "./bookingLocation";
+import type { BookingTranslator } from "./i18n";
 import type { WebBookingServicePayload, WebBookingStep } from "./types";
-
-const STEP_LABELS: Record<WebBookingStep, string> = {
-  auth: "Compte",
-  service: "Prestation",
-  location: "Lieu",
-  slot: "Créneau",
-  notes: "Remarques",
-  pay: "Paiement",
-};
-
-/** Titres des étapes (maquette KAN-16), posés en police d'affichage du salon. */
-const STEP_TITLES: Record<WebBookingStep, string> = {
-  auth: "Vos coordonnées",
-  service: "Sélectionnez votre prestation",
-  location: "Où souhaitez-vous le rendez-vous\u00a0?",
-  slot: "Quand souhaitez-vous venir\u00a0?",
-  notes: "Un détail pour la prestataire\u00a0?",
-  pay: "Paiement",
-};
 
 /**
  * L'étape lieu n'a de sens que si le domicile est possible pour TOUTES les
@@ -50,12 +32,14 @@ export function buildWebBookingSteps(
   return steps;
 }
 
-export function getWebBookingStepLabel(step: WebBookingStep): string {
-  return STEP_LABELS[step];
+/** Libellé court de l'étape (« Créneau »). */
+export function getWebBookingStepLabel(t: BookingTranslator, step: WebBookingStep): string {
+  return t(`steps.labels.${step}`);
 }
 
-export function getWebBookingStepTitle(step: WebBookingStep): string {
-  return STEP_TITLES[step];
+/** Titre de l'étape (maquette KAN-16), posé en police d'affichage du salon. */
+export function getWebBookingStepTitle(t: BookingTranslator, step: WebBookingStep): string {
+  return t(`steps.titles.${step}`);
 }
 
 export function getNextWebBookingStep(
@@ -91,6 +75,7 @@ export function getPreviousWebBookingStep(
 }
 
 export function getPreviousWebBookingStepLabel(
+  t: BookingTranslator,
   current: WebBookingStep,
   salonOffersHomeService: boolean,
   services: WebBookingServicePayload[],
@@ -102,5 +87,5 @@ export function getPreviousWebBookingStepLabel(
     services,
     authenticated,
   );
-  return previous ? getWebBookingStepLabel(previous) : null;
+  return previous ? getWebBookingStepLabel(t, previous) : null;
 }

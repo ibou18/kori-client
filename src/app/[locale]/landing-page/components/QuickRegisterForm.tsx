@@ -17,23 +17,25 @@ import {
 } from "@/utils/quickRegisterValidation";
 import { motion } from "framer-motion";
 import { Check, CheckCircle, Loader2 } from "lucide-react";
+import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
 import { trackMetaEvent } from "@/components/MetaPixel";
 import { trackTikTokEvent } from "@/components/TikTokPixel";
 import { useState } from "react";
 import { toast } from "sonner";
 import { TestimonialsCarousel } from "./TestimonialsCarousel";
 
-// Types de services disponibles
+// Types de services disponibles (repli si l'API ne renvoie rien ; libellés
+// dans `auth.landing.serviceTypes.<id>`).
 const SERVICE_TYPES = [
-  { id: "HAIRDRESSER", label: "Coiffure", icon: "💇" },
-  { id: "BARBER", label: "Barbier", icon: "💈" },
-  { id: "NAIL_SALON", label: "Manucure", icon: "💅" },
-  { id: "MAQUILLAGE", label: "Maquillage", icon: "💄" },
-  { id: "CILS", label: "Cils & Sourcils", icon: "👁️" },
-  { id: "BODY_CARE", label: "Soins du corps", icon: "🧖" },
-];
+  { id: "HAIRDRESSER", icon: "💇" },
+  { id: "BARBER", icon: "💈" },
+  { id: "NAIL_SALON", icon: "💅" },
+  { id: "MAQUILLAGE", icon: "💄" },
+  { id: "CILS", icon: "👁️" },
+  { id: "BODY_CARE", icon: "🧖" },
+] as const;
 
 interface FormData {
   email: string;
@@ -46,6 +48,14 @@ interface FormData {
 const devMode = process.env.NODE_ENV === "development";
 
 export function QuickRegisterForm() {
+  const t = useTranslations("auth");
+  const tl = useTranslations("auth.landing");
+  const tv = useTranslations("auth.validation.quick");
+  const tErrors = useTranslations("auth.validation.quickErrors");
+  const fallbackServices = SERVICE_TYPES.map((service) => ({
+    ...service,
+    label: tl(`serviceTypes.${service.id}`),
+  }));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const { data: salonTypesResponse, isLoading: isLoadingSalonTypes } =
@@ -81,7 +91,7 @@ export function QuickRegisterForm() {
   };
 
   const validateForm = (): boolean => {
-    const newErrors = validateQuickRegisterForm(formData);
+    const newErrors = validateQuickRegisterForm(formData, (key) => tv(key));
     setErrors(newErrors as Partial<FormData>);
     return Object.keys(newErrors).length === 0;
   };
@@ -90,8 +100,8 @@ export function QuickRegisterForm() {
     e.preventDefault();
 
     if (!validateForm()) {
-      toast.error("Veuillez corriger les erreurs", {
-        description: "Certains champs sont invalides ou manquants.",
+      toast.error(tl("fixErrors"), {
+        description: tl("fixErrorsDescription"),
       });
       return;
     }
@@ -114,16 +124,16 @@ export function QuickRegisterForm() {
         // Prospect laissé (rappel par l'équipe) : événement standard « Lead ».
         trackMetaEvent("Lead", { content_type: "prestataire_beaute" });
         trackTikTokEvent("Lead", { content_type: "prestataire_beaute" });
-        toast.success("Inscription réussie !", {
-          description: "Nous vous contacterons très bientôt.",
+        toast.success(tl("registered"), {
+          description: tl("registeredDescription"),
         });
       } else {
-        throw new Error(response?.message || "Erreur lors de l'inscription");
+        throw new Error(response?.message || tl("registerError"));
       }
     } catch (error: any) {
       console.error("❌ Erreur inscription:", error);
-      toast.error("Erreur lors de l'inscription", {
-        description: getQuickRegisterErrorMessage(error),
+      toast.error(tl("registerError"), {
+        description: getQuickRegisterErrorMessage(error, (key) => tErrors(key)),
         duration: 6000,
       });
     } finally {
@@ -165,20 +175,16 @@ export function QuickRegisterForm() {
             </motion.div>
 
             <h1 className="text-3xl font-bold text-gray-900 mb-4">
-              Merci pour votre inscription !
+              {tl("successTitle")}
             </h1>
-            <p className="text-gray-600 mb-6">
-              Nous avons bien reçu vos informations. Un membre de notre équipe
-              vous contactera dans les plus brefs délais pour vous accompagner
-              dans la création de votre espace korí.
-            </p>
+            <p className="text-gray-600 mb-6">{tl("successText")}</p>
 
             <div className="bg-primary/5 rounded-lg p-4 mb-6">
               <p className="text-sm text-gray-700">
-                <strong>Email :</strong> {formData.email}
+                <strong>{tl("summaryEmail")}</strong> {formData.email}
               </p>
               <p className="text-sm text-gray-700">
-                <strong>Téléphone :</strong> {formData.countryCode}
+                <strong>{tl("summaryPhone")}</strong> {formData.countryCode}
                 {formData.phone}
               </p>
             </div>
@@ -186,8 +192,7 @@ export function QuickRegisterForm() {
             {/* Liens de téléchargement des applications */}
             <div className="mb-6">
               <p className="text-gray-700 text-sm mb-4">
-                En attendant, téléchargez l&apos;application mobile korí pour
-                découvrir notre plateforme :
+                {tl("downloadIntro")}
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a
@@ -198,7 +203,7 @@ export function QuickRegisterForm() {
                 >
                   <Image
                     src={appStoreBadge}
-                    alt="Télécharger sur l'App Store"
+                    alt={t("fields.appStoreAlt")}
                     width={160}
                     height={48}
                     className="h-12 w-auto"
@@ -213,7 +218,7 @@ export function QuickRegisterForm() {
                 >
                   <Image
                     src={googlePlayBadge}
-                    alt="Disponible sur Google Play"
+                    alt={t("fields.googlePlayAlt")}
                     width={160}
                     height={48}
                     className="h-12 w-auto"
@@ -224,7 +229,7 @@ export function QuickRegisterForm() {
 
             <Link href="/">
               <Button variant="outline" className="w-full">
-                Retour à l&apos;accueil
+                {tl("backHome")}
               </Button>
             </Link>
           </motion.div>
@@ -288,7 +293,11 @@ export function QuickRegisterForm() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: "easeOut" }}
             >
-              Rejoignez la communauté <span className="text-primary">korí</span>
+              {tl.rich("heroTitle", {
+                brand: (chunks) => (
+                  <span className="text-primary">{chunks}</span>
+                ),
+              })}
             </motion.h1>
             <motion.p
               className="mt-6 text-pretty mx-auto lg:mx-0 max-w-2xl text-lg font-medium text-gray-600 sm:text-xl"
@@ -296,9 +305,7 @@ export function QuickRegisterForm() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.5, ease: "easeOut" }}
             >
-              Créez votre profil professionnel et commencez à recevoir des
-              réservations. Gérez votre salon, vos services et vos clients en
-              toute simplicité.
+              {tl("heroText")}
             </motion.p>
           </div>
         </div>
@@ -313,18 +320,18 @@ export function QuickRegisterForm() {
           className="bg-white rounded-xl shadow-lg border border-gray-200 p-6 md:p-8"
         >
           <h2 className="text-xl font-semibold text-gray-900 mb-6">
-            Inscription rapide
+            {tl("formTitle")}
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Nom et Prénom */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="firstName">Prénom *</Label>
+                <Label htmlFor="firstName">{t("fields.firstNameRequired")}</Label>
                 <Input
                   id="firstName"
                   type="text"
-                  placeholder="Votre prénom"
+                  placeholder={t("fields.firstNamePlaceholder")}
                   value={formData.firstName}
                   onChange={(e) => updateField("firstName", e.target.value)}
                   className={cn(errors.firstName && "border-red-500")}
@@ -337,11 +344,11 @@ export function QuickRegisterForm() {
               </div>
 
               <div>
-                <Label htmlFor="lastName">Nom *</Label>
+                <Label htmlFor="lastName">{t("fields.lastNameRequired")}</Label>
                 <Input
                   id="lastName"
                   type="text"
-                  placeholder="Votre nom"
+                  placeholder={t("fields.lastNamePlaceholder")}
                   value={formData.lastName}
                   onChange={(e) => updateField("lastName", e.target.value)}
                   className={cn(errors.lastName && "border-red-500")}
@@ -354,11 +361,11 @@ export function QuickRegisterForm() {
 
             {/* Email */}
             <div>
-              <Label htmlFor="email">Email *</Label>
+              <Label htmlFor="email">{t("fields.emailRequired")}</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="votre@email.com"
+                placeholder={t("fields.emailPlaceholder")}
                 value={formData.email}
                 onChange={(e) => updateField("email", e.target.value)}
                 className={cn(errors.email && "border-red-500")}
@@ -377,27 +384,25 @@ export function QuickRegisterForm() {
                 updateField("countryCode", dialCode);
               }}
               error={errors.phone as string | undefined}
-              label="Téléphone"
+              label={t("fields.phone")}
               required
             />
 
             {/* Services */}
             <div>
-              <Label>Quelle prestation voulez-vous offrir ? *</Label>
-              <p className="text-sm text-gray-500 mb-3">
-                Vous pouvez choisir une ou plusieurs prestations
-              </p>
+              <Label>{tl("servicesLabel")}</Label>
+              <p className="text-sm text-gray-500 mb-3">{tl("servicesHint")}</p>
 
               {isLoadingSalonTypes ? (
                 <div className="text-center py-8">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
                   <p className="mt-3 text-sm text-gray-500">
-                    Chargement des services...
+                    {tl("loadingServices")}
                   </p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {(salonTypes.length > 0 ? salonTypes : SERVICE_TYPES).map(
+                  {(salonTypes.length > 0 ? salonTypes : fallbackServices).map(
                     (service: any) => (
                       <button
                         key={service.id}
@@ -445,29 +450,32 @@ export function QuickRegisterForm() {
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                  Inscription en cours...
+                  {tl("submitting")}
                 </>
               ) : (
-                "S'inscrire gratuitement"
+                tl("submit")
               )}
             </Button>
 
             <p className="text-xs text-center text-gray-500">
-              En vous inscrivant, vous acceptez nos{" "}
-              <Link
-                href="/terms/cgu-pro"
-                className="text-primary hover:underline"
-              >
-                conditions d&apos;utilisation
-              </Link>{" "}
-              et notre{" "}
-              <Link
-                href="/terms/privacy-policy"
-                className="text-primary hover:underline"
-              >
-                politique de confidentialité
-              </Link>
-              .
+              {tl.rich("legal", {
+                terms: (chunks) => (
+                  <Link
+                    href="/terms/cgu-pro"
+                    className="text-primary hover:underline"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+                privacy: (chunks) => (
+                  <Link
+                    href="/terms/privacy-policy"
+                    className="text-primary hover:underline"
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
             </p>
           </form>
         </motion.div>
@@ -480,7 +488,7 @@ export function QuickRegisterForm() {
       <footer className="bg-white/60 backdrop-blur-sm border-t border-gray-200 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <p className="text-center text-sm text-gray-600">
-            © {new Date().getFullYear()} korí. Tous droits réservés.
+            {tl("copyright", { year: String(new Date().getFullYear()) })}
           </p>
         </div>
       </footer>

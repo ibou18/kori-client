@@ -6,6 +6,38 @@ import {
   getPhonePlaceholder,
   validatePhoneNumber,
 } from "@/utils/phoneFormatter";
+import frAuth from "../../messages/fr/auth.json";
+
+type MessageValues = Record<string, string | number>;
+
+/** Clés des messages de validation (`auth.validation.provider.*`). */
+export type ProviderValidationKey = keyof typeof frAuth.validation.provider;
+/** Clés des messages d'erreur d'inscription (`auth.validation.providerErrors.*`). */
+export type ProviderRegisterErrorKey =
+  keyof typeof frAuth.validation.providerErrors;
+
+/**
+ * Traducteur passé par le composant (`useTranslations("auth.validation.provider")`).
+ * Sans traducteur, les messages restent en français (langue source).
+ */
+export type ProviderValidationTranslator = (
+  key: ProviderValidationKey,
+  values?: MessageValues,
+) => string;
+export type ProviderRegisterErrorTranslator = (
+  key: ProviderRegisterErrorKey,
+  values?: MessageValues,
+) => string;
+
+const fillMessage = (message: string, values?: MessageValues) =>
+  message.replace(/\{(\w+)\}/g, (match, name: string) =>
+    values && name in values ? String(values[name]) : match,
+  );
+
+const frenchValidation: ProviderValidationTranslator = (key, values) =>
+  fillMessage(frAuth.validation.provider[key], values);
+const frenchRegisterError: ProviderRegisterErrorTranslator = (key, values) =>
+  fillMessage(frAuth.validation.providerErrors[key], values);
 
 export type ProviderPersonalInfoInput = {
   email: string;
@@ -88,33 +120,36 @@ const KNOWN_SALON_TYPES = [
  */
 export function validateProviderPersonalInfoFields(
   formData: ProviderPersonalInfoInput,
+  t: ProviderValidationTranslator = frenchValidation,
 ): ProviderPersonalInfoErrors {
   const errors: ProviderPersonalInfoErrors = {};
   const email = formData.email.trim();
   if (!email) {
-    errors.email = "L'email est requis";
+    errors.email = t("emailRequired");
   } else if (!EMAIL_PATTERN.test(email)) {
-    errors.email = "Format d'email invalide (ex. prenom@exemple.com)";
+    errors.email = t("emailInvalid");
   }
   if (!formData.lastName.trim()) {
-    errors.lastName = "Le nom est requis";
+    errors.lastName = t("lastNameRequired");
   }
   if (!formData.firstName.trim()) {
-    errors.firstName = "Le prénom est requis";
+    errors.firstName = t("firstNameRequired");
   }
   if (!formData.phone.trim()) {
-    errors.phone = "Le numéro de téléphone est requis";
+    errors.phone = t("phoneRequired");
   } else if (!validatePhoneNumber(formData.phone, formData.countryCode)) {
-    errors.phone = `Format de téléphone invalide. Format attendu: ${getPhonePlaceholder(formData.countryCode)}`;
+    errors.phone = t("phoneInvalid", {
+      example: getPhonePlaceholder(formData.countryCode),
+    });
   }
   if (
     !formData.password.trim() ||
     formData.password.length < PASSWORD_MIN_LENGTH
   ) {
-    errors.password = `Le mot de passe doit contenir au moins ${PASSWORD_MIN_LENGTH} caractères`;
+    errors.password = t("passwordTooShort", { min: PASSWORD_MIN_LENGTH });
   }
   if (!formData.acceptTerms) {
-    errors.acceptTerms = "Vous devez accepter les conditions d'utilisation";
+    errors.acceptTerms = t("termsRequired");
   }
   return errors;
 }
@@ -125,8 +160,9 @@ export function validateProviderPersonalInfoFields(
  */
 export function validateProviderPersonalInfo(
   formData: ProviderPersonalInfoInput,
+  t: ProviderValidationTranslator = frenchValidation,
 ): string | null {
-  const errors = validateProviderPersonalInfoFields(formData);
+  const errors = validateProviderPersonalInfoFields(formData, t);
   const order: ProviderPersonalInfoField[] = [
     "email",
     "lastName",
@@ -151,27 +187,28 @@ export function validateProviderPersonalInfo(
  */
 export function validateSalonInfoStep(
   formData: ProviderSalonInfoInput,
+  t: ProviderValidationTranslator = frenchValidation,
 ): string | null {
   if (!formData.salonName?.trim()) {
-    return "Veuillez indiquer le nom de votre salon";
+    return t("salonNameRequired");
   }
   if (formData.services.length === 0) {
-    return "Veuillez sélectionner au moins un service";
+    return t("servicesRequired");
   }
   if (!formData.salonAddress || !formData.salonAddress.street?.trim()) {
-    return "L'adresse est requise";
+    return t("addressRequired");
   }
   if (!formData.salonAddress.city?.trim()) {
-    return "La ville est requise";
+    return t("cityRequired");
   }
   if (!formData.salonAddress.postalCode?.trim()) {
-    return "Le code postal est requis";
+    return t("postalCodeRequired");
   }
   if (!formData.extraOffer) {
-    return "Veuillez indiquer si vous proposez des services à domicile";
+    return t("extraOfferRequired");
   }
   if (!formData.collectDeposit) {
-    return "Veuillez indiquer si vous souhaitez collecter un acompte";
+    return t("collectDepositRequired");
   }
   return null;
 }
@@ -302,7 +339,10 @@ export function transformFormDataToSalonPayload(
 /**
  * Message lisible pour les erreurs d'inscription provider.
  */
-export function getProviderRegisterErrorMessage(error: unknown): string {
+export function getProviderRegisterErrorMessage(
+  error: unknown,
+  t: ProviderRegisterErrorTranslator = frenchRegisterError,
+): string {
   const err = error as {
     response?: {
       data?: {
@@ -329,34 +369,29 @@ export function getProviderRegisterErrorMessage(error: unknown): string {
     const target = prismaError?.meta?.target || [];
     if (Array.isArray(target)) {
       if (target.includes("phone")) {
-        return "Ce numéro de téléphone est déjà utilisé. Veuillez utiliser un autre numéro ou vous connecter si vous avez déjà un compte.";
+        return t("phoneTaken");
       }
       if (target.includes("email")) {
-        return "Cette adresse email est déjà utilisée. Essayez de vous connecter si vous avez déjà un compte.";
+        return t("emailTaken");
       }
     }
-    return "Ces informations sont déjà utilisées par un autre compte. Veuillez vérifier vos données ou vous connecter.";
+    return t("alreadyUsed");
   }
 
   const errorCode = err?.response?.data?.errorCode || err?.errorCode;
 
-  const errorMessages: Record<string, string> = {
-    EMAIL_ALREADY_EXISTS:
-      "Cette adresse email est déjà utilisée. Essayez de vous connecter.",
-    PHONE_ALREADY_EXISTS:
-      "Ce numéro de téléphone est déjà utilisé. Veuillez utiliser un autre numéro ou vous connecter si vous avez déjà un compte.",
-    SALON_EMAIL_ALREADY_EXISTS:
-      "L'email du salon est déjà utilisé par un autre établissement.",
-    INVALID_PASSWORD:
-      "Le mot de passe ne respecte pas les critères de sécurité.",
-    VALIDATION_ERROR: "Veuillez vérifier les informations saisies.",
-    USER_NOT_FOUND: "Utilisateur non trouvé.",
-    NETWORK_ERROR:
-      "Problème de connexion. Vérifiez votre connexion internet.",
+  const errorMessages: Record<string, ProviderRegisterErrorKey> = {
+    EMAIL_ALREADY_EXISTS: "emailAlreadyExists",
+    PHONE_ALREADY_EXISTS: "phoneTaken",
+    SALON_EMAIL_ALREADY_EXISTS: "salonEmailAlreadyExists",
+    INVALID_PASSWORD: "invalidPassword",
+    VALIDATION_ERROR: "validationError",
+    USER_NOT_FOUND: "userNotFound",
+    NETWORK_ERROR: "networkError",
   };
 
   if (errorCode && errorMessages[errorCode]) {
-    return errorMessages[errorCode];
+    return t(errorMessages[errorCode]);
   }
 
   const errorMessage =
@@ -374,14 +409,14 @@ export function getProviderRegisterErrorMessage(error: unknown): string {
       lower.includes("déjà utilisé")
     ) {
       if (lower.includes("phone") || lower.includes("téléphone")) {
-        return "Ce numéro de téléphone est déjà utilisé. Veuillez utiliser un autre numéro ou vous connecter si vous avez déjà un compte.";
+        return t("phoneTaken");
       }
       if (lower.includes("email") || lower.includes("courriel")) {
-        return "Cette adresse email est déjà utilisée. Essayez de vous connecter si vous avez déjà un compte.";
+        return t("emailTaken");
       }
     }
     return errorMessage;
   }
 
-  return "Une erreur est survenue. Veuillez réessayer.";
+  return t("generic");
 }

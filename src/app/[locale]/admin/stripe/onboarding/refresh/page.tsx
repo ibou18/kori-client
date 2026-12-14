@@ -1,8 +1,10 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { requestWrapper } from "@/config/requestsConfig";
 
 export default function RefreshPage() {
+  const t = useTranslations("proBookings.stripeRefresh");
   useEffect(() => {
     async function refreshStripeLink() {
       try {
@@ -26,7 +28,7 @@ export default function RefreshPage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen py-2">
       <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-gray-900"></div>
-      <p className="mt-4 text-gray-600">Actualisation en cours...</p>
+      <p className="mt-4 text-gray-600">{t("refreshing")}</p>
     </div>
   );
 }

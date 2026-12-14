@@ -1,38 +1,41 @@
 "use client";
 
 import Image from "next/image";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import logo from "@/assets/logo-white.png";
 import { StoreBadges } from "./StoreBadges";
 
 const columns = [
   {
-    title: "korí",
+    title: null,
     links: [
-      { label: "À propos", href: "/about" },
-      { label: "Support", href: "/support" },
+      { label: "columns.kori.about", href: "/about" },
+      { label: "columns.kori.support", href: "/support" },
     ],
   },
   {
-    title: "Professionnels",
+    title: "columns.pros.title",
     links: [
-      { label: "Créer mon salon", href: "/inscription" },
-      { label: "Se connecter", href: "/auth/signin" },
-      { label: "Conditions pros", href: "/terms/cgu-pro" },
+      { label: "columns.pros.createSalon", href: "/inscription" },
+      { label: "columns.pros.signIn", href: "/auth/signin" },
+      { label: "columns.pros.terms", href: "/terms/cgu-pro" },
     ],
   },
   {
-    title: "Légal",
+    title: "columns.legal.title",
     links: [
-      { label: "Conditions clients", href: "/terms/cgu-client" },
-      { label: "Confidentialité", href: "/terms/privacy-policy" },
-      { label: "CGV", href: "/terms/cgv" },
+      { label: "columns.legal.clientTerms", href: "/terms/cgu-client" },
+      { label: "columns.legal.privacy", href: "/terms/privacy-policy" },
+      { label: "columns.legal.salesTerms", href: "/terms/cgv" },
     ],
   },
-];
+] as const;
 
 /** Pied de page de la landing. */
 export function LandingFooter() {
+  const t = useTranslations("home.footer");
+  const locale = useLocale();
   return (
     <footer className="bg-[#1c1f1d] py-16 text-white">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
@@ -40,24 +43,24 @@ export function LandingFooter() {
           <div>
             <Image src={logo} alt="korí" className="h-9 w-auto" width={400} height={160} />
             <p className="mt-4 max-w-xs text-sm text-white/60">
-              La plateforme de réservation beauté qui connecte les clients aux
-              meilleurs coiffeurs, barbiers et spécialistes près de chez eux.
+              {t("tagline")}
             </p>
             <StoreBadges className="mt-6" size="sm" />
           </div>
           {columns.map((col) => (
-            <div key={col.title}>
+            <div key={col.title ?? "kori"}>
               <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-white/50">
-                {col.title}
+                {/* « korí » : nom de marque, non traduit */}
+                {col.title ? t(col.title) : "korí"}
               </h3>
               <ul className="mt-4 space-y-3 text-sm">
                 {col.links.map((link) => (
                   <li key={link.href}>
                     <Link
-                      href={link.href}
+                      href={`/${locale}${link.href}`}
                       className="text-white/80 transition-colors hover:text-white"
                     >
-                      {link.label}
+                      {t(link.label)}
                     </Link>
                   </li>
                 ))}
@@ -66,8 +69,8 @@ export function LandingFooter() {
           ))}
         </div>
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/50 sm:flex-row">
-          <p>© {new Date().getFullYear()} korí. Tous droits réservés.</p>
-          <p>Fait avec soin au Canada.</p>
+          <p>{t("rights", { year: String(new Date().getFullYear()) })}</p>
+          <p>{t("madeIn")}</p>
         </div>
       </div>
     </footer>

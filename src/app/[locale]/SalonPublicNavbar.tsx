@@ -16,23 +16,26 @@ import { Calendar, LayoutDashboard, LifeBuoy, LogIn, Menu } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { SalonSignInDialog } from "./salon/[id]/components/web-booking/SalonSignInDialog";
 
 type SalonPublicNavbarProps = {
   locale: string;
-  pathname: string;
 };
 
 export function SalonPublicNavbar({
   locale,
-  pathname,
 }: SalonPublicNavbarProps) {
+  const t = useTranslations("salon.navbar");
   const { data: session, status } = useSession();
   const user = session?.user as
     | { role?: string; firstName?: string; email?: string | null }
     | undefined;
   const isClient = user?.role === CLIENT;
   const isAuthenticated = status === "authenticated";
-  const signInHref = `/${locale}/auth/signin?callbackUrl=${encodeURIComponent(pathname)}`;
+  // Connexion en fenêtre : on reste sur la page du salon une fois connecté.
+  const [signInOpen, setSignInOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-[#53745D]/20">
@@ -41,7 +44,7 @@ export function SalonPublicNavbar({
           <Link
             href={`/${locale}`}
             className="flex shrink-0 items-center"
-            aria-label="Korí — accueil"
+            aria-label={t("homeAria")}
           >
             <Image
               src={logo}
@@ -54,14 +57,14 @@ export function SalonPublicNavbar({
 
           <nav
             className="hidden md:flex flex-1 items-center justify-end gap-6"
-            aria-label="Navigation salon"
+            aria-label={t("navAria")}
           >
             <Link
               href={`/${locale}/support`}
               className="text-sm font-medium text-slate-600 hover:text-[#53745D] transition-colors inline-flex items-center gap-1.5"
             >
               <LifeBuoy className="size-4" aria-hidden />
-              Support
+              {t("support")}
             </Link>
             {isAuthenticated && isClient && (
               <Link
@@ -69,7 +72,7 @@ export function SalonPublicNavbar({
                 className="text-sm font-semibold text-[#53745D] hover:text-[#3a5a47] transition-colors inline-flex items-center gap-1.5"
               >
                 <Calendar className="size-4" aria-hidden />
-                Mes rendez-vous
+                {t("myAppointments")}
               </Link>
             )}
             {isAuthenticated && !isClient && (
@@ -78,22 +81,18 @@ export function SalonPublicNavbar({
                 className="text-sm font-medium text-slate-600 hover:text-[#53745D] transition-colors inline-flex items-center gap-1.5"
               >
                 <LayoutDashboard className="size-4" aria-hidden />
-                Mon espace
+                {t("mySpace")}
               </Link>
             )}
             {!isAuthenticated && (
               <Button
-                asChild
+                type="button"
                 size="sm"
-                className="bg-[#53745D] hover:bg-[#4A6854] text-white"
+                onClick={() => setSignInOpen(true)}
+                className="inline-flex items-center gap-2 bg-[#53745D] hover:bg-[#4A6854] text-white"
               >
-                <Link
-                  href={signInHref}
-                  className="inline-flex items-center gap-2"
-                >
-                  <LogIn className="size-4" />
-                  Se connecter
-                </Link>
+                <LogIn className="size-4" />
+                {t("signIn")}
               </Button>
             )}
             {isAuthenticated && (
@@ -109,13 +108,13 @@ export function SalonPublicNavbar({
           <div className="md:hidden">
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Ouvrir le menu">
+                <Button variant="ghost" size="icon" aria-label={t("openMenu")}>
                   <Menu className="size-6" />
                 </Button>
               </SheetTrigger>
               <SheetContent side="right" className="flex flex-col">
                 <SheetHeader>
-                  <SheetTitle>Menu</SheetTitle>
+                  <SheetTitle>{t("menu")}</SheetTitle>
                 </SheetHeader>
                 <div className="mt-6 flex flex-col gap-2">
                   <SheetClose asChild>
@@ -124,7 +123,7 @@ export function SalonPublicNavbar({
                       className="flex items-center gap-2 rounded-lg px-3 py-2 text-slate-700 hover:bg-[#F0F4F1]"
                     >
                       <LifeBuoy className="size-4" />
-                      Support
+                      {t("support")}
                     </Link>
                   </SheetClose>
                   {isAuthenticated && isClient && (
@@ -134,7 +133,7 @@ export function SalonPublicNavbar({
                         className="flex items-center gap-2 rounded-lg px-3 py-2 font-semibold text-[#53745D] hover:bg-[#F0F4F1]"
                       >
                         <Calendar className="size-4" />
-                        Mes rendez-vous
+                        {t("myAppointments")}
                       </Link>
                     </SheetClose>
                   )}
@@ -145,7 +144,7 @@ export function SalonPublicNavbar({
                         className="flex items-center gap-2 rounded-lg px-3 py-2 text-slate-700 hover:bg-[#F0F4F1]"
                       >
                         <LayoutDashboard className="size-4" />
-                        Mon espace
+                        {t("mySpace")}
                       </Link>
                     </SheetClose>
                   )}
@@ -154,10 +153,11 @@ export function SalonPublicNavbar({
                   {!isAuthenticated ? (
                     <SheetClose asChild>
                       <Button
-                        asChild
+                        type="button"
+                        onClick={() => setSignInOpen(true)}
                         className="w-full bg-[#53745D] hover:bg-[#4A6854]"
                       >
-                        <Link href={signInHref}>Se connecter</Link>
+                        {t("signIn")}
                       </Button>
                     </SheetClose>
                   ) : (
@@ -169,6 +169,7 @@ export function SalonPublicNavbar({
           </div>
         </div>
       </div>
+      <SalonSignInDialog open={signInOpen} onOpenChange={setSignInOpen} />
     </header>
   );
 }

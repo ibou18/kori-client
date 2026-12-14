@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  addServiceRefusalMessage,
   buildBookingServicesPayload,
   canAddService,
   formatDurationMinutes,
@@ -17,6 +18,7 @@ import {
   lineFromService,
   servicesSignature,
 } from "./bookingSelection";
+import { frBookingT as t } from "./testTranslator";
 import type { WebBookingServicePayload } from "./types";
 
 const svc = (
@@ -85,6 +87,11 @@ describe("canAddService", () => {
     });
   });
 
+  it("labels each refusal in French", () => {
+    expect(addServiceRefusalMessage(t, "MAX_SERVICES")).toBe("4 prestations maximum par réservation");
+    expect(addServiceRefusalMessage(t, "DUPLICATE")).toBe("Prestation déjà sélectionnée");
+  });
+
   it("refuses beyond 720 minutes in total", () => {
     const lines = [line(svc("a", { duration: 360 }), 1), line(svc("b", { duration: 240 }), 2)];
     expect(canAddService(lines, svc("c", { duration: 150 }))).toMatchObject({
@@ -124,8 +131,12 @@ describe("formats", () => {
 
   it("labels the selection", () => {
     const lines = ["a", "b", "c"].map((id, i) => line(svc(id), i + 1));
-    expect(formatSelectionLabel(lines.slice(0, 2))).toBe("Service a + Service b");
-    expect(formatSelectionLabel(lines)).toBe("Service a + 2 autres");
-    expect(formatSelectionLabel(lines, 3)).toBe("Service a + Service b + Service c");
+    expect(formatSelectionLabel(t, lines.slice(0, 2))).toBe("Service a + Service b");
+    expect(formatSelectionLabel(t, lines)).toBe("Service a + 2 autres");
+    expect(formatSelectionLabel(t, lines, 1)).toBe("Service a + 2 autres");
+    expect(formatSelectionLabel(t, [...lines, line(svc("d"), 4)], 3)).toBe(
+      "Service a + Service b + 2 autres",
+    );
+    expect(formatSelectionLabel(t, lines, 3)).toBe("Service a + Service b + Service c");
   });
 });
