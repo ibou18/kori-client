@@ -48,6 +48,9 @@ const SALON_ACTIVITY_KEYS = {
   NAIL_SALON: "MANICURIST",
   SPA: "SPA",
   BEAUTY: "BEAUTY",
+  MAQUILLAGE: "MAQUILLAGE",
+  CILS: "CILS",
+  BODY_CARE: "BODY_CARE",
 } as const;
 
 type SalonTranslate = Awaited<ReturnType<typeof getTranslations<"salon">>>;

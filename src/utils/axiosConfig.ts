@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import axios from "axios";
+
+import { withAppLanguage } from "@/i18n/appLanguage";
 import { getSession } from "next-auth/react";
 
 // URL de base de l'API avec valeur par défaut
@@ -18,6 +20,7 @@ const apiClientWithUserId = axios.create({
 
 apiClientWithUserId.interceptors.request.use(
   async (config) => {
+    withAppLanguage(config.headers);
     const session: any = await getSession();
 
     if (session && session.user.token) {
@@ -43,6 +46,7 @@ const apiClientWithoutUserId = axios.create({
 
 apiClientWithoutUserId.interceptors.request.use(
   async (config) => {
+    withAppLanguage(config.headers);
     const session: any = await getSession();
     if (session && session.user.token) {
       config.headers.Authorization = `Bearer ${session.user.token}`;
