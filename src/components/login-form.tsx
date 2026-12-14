@@ -5,7 +5,7 @@ import { AuthField, PasswordField } from "@/app/components/auth/AuthField";
 import { AuthShell } from "@/app/components/auth/AuthShell";
 import { SocialSignIn } from "@/components/auth/SocialSignIn";
 import { Button } from "@/components/ui/button";
-import { getPostAuthRedirectPath } from "@/utils/authRedirects";
+import { getPostAuthRedirectPath, safeCallbackPath } from "@/utils/authRedirects";
 import {
   getLoginErrorMessage,
   validateLoginCredentials,
@@ -52,7 +52,12 @@ export function LoginForm() {
         const response = await fetch("/api/auth/session");
         const sessionData = await response.json();
         const role = sessionData?.user?.role as string | undefined;
-        window.location.href = getPostAuthRedirectPath(locale, role);
+        // Retour à la page d'origine (salon, réservation…) si elle est passée en callbackUrl.
+        const callback = safeCallbackPath(
+          new URLSearchParams(window.location.search).get("callbackUrl"),
+          window.location.origin
+        );
+        window.location.href = callback ?? getPostAuthRedirectPath(locale, role);
       } catch (err) {
         console.error("Erreur lors de la récupération de la session:", err);
         window.location.href = getPostAuthRedirectPath(locale, undefined);
