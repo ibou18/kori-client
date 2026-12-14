@@ -1,9 +1,15 @@
 "use client";
 
 import { AlertCircle, Loader2 } from "lucide-react";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
+
+import {
+  CompleteOAuthProfile,
+  needsClientCompletion,
+  type ProfileCompletion,
+} from "./CompleteOAuthProfile";
 
 /**
  * Connexion Google et Apple sur le site.
@@ -104,6 +110,12 @@ export function SocialSignIn({ userContext, disabled, onSuccess, divider = true 
   const googleButtonRef = useRef<HTMLDivElement>(null);
   const [pending, setPending] = useState<Provider | null>(null);
   const [error, setError] = useState("");
+  // Première connexion Google / Apple : nom ou téléphone à compléter (comme l'app).
+  const [completion, setCompletion] = useState<{
+    profile: ProfileCompletion;
+    firstName?: string;
+    lastName?: string;
+  } | null>(null);
 
   const completeSignIn = useCallback(
     async (provider: Provider, idToken: string, name?: { firstName?: string; lastName?: string }) => {
@@ -119,6 +131,19 @@ export function SocialSignIn({ userContext, disabled, onSuccess, divider = true 
       });
       if (result?.error) {
         setError(result.error && result.error !== "CredentialsSignin" ? result.error : t("error"));
+        setPending(null);
+        return;
+      }
+      const session = await getSession();
+      const user = session?.user as
+        | { firstName?: string; lastName?: string; profileCompletion?: ProfileCompletion }
+        | undefined;
+      if (needsClientCompletion(user?.profileCompletion)) {
+        setCompletion({
+          profile: user!.profileCompletion!,
+          firstName: user?.firstName,
+          lastName: user?.lastName,
+        });
         setPending(null);
         return;
       }
@@ -186,6 +211,17 @@ export function SocialSignIn({ userContext, disabled, onSuccess, divider = true 
       setPending(null);
     }
   };
+
+  if (completion) {
+    return (
+      <CompleteOAuthProfile
+        completion={completion.profile}
+        initialFirstName={completion.firstName}
+        initialLastName={completion.lastName}
+        onDone={onSuccess}
+      />
+    );
+  }
 
   if (!hasSocialSignIn()) return null;
   const busy = disabled || pending !== null;
