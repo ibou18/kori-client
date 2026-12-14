@@ -452,12 +452,13 @@ export function WebBookingPayPanel({
       </div>
 
       <Dialog open={profileMissing !== null} onOpenChange={(v) => !v && setProfileMissing(null)}>
-        <DialogContent className="z-[110] max-w-lg rounded-3xl bg-white">
+        <DialogContent className="z-[110] max-w-lg rounded-3xl border-site-border bg-site-bg text-site-fg">
           {/* Titre visible porté par le formulaire ; celui-ci sert aux lecteurs d'écran. */}
           <DialogTitle className="sr-only">{t("pay.profileRequired")}</DialogTitle>
           {profileMissing && (
             <CompleteOAuthProfile
               mode="booking"
+              tone="site"
               completion={{ missingFields: profileMissing }}
               initialFirstName={sessionUser?.firstName ?? ""}
               initialLastName={sessionUser?.lastName ?? ""}

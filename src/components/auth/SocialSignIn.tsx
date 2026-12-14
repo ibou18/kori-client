@@ -102,9 +102,20 @@ interface SocialSignInProps {
   onSuccess: () => void;
   /** Séparateur « ou » au-dessus des boutons. */
   divider?: boolean;
+  /** Couleurs du formulaire de profil : korí, ou celles du salon (page salon, parcours). */
+  tone?: "kori" | "site";
+  /** Prévient le parent quand le formulaire de profil s'affiche, pour masquer le reste. */
+  onCompletionChange?: (active: boolean) => void;
 }
 
-export function SocialSignIn({ userContext, disabled, onSuccess, divider = true }: SocialSignInProps) {
+export function SocialSignIn({
+  userContext,
+  disabled,
+  onSuccess,
+  divider = true,
+  tone = "kori",
+  onCompletionChange,
+}: SocialSignInProps) {
   const t = useTranslations("auth.social");
   const locale = useLocale();
   const googleButtonRef = useRef<HTMLDivElement>(null);
@@ -144,12 +155,13 @@ export function SocialSignIn({ userContext, disabled, onSuccess, divider = true 
           firstName: user?.firstName,
           lastName: user?.lastName,
         });
+        onCompletionChange?.(true);
         setPending(null);
         return;
       }
       onSuccess();
     },
-    [onSuccess, t, userContext]
+    [onSuccess, onCompletionChange, t, userContext]
   );
 
   // Google : bouton officiel rendu par Google Identity Services.
@@ -218,6 +230,7 @@ export function SocialSignIn({ userContext, disabled, onSuccess, divider = true 
         completion={completion.profile}
         initialFirstName={completion.firstName}
         initialLastName={completion.lastName}
+        tone={tone}
         onDone={onSuccess}
       />
     );

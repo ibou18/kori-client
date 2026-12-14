@@ -43,7 +43,39 @@ interface CompleteOAuthProfileProps {
    */
   mode?: "oauth" | "booking";
   onCancel?: () => void;
+  /**
+   * `kori` (défaut) : couleurs korí, page /auth/signin.
+   * `site` : couleurs du salon (`--site-*`), dans le parcours ou une fenêtre de la page salon,
+   * qui peut être en thème sombre.
+   */
+  tone?: "kori" | "site";
 }
+
+const TONES = {
+  kori: {
+    title: "text-gray-900",
+    text: "text-gray-600",
+    hint: "text-gray-500",
+    input:
+      "h-11 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-[15px] text-gray-900 placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60",
+    select: undefined as string | undefined,
+    error: "border-red-100 bg-red-50 text-red-700",
+    submit: "bg-primary text-white",
+    skip: "text-gray-600 hover:text-gray-900",
+  },
+  site: {
+    title: "text-site-fg",
+    text: "text-site-fg-2",
+    hint: "text-site-muted",
+    input:
+      "h-11 w-full rounded-xl border border-site-border-strong bg-site-bg px-3.5 text-[15px] text-site-fg placeholder:text-site-muted focus:border-site-accent focus:outline-none focus:ring-2 focus:ring-site-accent/20 disabled:opacity-60",
+    select:
+      "h-11 w-[6.75rem] rounded-xl border border-site-border-strong bg-site-bg pl-3.5 text-[15px] text-site-fg focus:border-site-accent focus:outline-none focus:ring-2 focus:ring-site-accent/20 disabled:cursor-not-allowed disabled:opacity-60",
+    error: "border-site-danger-border bg-site-danger-bg text-site-danger",
+    submit: "bg-site-accent text-site-on-accent",
+    skip: "text-site-fg-2 hover:text-site-fg",
+  },
+};
 
 export function CompleteOAuthProfile({
   completion,
@@ -52,7 +84,9 @@ export function CompleteOAuthProfile({
   onDone,
   mode = "oauth",
   onCancel,
+  tone = "kori",
 }: CompleteOAuthProfileProps) {
+  const c = TONES[tone];
   const t = useTranslations("auth.social.complete");
   const tFields = useTranslations("auth.fields");
   const { update } = useSession();
@@ -126,14 +160,13 @@ export function CompleteOAuthProfile({
     else if (window.confirm(t("skipConfirm"))) onDone();
   };
 
-  const inputClass =
-    "h-11 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-[15px] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60";
+  const inputClass = c.input;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <div>
-        <h3 className="text-base font-semibold text-gray-900">{t(isBooking ? "bookingTitle" : "title")}</h3>
-        <p className="mt-1 text-sm text-gray-600">{t(isBooking ? "bookingDescription" : "description")}</p>
+        <h3 className={`text-base font-semibold ${c.title}`}>{t(isBooking ? "bookingTitle" : "title")}</h3>
+        <p className={`mt-1 text-sm ${c.text}`}>{t(isBooking ? "bookingDescription" : "description")}</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -182,15 +215,18 @@ export function CompleteOAuthProfile({
             onCountryCodeChange={(code) => setDialCode(code)}
             disabled={saving}
             required
+            {...(c.select
+              ? { selectClassName: c.select, inputClassName: `${c.input} shadow-none md:text-[15px]` }
+              : {})}
           />
-          <p className="text-xs text-gray-500">{t("phoneHint")}</p>
+          <p className={`text-xs ${c.hint}`}>{t("phoneHint")}</p>
         </div>
       )}
 
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700"
+          className={`flex items-start gap-2 rounded-xl border p-3 text-sm ${c.error}`}
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <p>{error}</p>
@@ -201,7 +237,7 @@ export function CompleteOAuthProfile({
         <button
           type="submit"
           disabled={saving}
-          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 text-[15px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+          className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-medium transition-opacity hover:opacity-90 disabled:opacity-60 ${c.submit}`}
         >
           {saving && <Loader2 className="size-4 animate-spin" />}
           {t(isBooking ? "bookingSubmit" : "submit")}
@@ -210,7 +246,7 @@ export function CompleteOAuthProfile({
           type="button"
           onClick={handleSkip}
           disabled={saving}
-          className="h-11 rounded-full px-4 text-sm font-medium text-gray-600 hover:text-gray-900 disabled:opacity-60"
+          className={`h-11 rounded-full px-4 text-sm font-medium disabled:opacity-60 ${c.skip}`}
         >
           {t(isBooking ? "cancel" : "skip")}
         </button>
