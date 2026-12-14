@@ -210,7 +210,8 @@
     },
     "payAmount": "Pay {amount}",
     "payButton": "Pay",
-    "secure": "Secure payment, encrypted by Stripe"
+    "secure": "Secure payment, encrypted by Stripe",
+    "profileRequired": "Complete your profile before paying"
   },
   "cancellationPolicy": {
     "hours": "{hours} h",

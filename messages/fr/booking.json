@@ -210,7 +210,8 @@
     },
     "payAmount": "Payer {amount}",
     "payButton": "Payer",
-    "secure": "Paiement sécurisé et chiffré par Stripe"
+    "secure": "Paiement sécurisé et chiffré par Stripe",
+    "profileRequired": "Compléter votre profil avant de payer"
   },
   "cancellationPolicy": {
     "hours": "{hours} h",
