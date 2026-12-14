@@ -3,6 +3,7 @@
 import { AuthCard } from "@/app/components/auth/AuthCard";
 import { AuthField, PasswordField } from "@/app/components/auth/AuthField";
 import { AuthShell } from "@/app/components/auth/AuthShell";
+import { SocialSignIn } from "@/components/auth/SocialSignIn";
 import { Button } from "@/components/ui/button";
 import { getPostAuthRedirectPath } from "@/utils/authRedirects";
 import {
@@ -40,6 +41,25 @@ export function LoginForm() {
 
   const busy = loading || isRedirecting;
 
+  /** Session ouverte (email ou Google / Apple) : redirection selon le rôle. */
+  const redirectAfterSignIn = () => {
+    setAuthSuccess(true);
+
+    // Court délai pour montrer l'état de succès avant la redirection.
+    setTimeout(async () => {
+      setIsRedirecting(true);
+      try {
+        const response = await fetch("/api/auth/session");
+        const sessionData = await response.json();
+        const role = sessionData?.user?.role as string | undefined;
+        window.location.href = getPostAuthRedirectPath(locale, role);
+      } catch (err) {
+        console.error("Erreur lors de la récupération de la session:", err);
+        window.location.href = getPostAuthRedirectPath(locale, undefined);
+      }
+    }, 800);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -63,21 +83,7 @@ export function LoginForm() {
         setError(getLoginErrorMessage(result.error, tError));
         setLoading(false);
       } else {
-        setAuthSuccess(true);
-
-        // Court délai pour montrer l'état de succès avant la redirection.
-        setTimeout(async () => {
-          setIsRedirecting(true);
-          try {
-            const response = await fetch("/api/auth/session");
-            const sessionData = await response.json();
-            const role = sessionData?.user?.role as string | undefined;
-            window.location.href = getPostAuthRedirectPath(locale, role);
-          } catch (err) {
-            console.error("Erreur lors de la récupération de la session:", err);
-            window.location.href = getPostAuthRedirectPath(locale, undefined);
-          }
-        }, 800);
+        redirectAfterSignIn();
       }
     } catch (err) {
       setError(getLoginErrorMessage(err, tError));
@@ -175,6 +181,10 @@ export function LoginForm() {
             )}
           </Button>
         </form>
+
+        <div className="mt-5">
+          <SocialSignIn disabled={busy} onSuccess={redirectAfterSignIn} />
+        </div>
 
         <div className="mt-8 border-t border-gray-100 pt-6">
           <Link

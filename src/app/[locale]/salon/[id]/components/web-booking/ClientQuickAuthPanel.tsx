@@ -2,6 +2,7 @@
 
 import { forgotPasswordApi, registerApi } from "@/app/data/services";
 import { FormattedPhoneInput } from "@/components/ui/FormattedPhoneInput";
+import { SocialSignIn } from "@/components/auth/SocialSignIn";
 import { cn } from "@/lib/utils";
 import { getSession, signIn } from "next-auth/react";
 import { Loader2 } from "lucide-react";
@@ -237,6 +238,10 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
           </p>
         )}
         {error && <p className="rounded-xl border border-site-danger-border bg-site-danger-bg px-3 py-2 text-sm text-site-danger">{error}</p>}
+
+        {!showForgotPassword && (
+          <SocialSignIn userContext="CLIENT" disabled={loading} onSuccess={finishAuth} divider={false} />
+        )}
 
         {showForgotPassword ? (
           <form id="wb-forgot-form" onSubmit={handleForgotPassword} className="flex flex-col gap-3.5">
