@@ -25,6 +25,13 @@ import {
 interface ClientQuickAuthPanelProps {
   onAuthenticated: () => void;
   summary: WebBookingFooterSummary | null;
+  /** Onglet ouvert au départ : création de compte dans le parcours, connexion depuis la barre du haut. */
+  initialMode?: Mode;
+  /**
+   * `booking` (défaut) : étape du parcours, boutons « … et continuer ».
+   * `standalone` : fenêtre « Se connecter » de la page salon, sans suite de parcours.
+   */
+  variant?: "booking" | "standalone";
 }
 
 type Mode = "register" | "login";
@@ -61,9 +68,14 @@ function Field({
  * pilule, formulaire, bouton principal dans la barre basse (il soumet le
  * formulaire visible).
  */
-export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAuthPanelProps) {
+export function ClientQuickAuthPanel({
+  onAuthenticated,
+  summary,
+  initialMode = "register",
+  variant = "booking",
+}: ClientQuickAuthPanelProps) {
   const t = useTranslations("booking");
-  const [mode, setMode] = useState<Mode>("register");
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [regEmail, setRegEmail] = useState("");
@@ -194,9 +206,13 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
   const activeFormId = showForgotPassword ? "wb-forgot-form" : mode === "register" ? "wb-register-form" : "wb-login-form";
   const ctaLabel = showForgotPassword
     ? t("quickAuth.sendLink")
-    : mode === "register"
-      ? t("quickAuth.createAndContinue")
-      : t("quickAuth.loginAndContinue");
+    : variant === "standalone"
+      ? mode === "register"
+        ? t("quickAuth.tabRegister")
+        : t("quickAuth.tabLogin")
+      : mode === "register"
+        ? t("quickAuth.createAndContinue")
+        : t("quickAuth.loginAndContinue");
 
   return (
     <>
@@ -324,7 +340,7 @@ export function ClientQuickAuthPanel({ onAuthenticated, summary }: ClientQuickAu
           </form>
         ) : (
           <form id="wb-login-form" onSubmit={handleLogin} className="flex flex-col gap-3.5">
-            <p className="-mt-1 text-[13px] text-site-muted">{t("quickAuth.loginIntro")}</p>
+            {variant === "booking" && <p className="-mt-1 text-[13px] text-site-muted">{t("quickAuth.loginIntro")}</p>}
             <Field
               id="wb-login-email"
               label={t("quickAuth.email")}

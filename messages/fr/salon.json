@@ -132,7 +132,9 @@
     "mySpace": "Mon espace",
     "signIn": "Se connecter",
     "openMenu": "Ouvrir le menu",
-    "menu": "Menu"
+    "menu": "Menu",
+    "signInTitle": "Se connecter",
+    "signInDescription": "Connectez-vous ou créez votre compte client sans quitter le salon."
   },
   "servicePage": {
     "loading": "Chargement...",
