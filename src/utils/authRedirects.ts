@@ -37,3 +37,22 @@ export function usesAdminShellRole(role: string | undefined): boolean {
   if (!role) return false;
   return role === ADMIN || role === OWNER || role === EMPLOYEE;
 }
+
+/**
+ * `callbackUrl` de la page de connexion (posé par la page salon ou par le middleware,
+ * relatif ou absolu) ramené à un chemin interne au site. Tout ce qui sort du site
+ * (autre domaine, `//evil.com`, `javascript:`…) donne `null` : pas de redirection ouverte.
+ */
+export function safeCallbackPath(raw: string | null | undefined, origin: string): string | null {
+  if (!raw) return null;
+  try {
+    const url = new URL(raw, origin);
+    if (url.origin !== new URL(origin).origin) return null;
+    const path = `${url.pathname}${url.search}${url.hash}`;
+    // Revenir sur la page de connexion bouclerait.
+    if (/^\/(fr|en)\/auth\//.test(url.pathname) || url.pathname.startsWith("/auth/")) return null;
+    return path.startsWith("/") && !path.startsWith("//") ? path : null;
+  } catch {
+    return null;
+  }
+}

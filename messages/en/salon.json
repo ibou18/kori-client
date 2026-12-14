@@ -132,7 +132,9 @@
     "mySpace": "My dashboard",
     "signIn": "Sign in",
     "openMenu": "Open menu",
-    "menu": "Menu"
+    "menu": "Menu",
+    "signInTitle": "Sign in",
+    "signInDescription": "Sign in or create your client account without leaving the salon."
   },
   "servicePage": {
     "loading": "Loading…",

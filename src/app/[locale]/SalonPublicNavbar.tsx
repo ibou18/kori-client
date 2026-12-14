@@ -17,15 +17,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { SalonSignInDialog } from "./salon/[id]/components/web-booking/SalonSignInDialog";
 
 type SalonPublicNavbarProps = {
   locale: string;
-  pathname: string;
 };
 
 export function SalonPublicNavbar({
   locale,
-  pathname,
 }: SalonPublicNavbarProps) {
   const t = useTranslations("salon.navbar");
   const { data: session, status } = useSession();
@@ -34,7 +34,8 @@ export function SalonPublicNavbar({
     | undefined;
   const isClient = user?.role === CLIENT;
   const isAuthenticated = status === "authenticated";
-  const signInHref = `/${locale}/auth/signin?callbackUrl=${encodeURIComponent(pathname)}`;
+  // Connexion en fenêtre : on reste sur la page du salon une fois connecté.
+  const [signInOpen, setSignInOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-[#53745D]/20">
@@ -85,17 +86,13 @@ export function SalonPublicNavbar({
             )}
             {!isAuthenticated && (
               <Button
-                asChild
+                type="button"
                 size="sm"
-                className="bg-[#53745D] hover:bg-[#4A6854] text-white"
+                onClick={() => setSignInOpen(true)}
+                className="inline-flex items-center gap-2 bg-[#53745D] hover:bg-[#4A6854] text-white"
               >
-                <Link
-                  href={signInHref}
-                  className="inline-flex items-center gap-2"
-                >
-                  <LogIn className="size-4" />
-                  {t("signIn")}
-                </Link>
+                <LogIn className="size-4" />
+                {t("signIn")}
               </Button>
             )}
             {isAuthenticated && (
@@ -156,10 +153,11 @@ export function SalonPublicNavbar({
                   {!isAuthenticated ? (
                     <SheetClose asChild>
                       <Button
-                        asChild
+                        type="button"
+                        onClick={() => setSignInOpen(true)}
                         className="w-full bg-[#53745D] hover:bg-[#4A6854]"
                       >
-                        <Link href={signInHref}>{t("signIn")}</Link>
+                        {t("signIn")}
                       </Button>
                     </SheetClose>
                   ) : (
@@ -171,6 +169,7 @@ export function SalonPublicNavbar({
           </div>
         </div>
       </div>
+      <SalonSignInDialog open={signInOpen} onOpenChange={setSignInOpen} />
     </header>
   );
 }
