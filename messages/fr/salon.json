@@ -12,7 +12,10 @@
       "BARBER": "Barbier",
       "MANICURIST": "Manucure",
       "SPA": "Spa",
-      "BEAUTY": "Institut de beauté"
+      "BEAUTY": "Institut de beauté",
+      "MAQUILLAGE": "Maquillage",
+      "CILS": "Cils et sourcils",
+      "BODY_CARE": "Soins corporels"
     }
   },
   "salonTypes": {
