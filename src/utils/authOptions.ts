@@ -36,6 +36,14 @@ function toSessionUser(responseData: any) {
     avatar: user.avatar,
     salonId,
     salonName: salon?.name,
+    // Connexion Google / Apple : profil à compléter (nom, téléphone…), avec le jeton
+    // temporaire que demande POST /auth/complete-oauth-registration.
+    profileCompletion: responseData.profileCompletion?.isRequired
+      ? {
+          missingFields: responseData.profileCompletion.missingFields ?? [],
+          tempToken: responseData.profileCompletion.tempToken,
+        }
+      : undefined,
   };
 }
 
@@ -167,7 +175,17 @@ export const authOptions: NextAuthOptions = {
     secret: process.env.NEXTAUTH_SECRET,
   },
   callbacks: {
-    async jwt({ token, user }: any) {
+    async jwt({ token, user, trigger, session }: any) {
+      // Profil complété après une connexion Google / Apple : useSession().update().
+      // Seuls ces champs sont acceptés depuis le navigateur (jamais le rôle).
+      if (trigger === "update" && session?.profileCompleted) {
+        if (typeof session.token === "string" && session.token) token.token = session.token;
+        if (typeof session.firstName === "string") token.firstName = session.firstName;
+        if (typeof session.lastName === "string") token.lastName = session.lastName;
+        if (typeof session.phone === "string") token.phone = session.phone;
+        token.profileCompletion = undefined;
+        return token;
+      }
       if (user) {
         token.id = user.id;
         token.role = user.role;
@@ -179,6 +197,7 @@ export const authOptions: NextAuthOptions = {
         token.avatar = user.avatar;
         token.salonId = (user as { salonId?: string }).salonId;
         token.salonName = (user as { salonName?: string }).salonName;
+        token.profileCompletion = (user as { profileCompletion?: unknown }).profileCompletion;
       }
       return token;
     },
@@ -198,6 +217,8 @@ export const authOptions: NextAuthOptions = {
         (session.user as { salonName?: string }).salonName = token.salonName as
           | string
           | undefined;
+        (session.user as { profileCompletion?: unknown }).profileCompletion =
+          token.profileCompletion;
       }
       return session;
     },
