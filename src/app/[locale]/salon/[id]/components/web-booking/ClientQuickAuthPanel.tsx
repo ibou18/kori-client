@@ -90,6 +90,8 @@ export function ClientQuickAuthPanel({
   const [forgotSuccess, setForgotSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Première connexion Google / Apple : seul le formulaire de profil reste affiché.
+  const [completingProfile, setCompletingProfile] = useState(false);
 
   const openForgotPassword = () => {
     setError(null);
@@ -217,7 +219,7 @@ export function ClientQuickAuthPanel({
   return (
     <>
       <div className="flex flex-1 flex-col gap-3.5 px-5 pb-5 pt-5">
-        {!showForgotPassword && (
+        {!showForgotPassword && !completingProfile && (
           <div role="tablist" aria-label={t("quickAuth.accountType")} className="flex rounded-full bg-site-surface p-1">
             {(
               [
@@ -256,10 +258,17 @@ export function ClientQuickAuthPanel({
         {error && <p className="rounded-xl border border-site-danger-border bg-site-danger-bg px-3 py-2 text-sm text-site-danger">{error}</p>}
 
         {!showForgotPassword && (
-          <SocialSignIn userContext="CLIENT" disabled={loading} onSuccess={finishAuth} divider={false} />
+          <SocialSignIn
+            userContext="CLIENT"
+            disabled={loading}
+            onSuccess={finishAuth}
+            divider={false}
+            tone="site"
+            onCompletionChange={setCompletingProfile}
+          />
         )}
 
-        {showForgotPassword ? (
+        {completingProfile ? null : showForgotPassword ? (
           <form id="wb-forgot-form" onSubmit={handleForgotPassword} className="flex flex-col gap-3.5">
             <p className="text-[13px] text-site-muted">
               {t("quickAuth.forgotIntro")}
@@ -373,18 +382,20 @@ export function ClientQuickAuthPanel({
         )}
       </div>
 
-      <WebBookingStepActions
-        summary={summary}
-        secondary={
-          showForgotPassword ? (
-            <WebBookingSecondaryAction onClick={closeForgotPassword}>{t("shared.cancel")}</WebBookingSecondaryAction>
-          ) : null
-        }
-      >
-        <WebBookingCta type="submit" form={activeFormId} disabled={loading || (showForgotPassword && forgotSuccess)}>
-          {loading ? <Loader2 className="size-5 animate-spin" /> : ctaLabel}
-        </WebBookingCta>
-      </WebBookingStepActions>
+      {!completingProfile && (
+        <WebBookingStepActions
+          summary={summary}
+          secondary={
+            showForgotPassword ? (
+              <WebBookingSecondaryAction onClick={closeForgotPassword}>{t("shared.cancel")}</WebBookingSecondaryAction>
+            ) : null
+          }
+        >
+          <WebBookingCta type="submit" form={activeFormId} disabled={loading || (showForgotPassword && forgotSuccess)}>
+            {loading ? <Loader2 className="size-5 animate-spin" /> : ctaLabel}
+          </WebBookingCta>
+        </WebBookingStepActions>
+      )}
     </>
   );
 }

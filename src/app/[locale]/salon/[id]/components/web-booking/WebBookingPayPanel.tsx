@@ -6,11 +6,14 @@ import {
   quotePaymentApi,
   uploadBookingPhotoApi,
 } from "@/app/data/services";
+import { CompleteOAuthProfile, missingBookingProfileFields } from "@/components/auth/CompleteOAuthProfile";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { AddressData } from "@/components/ui/GoogleAddressAutocomplete";
 import { dateFnsLocale } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { CalendarX2, Info, Loader2, Lock, Pencil, Plus } from "lucide-react";
+import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -131,6 +134,10 @@ export function WebBookingPayPanel({
   const [loading, setLoading] = useState(false);
   const [feeInfoOpen, setFeeInfoOpen] = useState(false);
   const [productsOpen, setProductsOpen] = useState(false);
+  // Compte Google / Apple sans nom complet ni vrai téléphone : demandé avant le Checkout.
+  const { data: session } = useSession();
+  const sessionUser = session?.user as { firstName?: string; lastName?: string; phone?: string } | undefined;
+  const [profileMissing, setProfileMissing] = useState<string[] | null>(null);
   const canEditProducts = shopProducts.length > 0 && !!onSetProductQuantity;
 
   const orderedLines = normalizeOrder(lines);
@@ -176,7 +183,15 @@ export function WebBookingPayPanel({
         duration: formatDurationMinutes(durationMin),
       });
 
-  const handlePay = async () => {
+  const handlePay = async ({ profileChecked = false }: { profileChecked?: boolean } = {}) => {
+    if (!profileChecked) {
+      const missing = missingBookingProfileFields(sessionUser);
+      if (missing.length > 0) {
+        setError(null);
+        setProfileMissing(missing);
+        return;
+      }
+    }
     if (!clientEmail.trim()) {
       setError(t("pay.errors.missingEmail"));
       return;
@@ -436,6 +451,27 @@ export function WebBookingPayPanel({
         {error && <p className="rounded-xl border border-site-danger-border bg-site-danger-bg px-3 py-2 text-sm text-site-danger">{error}</p>}
       </div>
 
+      <Dialog open={profileMissing !== null} onOpenChange={(v) => !v && setProfileMissing(null)}>
+        <DialogContent className="z-[110] max-w-lg rounded-3xl border-site-border bg-site-bg text-site-fg">
+          {/* Titre visible porté par le formulaire ; celui-ci sert aux lecteurs d'écran. */}
+          <DialogTitle className="sr-only">{t("pay.profileRequired")}</DialogTitle>
+          {profileMissing && (
+            <CompleteOAuthProfile
+              mode="booking"
+              tone="site"
+              completion={{ missingFields: profileMissing }}
+              initialFirstName={sessionUser?.firstName ?? ""}
+              initialLastName={sessionUser?.lastName ?? ""}
+              onCancel={() => setProfileMissing(null)}
+              onDone={() => {
+                setProfileMissing(null);
+                void handlePay({ profileChecked: true });
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
       {canEditProducts && onSetProductQuantity && (
         <WebBookingProductsDialog
           open={productsOpen}
@@ -447,7 +483,7 @@ export function WebBookingPayPanel({
       )}
 
       <WebBookingStepActions>
-        <WebBookingCta type="button" disabled={loading || taxLoading || payNow == null || !!quoteError} onClick={handlePay}>
+        <WebBookingCta type="button" disabled={loading || taxLoading || payNow == null || !!quoteError} onClick={() => handlePay()}>
           {loading ? (
             <Loader2 className="size-5 animate-spin" />
           ) : payNow != null ? (

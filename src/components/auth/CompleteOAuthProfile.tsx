@@ -2,11 +2,14 @@
 
 import { FormattedPhoneInput } from "@/components/ui/FormattedPhoneInput";
 import { buildE164Phone, validatePhoneNumber } from "@/utils/phoneFormatter";
+import { requestWrapper } from "@/config/requestsConfig";
 import { apiClientWithoutUserId } from "@/utils/axiosConfig";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+
+export { isTemporaryPhone, missingBookingProfileFields } from "./bookingProfile";
 
 /**
  * Complétion du profil après une première connexion Google / Apple, comme l'écran
@@ -33,18 +36,64 @@ interface CompleteOAuthProfileProps {
   initialFirstName?: string;
   initialLastName?: string;
   onDone: () => void;
+  /**
+   * `oauth` (défaut) : juste après la connexion, avec le jeton temporaire ; « Plus tard » possible.
+   * `booking` : au moment de payer, l'utilisateur est connecté (PUT /user/profile) et les
+   * champs sont obligatoires : le second bouton annule au lieu de passer.
+   */
+  mode?: "oauth" | "booking";
+  onCancel?: () => void;
+  /**
+   * `kori` (défaut) : couleurs korí, page /auth/signin.
+   * `site` : couleurs du salon (`--site-*`), dans le parcours ou une fenêtre de la page salon,
+   * qui peut être en thème sombre.
+   */
+  tone?: "kori" | "site";
 }
+
+const TONES = {
+  kori: {
+    title: "text-gray-900",
+    text: "text-gray-600",
+    hint: "text-gray-500",
+    input:
+      "h-11 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-[15px] text-gray-900 placeholder:text-gray-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60",
+    select: undefined as string | undefined,
+    error: "border-red-100 bg-red-50 text-red-700",
+    submit: "bg-primary text-white",
+    skip: "text-gray-600 hover:text-gray-900",
+  },
+  site: {
+    title: "text-site-fg",
+    text: "text-site-fg-2",
+    hint: "text-site-muted",
+    input:
+      "h-11 w-full rounded-xl border border-site-border-strong bg-site-bg px-3.5 text-[15px] text-site-fg placeholder:text-site-muted focus:border-site-accent focus:outline-none focus:ring-2 focus:ring-site-accent/20 disabled:opacity-60",
+    select:
+      "h-11 w-[6.75rem] rounded-xl border border-site-border-strong bg-site-bg pl-3.5 text-[15px] text-site-fg focus:border-site-accent focus:outline-none focus:ring-2 focus:ring-site-accent/20 disabled:cursor-not-allowed disabled:opacity-60",
+    error: "border-site-danger-border bg-site-danger-bg text-site-danger",
+    submit: "bg-site-accent text-site-on-accent",
+    skip: "text-site-fg-2 hover:text-site-fg",
+  },
+};
 
 export function CompleteOAuthProfile({
   completion,
   initialFirstName = "",
   initialLastName = "",
   onDone,
+  mode = "oauth",
+  onCancel,
+  tone = "kori",
 }: CompleteOAuthProfileProps) {
+  const c = TONES[tone];
   const t = useTranslations("auth.social.complete");
   const tFields = useTranslations("auth.fields");
   const { update } = useSession();
   const missing = new Set(completion.missingFields);
+  const isBooking = mode === "booking";
+  // Au paiement, un vrai numéro déjà enregistré n'est pas redemandé.
+  const askPhone = !isBooking || missing.has("phone");
 
   const [firstName, setFirstName] = useState(missing.has("firstName") ? "" : initialFirstName);
   const [lastName, setLastName] = useState(missing.has("lastName") ? "" : initialLastName);
@@ -60,52 +109,64 @@ export function CompleteOAuthProfile({
       setError(t("errors.names"));
       return;
     }
-    if (!validatePhoneNumber(phone, dialCode)) {
-      setError(t("errors.phone"));
-      return;
-    }
-    const e164 = buildE164Phone(dialCode, phone);
-    if (!e164) {
-      setError(t("errors.phone"));
-      return;
+    let e164: string | undefined;
+    if (askPhone) {
+      e164 = validatePhoneNumber(phone, dialCode) ? buildE164Phone(dialCode, phone) : undefined;
+      if (!e164) {
+        setError(t("errors.phone"));
+        return;
+      }
     }
 
     setSaving(true);
     try {
-      const { data } = await apiClientWithoutUserId.post("/auth/complete-oauth-registration", {
-        tempToken: completion.tempToken,
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        phone: e164,
-        countryCode: dialCode,
-      });
+      let token: string | undefined;
+      if (isBooking) {
+        await requestWrapper.put("/user/profile", {
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          ...(e164 ? { phone: e164, indicatif: dialCode } : {}),
+        });
+      } else {
+        const { data } = await apiClientWithoutUserId.post("/auth/complete-oauth-registration", {
+          tempToken: completion.tempToken,
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          phone: e164,
+          countryCode: dialCode,
+        });
+        token = data?.token;
+      }
       await update({
         profileCompleted: true,
-        token: data?.token,
+        token,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        phone: e164,
+        ...(e164 ? { phone: e164 } : {}),
       });
       onDone();
     } catch (err: unknown) {
-      const status = (err as { response?: { status?: number } })?.response?.status;
-      setError(status === 401 || status === 404 ? t("errors.expired") : t("errors.generic"));
+      const response = (err as { response?: { status?: number; data?: { errorCode?: string } } })?.response;
+      const status = response?.status;
+      if (response?.data?.errorCode === "PHONE_ALREADY_EXISTS") setError(t("errors.phoneTaken"));
+      else if (status === 401 || status === 404) setError(t(isBooking ? "errors.sessionExpired" : "errors.expired"));
+      else setError(t("errors.generic"));
       setSaving(false);
     }
   };
 
   const handleSkip = () => {
-    if (window.confirm(t("skipConfirm"))) onDone();
+    if (isBooking) onCancel?.();
+    else if (window.confirm(t("skipConfirm"))) onDone();
   };
 
-  const inputClass =
-    "h-11 w-full rounded-xl border border-gray-200 bg-white px-3.5 text-[15px] focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60";
+  const inputClass = c.input;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <div>
-        <h3 className="text-base font-semibold text-gray-900">{t("title")}</h3>
-        <p className="mt-1 text-sm text-gray-600">{t("description")}</p>
+        <h3 className={`text-base font-semibold ${c.title}`}>{t(isBooking ? "bookingTitle" : "title")}</h3>
+        <p className={`mt-1 text-sm ${c.text}`}>{t(isBooking ? "bookingDescription" : "description")}</p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -141,26 +202,31 @@ export function CompleteOAuthProfile({
         </div>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="oauth-phone" className="text-sm font-medium">
-          {tFields("phoneRequired")}
-        </label>
-        <FormattedPhoneInput
-          id="oauth-phone"
-          value={phone}
-          countryCode={dialCode}
-          onPhoneChange={setPhone}
-          onCountryCodeChange={(code) => setDialCode(code)}
-          disabled={saving}
-          required
-        />
-        <p className="text-xs text-gray-500">{t("phoneHint")}</p>
-      </div>
+{askPhone && (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="oauth-phone" className="text-sm font-medium">
+            {tFields("phoneRequired")}
+          </label>
+          <FormattedPhoneInput
+            id="oauth-phone"
+            value={phone}
+            countryCode={dialCode}
+            onPhoneChange={setPhone}
+            onCountryCodeChange={(code) => setDialCode(code)}
+            disabled={saving}
+            required
+            {...(c.select
+              ? { selectClassName: c.select, inputClassName: `${c.input} shadow-none md:text-[15px]` }
+              : {})}
+          />
+          <p className={`text-xs ${c.hint}`}>{t("phoneHint")}</p>
+        </div>
+      )}
 
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700"
+          className={`flex items-start gap-2 rounded-xl border p-3 text-sm ${c.error}`}
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <p>{error}</p>
@@ -171,18 +237,18 @@ export function CompleteOAuthProfile({
         <button
           type="submit"
           disabled={saving}
-          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 text-[15px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+          className={`flex h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-medium transition-opacity hover:opacity-90 disabled:opacity-60 ${c.submit}`}
         >
           {saving && <Loader2 className="size-4 animate-spin" />}
-          {t("submit")}
+          {t(isBooking ? "bookingSubmit" : "submit")}
         </button>
         <button
           type="button"
           onClick={handleSkip}
           disabled={saving}
-          className="h-11 rounded-full px-4 text-sm font-medium text-gray-600 hover:text-gray-900 disabled:opacity-60"
+          className={`h-11 rounded-full px-4 text-sm font-medium disabled:opacity-60 ${c.skip}`}
         >
-          {t("skip")}
+          {t(isBooking ? "cancel" : "skip")}
         </button>
       </div>
     </form>
