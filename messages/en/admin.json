@@ -167,6 +167,55 @@
       "SKIPPED": "skipped",
       "FAILED": "failed",
       "SENDING": "sending"
+    },
+    "details": {
+      "title": "Prospect details",
+      "description": "Contact, origin, follow-ups and sales tracking",
+      "signedUpOn": "Signed up on {date}",
+      "contact": "Contact",
+      "email": "Email",
+      "phone": "Phone",
+      "copy": "Copy: {field}",
+      "copied": "Copied to clipboard",
+      "copyFailed": "Could not copy",
+      "origin": "Origin",
+      "source": "Source",
+      "campaign": "Campaign",
+      "adset": "Ad set",
+      "ad": "Ad",
+      "services": "Services of interest",
+      "noServices": "No service specified",
+      "nurtureNotStarted": "Follow-ups not started for this prospect.",
+      "history": "Timeline",
+      "followUp": "Sales tracking",
+      "status": "Status",
+      "notes": "Notes",
+      "notesPlaceholder": "Add notes about this prospect…",
+      "save": "Save",
+      "saving": "Saving…",
+      "actions": {
+        "email": "Email",
+        "call": "Call",
+        "sms": "Text",
+        "testNurture": "Test"
+      },
+      "timeline": {
+        "created": "Sign-up",
+        "nurtureStarted": "Follow-ups started",
+        "contacted": "Contacted",
+        "toContact": "Flagged \"to contact\"",
+        "unsubscribed": "Unsubscribed from follow-ups",
+        "converted": "Converted"
+      },
+      "statuses": {
+        "NEW": "New",
+        "CONTACTED": "Contacted",
+        "INTERESTED": "Interested",
+        "IN_PROGRESS": "In progress",
+        "CONVERTED": "Converted",
+        "NOT_INTERESTED": "Not interested",
+        "INVALID": "Invalid"
+      }
     }
   },
   "nurtureTest": {
