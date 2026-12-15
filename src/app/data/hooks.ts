@@ -109,6 +109,7 @@ import {
   getProspectsToContactApi,
   importMetaLeadsApi,
   sendNurtureTestApi,
+  getNurtureStatusApi,
   getAdminOnboardingApi,
   getAdminSalonOnboardingApi,
   getRevenueEvolutionApi,
@@ -1846,6 +1847,14 @@ export const useImportMetaLeads = () => {
     },
   });
 };
+
+/** État des relances sur le serveur (activées, mode test). */
+export const useGetNurtureStatus = () =>
+  useQuery({
+    queryKey: [GET_PROSPECTS, "nurture-status"],
+    queryFn: getNurtureStatusApi,
+    staleTime: 1000 * 60 * 5,
+  });
 
 /** Envoi de test d'une étape de relance prospect. */
 export const useSendNurtureTest = () =>

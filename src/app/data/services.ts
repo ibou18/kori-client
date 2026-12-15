@@ -353,6 +353,22 @@ export const sendNurtureTestApi = async (params: {
   }
 };
 
+/** État des relances sur le serveur (PROSPECT_NURTURE_ENABLED, mode test). */
+export interface NurtureStatus {
+  enabled: boolean;
+  testMode: boolean;
+}
+
+/** `null` si l'état est inconnu (serveur plus ancien sans la route) : l'UI reste neutre. */
+export const getNurtureStatusApi = async (): Promise<NurtureStatus | null> => {
+  try {
+    const response = await requestWrapper.get("/prospects/nurture/status");
+    return response.data?.data ?? null;
+  } catch {
+    return null;
+  }
+};
+
 /** Données du lien d'inscription pré-rempli (`/inscription?p=<jeton>`), public. */
 export interface ProspectPrefill {
   firstName: string;
