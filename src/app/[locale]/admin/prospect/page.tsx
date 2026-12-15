@@ -2,10 +2,13 @@
 
 import { AdminListLayout } from "@/app/components/AdminListLayout";
 import { GenericModal } from "@/app/components/GenericModal";
-import { useGetProspects, useUpdateProspectStatus } from "@/app/data/hooks";
+import {
+  useGetProspects,
+  useGetProspectsToContact,
+  useUpdateProspectStatus,
+} from "@/app/data/hooks";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -13,11 +16,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import dayjs from "dayjs";
-import { Mail, Phone } from "lucide-react";
+import { FileUp, FlaskConical } from "lucide-react";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { MetaImportDialog } from "./MetaImportDialog";
+import { NurtureTestDialog } from "./NurtureTestDialog";
+import { ProspectDetails } from "./ProspectDetails";
 
 // Types de statut pour les prospects
 const PROSPECT_STATUSES = [
@@ -46,16 +52,35 @@ interface Prospect {
   utmSource?: string | null;
   utmCampaign?: string | null;
   utmContent?: string | null;
+  adsetName?: string | null;
+  toContactAt?: string | null;
+  toContactReason?: string | null;
+  unsubscribedAt?: string | null;
+  nurtureStartedAt?: string | null;
+  language?: string | null;
+  messages?: Array<{
+    step: string;
+    status: string;
+    channels: string[];
+    sentAt: string | null;
+  }>;
   createdAt: string;
   updatedAt: string;
 }
 
-/** Libellés des origines connues (kori-server/docs/MARKETING_ATTRIBUTION.md). */
-const SOURCE_LABELS: Record<string, string> = {
-  landing_page: "Formulaire rapide",
-  inscription_web: "Inscription (étape 1)",
-};
-const sourceLabel = (source: string) => SOURCE_LABELS[source] ?? source;
+/** Filtre spécial : prospects remontés par les relances (kori-server docs/PROSPECTS_META.md). */
+const TO_CONTACT_FILTER = "TO_CONTACT";
+
+const KNOWN_SOURCES = ["landing_page", "inscription_web", "meta_lead_form"] as const;
+type KnownSource = (typeof KNOWN_SOURCES)[number];
+const isKnownSource = (source: string): source is KnownSource =>
+  (KNOWN_SOURCES as readonly string[]).includes(source);
+
+/** Libellé d'une origine connue (kori-server/docs/MARKETING_ATTRIBUTION.md). */
+function useSourceLabel() {
+  const t = useTranslations("admin.prospects.sources");
+  return (source: string) => (isKnownSource(source) ? t(source) : source);
+}
 
 function ProspectStatusBadge({ status }: { status: string }) {
   const statusConfig = PROSPECT_STATUSES.find((s) => s.value === status);
@@ -66,160 +91,25 @@ function ProspectStatusBadge({ status }: { status: string }) {
   );
 }
 
-function ProspectDetailsModal({
-  prospect,
-  onStatusChange,
-}: {
-  prospect: Prospect | null;
-  onStatusChange: (id: string, status: string, notes?: string) => void;
-}) {
-  const [newStatus, setNewStatus] = useState(prospect?.status || "NEW");
-  const [notes, setNotes] = useState(prospect?.notes || "");
-  const [isUpdating, setIsUpdating] = useState(false);
-
-  if (!prospect) return null;
-
-  const handleSubmit = async () => {
-    setIsUpdating(true);
-    await onStatusChange(prospect.id, newStatus, notes);
-    setIsUpdating(false);
-  };
-
-  return (
-    <div className="space-y-6">
-      {/* Informations personnelles */}
-      <div className="bg-gray-50 rounded-lg p-4">
-        <h3 className="font-semibold text-gray-900 mb-3">Informations personnelles</h3>
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <p className="text-sm text-gray-500">Nom complet</p>
-            <p className="font-medium">{prospect.firstName} {prospect.lastName}</p>
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Source</p>
-            <Badge variant="outline">{sourceLabel(prospect.source)}</Badge>
-            {prospect.utmCampaign && (
-              <p className="mt-1 text-xs text-gray-600">
-                Campagne <span className="font-mono">{prospect.utmCampaign}</span>
-                {prospect.utmContent && (
-                  <>
-                    {" "}· annonce <span className="font-mono">{prospect.utmContent}</span>
-                  </>
-                )}
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Contact */}
-      <div className="bg-gray-50 rounded-lg p-4">
-        <h3 className="font-semibold text-gray-900 mb-3">Contact</h3>
-        <div className="space-y-3">
-          <a
-            href={`mailto:${prospect.email}`}
-            className="flex items-center gap-2 text-blue-600 hover:text-blue-800"
-          >
-            <Mail className="w-4 h-4" />
-            {prospect.email}
-          </a>
-          <a
-            href={`tel:${prospect.phone}`}
-            className="flex items-center gap-2 text-blue-600 hover:text-blue-800"
-          >
-            <Phone className="w-4 h-4" />
-           {prospect.phone}
-          </a>
-        </div>
-      </div>
-
-      {/* Services d'intérêt */}
-      <div className="bg-gray-50 rounded-lg p-4">
-        <h3 className="font-semibold text-gray-900 mb-3">Services d&apos;intérêt</h3>
-        <div className="flex flex-wrap gap-2">
-          {prospect.services.length > 0 ? (
-            prospect.services.map((service) => (
-              <Badge key={service} variant="secondary">
-                {service}
-              </Badge>
-            ))
-          ) : (
-            <p className="text-sm text-gray-500">Aucun service spécifié</p>
-          )}
-        </div>
-      </div>
-
-      {/* Dates importantes */}
-      <div className="bg-gray-50 rounded-lg p-4">
-        <h3 className="font-semibold text-gray-900 mb-3">Historique</h3>
-        <div className="grid grid-cols-2 gap-4 text-sm">
-          <div>
-            <p className="text-gray-500">Inscription</p>
-            <p className="font-medium">{dayjs(prospect.createdAt).format("DD/MM/YYYY HH:mm")}</p>
-          </div>
-          {prospect.contactedAt && (
-            <div>
-              <p className="text-gray-500">Contacté le</p>
-              <p className="font-medium">{dayjs(prospect.contactedAt).format("DD/MM/YYYY HH:mm")}</p>
-            </div>
-          )}
-          {prospect.convertedAt && (
-            <div>
-              <p className="text-gray-500">Converti le</p>
-              <p className="font-medium">{dayjs(prospect.convertedAt).format("DD/MM/YYYY HH:mm")}</p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Mise à jour du statut */}
-      <div className="border-t pt-4 space-y-4">
-        <h3 className="font-semibold text-gray-900">Mettre à jour le statut</h3>
-        <div className="space-y-3">
-          <div>
-            <Label>Statut</Label>
-            <Select value={newStatus} onValueChange={setNewStatus}>
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Sélectionner un statut" />
-              </SelectTrigger>
-              <SelectContent>
-                {PROSPECT_STATUSES.map((status) => (
-                  <SelectItem key={status.value} value={status.value}>
-                    {status.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label>Notes</Label>
-            <Textarea
-              value={notes}
-              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value)}
-              placeholder="Ajouter des notes sur ce prospect..."
-              rows={3}
-            />
-          </div>
-          <Button
-            onClick={handleSubmit}
-            disabled={isUpdating}
-            className="w-full bg-[#53745D] hover:bg-[#3d5a46]"
-          >
-            {isUpdating ? "Mise à jour..." : "Mettre à jour"}
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function ProspectPage() {
   const { data: session } = useSession();
+  const t = useTranslations("admin");
+  const sourceLabel = useSourceLabel();
+  const [nurtureTest, setNurtureTest] = useState<{ open: boolean; prospect: Prospect | null }>({
+    open: false,
+    prospect: null,
+  });
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [sourceFilter, setSourceFilter] = useState<string>("all");
 
-  const { data, isLoading } = useGetProspects();
+  const isToContact = statusFilter === TO_CONTACT_FILTER;
+  // Les imports Meta peuvent dépasser la page par défaut du serveur (50).
+  const { data, isLoading } = useGetProspects({ limit: 1000 });
+  const { data: toContactData, isLoading: isLoadingToContact } =
+    useGetProspectsToContact(isToContact);
   const updateStatusMutation = useUpdateProspectStatus();
 
   if (!session) {
@@ -230,9 +120,11 @@ export default function ProspectPage() {
     );
   }
 
-  // Filtrer par statut
-  const filteredData = data?.data?.filter((prospect: Prospect) => {
-    if (statusFilter === "all") return true;
+  // Filtrer par statut (ou liste « À contacter ») et par source
+  const baseData: Prospect[] | undefined = isToContact ? toContactData?.data : data?.data;
+  const filteredData = baseData?.filter((prospect: Prospect) => {
+    if (sourceFilter !== "all" && prospect.source !== sourceFilter) return false;
+    if (statusFilter === "all" || isToContact) return true;
     return prospect.status === statusFilter;
   });
 
@@ -324,19 +216,35 @@ export default function ProspectPage() {
   ];
 
   const filterComponent = (
-    <Select value={statusFilter} onValueChange={setStatusFilter}>
-      <SelectTrigger className="w-[200px]">
-        <SelectValue placeholder="Filtrer par statut" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="all">Tous les prospects</SelectItem>
-        {PROSPECT_STATUSES.map((status) => (
-          <SelectItem key={status.value} value={status.value}>
-            {status.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <div className="flex flex-wrap gap-2">
+      <Select value={statusFilter} onValueChange={setStatusFilter}>
+        <SelectTrigger className="w-[200px]">
+          <SelectValue placeholder="Filtrer par statut" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Tous les prospects</SelectItem>
+          <SelectItem value={TO_CONTACT_FILTER}>{t("prospects.toContact")}</SelectItem>
+          {PROSPECT_STATUSES.map((status) => (
+            <SelectItem key={status.value} value={status.value}>
+              {status.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select value={sourceFilter} onValueChange={setSourceFilter}>
+        <SelectTrigger className="w-[200px]">
+          <SelectValue placeholder={t("prospects.sourcePlaceholder")} />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{t("prospects.sourceAll")}</SelectItem>
+          {KNOWN_SOURCES.map((value) => (
+            <SelectItem key={value} value={value}>
+              {sourceLabel(value)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 
   return (
@@ -344,24 +252,57 @@ export default function ProspectPage() {
       <AdminListLayout
         title="Prospects"
         data={filteredData}
-        isLoading={isLoading}
+        isLoading={isToContact ? isLoadingToContact : isLoading}
         columns={columns}
         searchKeys={["firstName", "lastName", "email", "phone"]}
         onView={handleView}
         emptyMessage="Aucun prospect trouvé"
         filterComponent={filterComponent}
+        filterKey={`${statusFilter}-${sourceFilter}`}
+        headerActions={
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setNurtureTest({ open: true, prospect: null })}
+            >
+              <FlaskConical className="mr-2 h-4 w-4" />
+              {t("nurtureTest.button")}
+            </Button>
+            <Button variant="outline" onClick={() => setIsImportOpen(true)}>
+              <FileUp className="mr-2 h-4 w-4" />
+              {t("metaImport.button")}
+            </Button>
+          </div>
+        }
       />
+      <MetaImportDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
+      {nurtureTest.open && (
+        <NurtureTestDialog
+          open={nurtureTest.open}
+          onOpenChange={(open) => setNurtureTest((prev) => ({ ...prev, open }))}
+          prospect={nurtureTest.prospect}
+        />
+      )}
       <GenericModal
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
-        title="Détails du prospect"
-        description="Informations complètes et suivi du prospect"
-        size="lg"
+        title={t("prospects.details.title")}
+        description={t("prospects.details.description")}
+        size="xl"
       >
-        <ProspectDetailsModal
-          prospect={selectedProspect}
-          onStatusChange={handleStatusChange}
-        />
+        {selectedProspect && (
+          <ProspectDetails
+            // Remonte le formulaire à chaque prospect : statut et notes repartent des siens.
+            key={selectedProspect.id}
+            prospect={selectedProspect}
+            sourceLabel={sourceLabel}
+            onStatusChange={handleStatusChange}
+            onTestNurture={(prospect) => {
+              setIsModalOpen(false);
+              setNurtureTest({ open: true, prospect: prospect as Prospect });
+            }}
+          />
+        )}
       </GenericModal>
     </>
   );

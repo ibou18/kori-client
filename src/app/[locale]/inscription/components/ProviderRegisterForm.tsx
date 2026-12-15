@@ -3,6 +3,7 @@
 import { useGetSalonTypes } from "@/app/data/hooks";
 import {
   createProspectApi,
+  getProspectPrefillApi,
   registerSalonApi,
   uploadSalonImagesApi,
 } from "@/app/data/services";
@@ -35,7 +36,7 @@ import {
   X,
 } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -109,6 +110,34 @@ const AD_CONTENT = { content_type: "prestataire_beaute" } as const;
 /** Source du prospect créé à l'étape 1 (voir kori-server/docs/MARKETING_ATTRIBUTION.md). */
 const PROSPECT_SOURCE = "inscription_web";
 
+/**
+ * Jeton du lien d'inscription pré-rempli (`/inscription?p=<jeton>`) envoyé dans
+ * les relances prospects (kori-server docs/PROSPECTS_META.md). Gardé pour la
+ * session : il relie le salon créé au prospect, même après un rafraîchissement.
+ */
+const PROSPECT_TOKEN_KEY = "kori_prospect_token";
+
+const readProspectToken = (): string | null => {
+  try {
+    const fromUrl = new URLSearchParams(window.location.search).get("p");
+    if (fromUrl) {
+      sessionStorage.setItem(PROSPECT_TOKEN_KEY, fromUrl);
+      return fromUrl;
+    }
+    return sessionStorage.getItem(PROSPECT_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+};
+
+const clearProspectToken = () => {
+  try {
+    sessionStorage.removeItem(PROSPECT_TOKEN_KEY);
+  } catch {
+    // stockage indisponible (navigation privée stricte) : rien à nettoyer
+  }
+};
+
 const DAYS: FormData["salonHours"] = [
   { id: "monday", name: "Lundi", enabled: false, openingTime: "", closingTime: "" },
   { id: "tuesday", name: "Mardi", enabled: false, openingTime: "", closingTime: "" },
@@ -121,6 +150,7 @@ const DAYS: FormData["salonHours"] = [
 
 export function ProviderRegisterForm() {
   const router = useRouter();
+  const locale = useLocale();
   const t = useTranslations("auth.register");
   const tErrors = useTranslations("auth.validation.providerErrors");
   const [currentStep, setCurrentStep] = useState(0);
@@ -137,6 +167,8 @@ export function ProviderRegisterForm() {
   const hydratedRef = useRef(false);
   // Email pour lequel un prospect a déjà été enregistré (un envoi par email).
   const prospectSavedForRef = useRef<string | null>(null);
+  // Jeton du lien pré-rempli des relances, transmis à la création du salon.
+  const prospectTokenRef = useRef<string | null>(null);
 
   // Mutation locale : les toasts sont gérés ici (fenêtre de succès, action « Se connecter »).
   const { mutate: registerSalon, isPending } = useMutation({
@@ -189,6 +221,34 @@ export function ProviderRegisterForm() {
     hydratedRef.current = true;
   }, []);
 
+  // Lien pré-rempli reçu dans une relance : on complète l'étape 1 (et les types
+  // de salon) sans écraser ce que la personne a déjà saisi ou restauré.
+  useEffect(() => {
+    const token = readProspectToken();
+    if (!token) return;
+    prospectTokenRef.current = token;
+    let cancelled = false;
+    void getProspectPrefillApi(token).then((prefill) => {
+      if (!prefill || cancelled) return;
+      // Le prospect existe déjà : pas besoin de le renvoyer à l'étape 1.
+      prospectSavedForRef.current = prefill.email.toLowerCase();
+      setFormData((prev) => {
+        const samePhoneCountry = (prefill.indicatif || "+1") === prev.countryCode;
+        return {
+          ...prev,
+          email: prev.email || prefill.email,
+          firstName: prev.firstName || prefill.firstName,
+          lastName: prev.lastName || prefill.lastName,
+          phone: prev.phone || (samePhoneCountry ? prefill.phone : ""),
+          services: prev.services.length > 0 ? prev.services : prefill.services,
+        };
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Sauvegarde du brouillon (sans mot de passe ni photos), légèrement différée.
   useEffect(() => {
     if (!hydratedRef.current || showSuccessModal) return;
@@ -214,6 +274,10 @@ export function ProviderRegisterForm() {
 
   const restartForm = () => {
     clearDraft();
+    // Nouvelle personne : le lien pré-rempli précédent ne doit plus la relier.
+    clearProspectToken();
+    prospectTokenRef.current = null;
+    prospectSavedForRef.current = null;
     setDraftRestored(false);
     setFormData((prev) => ({
       ...prev,
@@ -251,6 +315,7 @@ export function ProviderRegisterForm() {
       indicatif: data.countryCode,
       source: PROSPECT_SOURCE,
       acquisition: getAttribution(),
+      language: locale,
     }).catch((error) => {
       // Rejouable à la prochaine tentative (ex. hors ligne au premier essai).
       prospectSavedForRef.current = null;
@@ -336,12 +401,15 @@ export function ProviderRegisterForm() {
         ...transformFormDataToSalonPayload(formData),
         // Provenance marketing (UTM) : enregistrée côté serveur, jamais bloquante.
         acquisition: getAttribution(),
+        // Lien pré-rempli d'une relance : relie le salon au prospect d'origine.
+        ...(prospectTokenRef.current ? { prospectToken: prospectTokenRef.current } : {}),
       };
 
       registerSalon(salonPayload, {
         onSuccess: (data) => {
           setIsSubmitting(false);
           clearDraft();
+          clearProspectToken();
           // Salon créé : la fenêtre de succès s'affiche tout de suite (et envoie
           // la conversion publicitaire) ; les photos partent derrière.
           setShowSuccessModal(true);

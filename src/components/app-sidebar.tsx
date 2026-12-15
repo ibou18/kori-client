@@ -13,6 +13,7 @@ import {
   ShoppingBag,
   Settings,
   Store,
+  TrendingUp,
   UserPlus,
   Users,
   Wrench,
@@ -63,6 +64,11 @@ const adminNavMain: NavItem[] = [
     titleKey: "salons",
     url: "/admin/salons",
     icon: Store,
+  },
+  {
+    titleKey: "activation",
+    url: "/admin/activation",
+    icon: TrendingUp,
   },
   {
     titleKey: "crm",

@@ -34,6 +34,7 @@ import {
 } from "@/shared/constantes";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import type { OnboardingStage } from "./services";
 import {
   applyDefaultServicesApi,
   bulkCreateServiceOptionsApi,
@@ -105,6 +106,12 @@ import {
   // Prospects
   getProspectByIdApi,
   getProspectsApi,
+  getProspectsToContactApi,
+  importMetaLeadsApi,
+  sendNurtureTestApi,
+  getNurtureStatusApi,
+  getAdminOnboardingApi,
+  getAdminSalonOnboardingApi,
   getRevenueEvolutionApi,
   getReviewApi,
   // Reviews
@@ -1780,6 +1787,7 @@ export const useGetAdminAcquisitionSalons = (params: {
 
 export const useGetProspects = (params?: {
   status?: string;
+  source?: string;
   search?: string;
   limit?: number;
   offset?: number;
@@ -1814,6 +1822,77 @@ export const useUpdateProspectStatus = () => {
     },
   });
 };
+
+export const useGetProspectsToContact = (enabled = true) => {
+  return useQuery({
+    queryKey: [GET_PROSPECTS, "to-contact"],
+    queryFn: () => getProspectsToContactApi({ limit: 200 }),
+    enabled,
+    staleTime: 1000 * 60 * 2,
+  });
+};
+
+/** Import CSV des leads Meta (aperçu puis import réel). */
+export const useImportMetaLeads = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: importMetaLeadsApi,
+    onSuccess: (report) => {
+      if (report && !report.dryRun) {
+        queryClient.invalidateQueries({ queryKey: [GET_PROSPECTS] });
+      }
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || "Erreur lors de l'import des leads Meta");
+    },
+  });
+};
+
+/** État des relances sur le serveur (activées, mode test). */
+export const useGetNurtureStatus = () =>
+  useQuery({
+    queryKey: [GET_PROSPECTS, "nurture-status"],
+    queryFn: getNurtureStatusApi,
+    staleTime: 1000 * 60 * 5,
+  });
+
+/** Envoi de test d'une étape de relance prospect. */
+export const useSendNurtureTest = () =>
+  useMutation({
+    mutationFn: sendNurtureTestApi,
+    onError: (error: any) => {
+      toast.error(error?.message || "Erreur lors de l'envoi de test");
+    },
+  });
+
+/** Activation des salons (admin) : entonnoir, indicateurs, liste. */
+export const useGetAdminOnboarding = (params: {
+  days?: number;
+  stage?: OnboardingStage;
+  campaign?: string;
+  search?: string;
+  limit?: number;
+  offset?: number;
+  enabled?: boolean;
+}) => {
+  const { enabled = true, ...queryParams } = params;
+  return useQuery({
+    queryKey: ["admin-onboarding", queryParams],
+    queryFn: () => getAdminOnboardingApi(queryParams),
+    staleTime: 1000 * 60,
+    placeholderData: (previous) => previous,
+    enabled,
+  });
+};
+
+/** Évolution d'un salon (admin) : étapes et frise. */
+export const useGetAdminSalonOnboarding = (salonId: string, enabled = true) =>
+  useQuery({
+    queryKey: ["admin-onboarding", "salon", salonId],
+    queryFn: () => getAdminSalonOnboardingApi(salonId),
+    enabled: enabled && !!salonId,
+    staleTime: 1000 * 60,
+  });
 
 // ============================================================================
 // CRM HOOKS (notes de suivi sur salons et clients)

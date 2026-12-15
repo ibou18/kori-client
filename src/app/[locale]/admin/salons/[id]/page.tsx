@@ -3,6 +3,7 @@
 
 import PageWrapper from "@/app/components/block/PageWrapper";
 import { CrmNotesPanel } from "@/app/components/crm/CrmNotesPanel";
+import { SalonEvolutionPanel } from "@/app/components/onboarding/SalonEvolutionPanel";
 import { useGetSalon } from "@/app/data/hooks";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -693,6 +694,9 @@ export default function SalonDetailPage() {
               </ul>
             </Section>
           )}
+
+          {/* Évolution de l'activation (équipe Kori) */}
+          {isAdmin && <SalonEvolutionPanel salonId={salon.id} />}
 
           {/* Suivi CRM (admin / support) */}
           <CrmNotesPanel subject={{ salonId: salon.id }} subjectLabel={t("salonDetail.crmSubject")} />
