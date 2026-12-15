@@ -74,7 +74,8 @@
     "delete": "Supprimer",
     "cancel": "Annuler",
     "confirmDeleteTitle": "Confirmer la suppression",
-    "confirmDeleteDescription": "Êtes-vous sûr de vouloir supprimer cet élément ? Cette action est irréversible."
+    "confirmDeleteDescription": "Êtes-vous sûr de vouloir supprimer cet élément ? Cette action est irréversible.",
+    "rowsPerPage": "Lignes par page"
   },
   "export": {
     "label": "Exporter en CSV",

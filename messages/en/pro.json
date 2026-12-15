@@ -74,7 +74,8 @@
     "delete": "Delete",
     "cancel": "Cancel",
     "confirmDeleteTitle": "Confirm deletion",
-    "confirmDeleteDescription": "Are you sure you want to delete this item? This action cannot be undone."
+    "confirmDeleteDescription": "Are you sure you want to delete this item? This action cannot be undone.",
+    "rowsPerPage": "Rows per page"
   },
   "export": {
     "label": "Export to CSV",
