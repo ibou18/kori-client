@@ -72,20 +72,15 @@
   },
   "evolution": {
     "title": "Évolution de l'activation",
-    "stepsTitle": "Étapes",
-    "timelineTitle": "Historique",
     "reachedOn": "le {date}",
     "estimatedOn": "au plus tard le {date}",
     "estimatedHint": "Étape déjà franchie avant le début du suivi : date réelle inconnue.",
     "todo": "À faire",
     "undone": "Validée le {date}, plus valide aujourd'hui",
-    "stripeRequirements": "Stripe demande {count, plural, one {# information} other {# informations}}",
-    "stripeDisabled": "Stripe : {reason}",
     "events": {
       "prospect": "Premier contact : {source}",
       "prospectMessage": "Relance {step} envoyée ({channels})",
-      "signup": "Inscription du salon",
-      "milestone": "{step}"
+      "signup": "Inscription du salon"
     },
     "sources": {
       "meta_lead_form": "formulaire Meta",
@@ -93,10 +88,23 @@
       "landing_page": "formulaire rapide du site",
       "other": "{source}"
     },
-    "campaign": "Campagne : {campaign}",
-    "ad": "Publicité : {ad}",
     "error": "Impossible de charger l'évolution de ce salon",
-    "seeAll": "Voir tous les salons"
+    "seeAll": "Voir tous les salons",
+    "nextStep": "Prochaine étape",
+    "photosCount": "{count}/3",
+    "history": "Historique ({count})",
+    "beforeTracking": "Déjà fait avant le début du suivi : {steps}",
+    "noHistory": "Aucun événement daté pour l'instant.",
+    "stripeIssue": "Stripe : {reason}",
+    "stripeReasons": {
+      "past_due": "informations en retard",
+      "currently_due": "informations demandées",
+      "pending_verification": "vérification en cours",
+      "under_review": "compte en cours d'examen",
+      "rejected": "compte refusé",
+      "other": "compte bloqué ({reason})"
+    },
+    "stripeItems": "{count, plural, one {# information demandée} other {# informations demandées}}"
   },
   "metaImport": {
     "title": "Importer des leads Meta",
