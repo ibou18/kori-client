@@ -28,7 +28,7 @@
       "none": "—"
     },
     "activeHint": "Stripe actif et au moins une réservation",
-    "funnelTitle": "Entonnoir d'activation",
+    "funnelTitle": "Avancement par étape",
     "steps": {
       "profile": "Profil complet",
       "photos": "Photos (3 min.)",
@@ -68,7 +68,14 @@
     "next": "Suivant",
     "pageInfo": "{from}–{to} sur {total}",
     "loginRequired": "Connexion requise pour accéder à cette page.",
-    "adminOnly": "Cette section est réservée à l'équipe Korí."
+    "adminOnly": "Cette section est réservée à l'équipe Korí.",
+    "funnel": {
+      "subtitle": "Sur {total} salons inscrits ces {days} derniers jours",
+      "mainBlocker": "Étape la plus bloquante : « {step} » : {count, plural, one {# salon} other {# salons}} sur {total} seulement, {remaining} à accompagner.",
+      "tooltip": "{label} : {count, plural, one {# salon} other {# salons}} sur {total} ({pct} %), {remaining} restants",
+      "tooltipShort": "{count} sur {total} · {remaining} restants",
+      "note": "Chaque étape est comptée séparément : un salon peut en franchir une sans la précédente."
+    }
   },
   "evolution": {
     "title": "Évolution de l'activation",

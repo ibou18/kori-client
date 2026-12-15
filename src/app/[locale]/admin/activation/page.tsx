@@ -8,6 +8,7 @@ import {
   useStepLabel,
 } from "@/app/components/onboarding/onboardingLabels";
 import { useGetAdminOnboarding } from "@/app/data/hooks";
+import { ActivationFunnel } from "./ActivationFunnel";
 import type { OnboardingStage, SalonOnboardingRow } from "@/app/data/services";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -213,31 +214,9 @@ export default function ActivationPage() {
           </div>
         ) : null}
 
-        {/* Entonnoir */}
+        {/* Avancement par étape */}
         {summary && summary.salons > 0 && (
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 className="mb-4 text-sm font-semibold text-slate-900">{t("funnelTitle")}</h3>
-            <ul className="space-y-2">
-              {ONBOARDING_STEP_KEYS.map((key) => {
-                const count = summary.stepCounts[key];
-                const pct = Math.round((count / summary.salons) * 100);
-                return (
-                  <li key={key} className="grid grid-cols-[170px_1fr_80px] items-center gap-3 text-sm">
-                    <span className="truncate text-slate-700">{stepLabel(key)}</span>
-                    <span className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-                      <span
-                        className="block h-full rounded-full bg-[#53745D]"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </span>
-                    <span className="text-right tabular-nums text-slate-600">
-                      {count} · {pct} %
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+          <ActivationFunnel summary={summary} periodDays={Number(period)} />
         )}
 
         {/* Liste */}
