@@ -2,7 +2,11 @@
 
 import { AdminListLayout } from "@/app/components/AdminListLayout";
 import { GenericModal } from "@/app/components/GenericModal";
-import { useGetProspects, useUpdateProspectStatus } from "@/app/data/hooks";
+import {
+  useGetProspects,
+  useGetProspectsToContact,
+  useUpdateProspectStatus,
+} from "@/app/data/hooks";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -15,9 +19,10 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import dayjs from "dayjs";
-import { Mail, Phone } from "lucide-react";
+import { FileUp, Mail, Phone } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
+import { MetaImportDialog } from "./MetaImportDialog";
 
 // Types de statut pour les prospects
 const PROSPECT_STATUSES = [
@@ -46,14 +51,41 @@ interface Prospect {
   utmSource?: string | null;
   utmCampaign?: string | null;
   utmContent?: string | null;
+  adsetName?: string | null;
+  toContactAt?: string | null;
+  toContactReason?: string | null;
+  unsubscribedAt?: string | null;
+  nurtureStartedAt?: string | null;
+  messages?: Array<{
+    step: string;
+    status: string;
+    channels: string[];
+    sentAt: string | null;
+  }>;
   createdAt: string;
   updatedAt: string;
 }
+
+/** Filtre spécial : prospects remontés par les relances (kori-server docs/PROSPECTS_META.md). */
+const TO_CONTACT_FILTER = "TO_CONTACT";
+
+const TO_CONTACT_REASONS: Record<string, string> = {
+  NOT_REGISTERED_AFTER_J7: "Pas inscrit après la dernière relance (J7)",
+  NURTURE_SEND_FAILED: "Relances impossibles à envoyer",
+};
+
+const MESSAGE_STATUS: Record<string, string> = {
+  SENT: "envoyé",
+  SKIPPED: "sauté",
+  FAILED: "échec",
+  SENDING: "en cours",
+};
 
 /** Libellés des origines connues (kori-server/docs/MARKETING_ATTRIBUTION.md). */
 const SOURCE_LABELS: Record<string, string> = {
   landing_page: "Formulaire rapide",
   inscription_web: "Inscription (étape 1)",
+  meta_lead_form: "Formulaire Meta",
 };
 const sourceLabel = (source: string) => SOURCE_LABELS[source] ?? source;
 
@@ -149,6 +181,44 @@ function ProspectDetailsModal({
         </div>
       </div>
 
+      {/* Relances automatiques */}
+      {(prospect.nurtureStartedAt || prospect.toContactAt || prospect.unsubscribedAt) && (
+        <div className="bg-gray-50 rounded-lg p-4">
+          <h3 className="font-semibold text-gray-900 mb-3">Relances automatiques</h3>
+          {prospect.toContactAt && (
+            <p className="mb-2 text-sm font-medium text-amber-800">
+              À contacter depuis le {dayjs(prospect.toContactAt).format("DD/MM/YYYY")} :{" "}
+              {TO_CONTACT_REASONS[prospect.toContactReason ?? ""] ?? prospect.toContactReason}
+            </p>
+          )}
+          {prospect.unsubscribedAt && (
+            <p className="mb-2 text-sm text-gray-600">
+              Désabonné le {dayjs(prospect.unsubscribedAt).format("DD/MM/YYYY")}
+            </p>
+          )}
+          {prospect.messages && prospect.messages.length > 0 ? (
+            <ul className="space-y-1 text-sm">
+              {prospect.messages.map((m) => (
+                <li key={m.step} className="flex gap-2">
+                  <span className="w-8 font-mono text-gray-500">{m.step}</span>
+                  <span>{MESSAGE_STATUS[m.status] ?? m.status}</span>
+                  {m.channels.length > 0 && (
+                    <span className="text-gray-500">({m.channels.join(" + ")})</span>
+                  )}
+                  {m.sentAt && (
+                    <span className="text-gray-500">
+                      {dayjs(m.sentAt).format("DD/MM HH:mm")}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-gray-500">Aucun message envoyé pour l&apos;instant.</p>
+          )}
+        </div>
+      )}
+
       {/* Dates importantes */}
       <div className="bg-gray-50 rounded-lg p-4">
         <h3 className="font-semibold text-gray-900 mb-3">Historique</h3>
@@ -218,8 +288,14 @@ export default function ProspectPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [sourceFilter, setSourceFilter] = useState<string>("all");
 
-  const { data, isLoading } = useGetProspects();
+  const isToContact = statusFilter === TO_CONTACT_FILTER;
+  // Les imports Meta peuvent dépasser la page par défaut du serveur (50).
+  const { data, isLoading } = useGetProspects({ limit: 1000 });
+  const { data: toContactData, isLoading: isLoadingToContact } =
+    useGetProspectsToContact(isToContact);
   const updateStatusMutation = useUpdateProspectStatus();
 
   if (!session) {
@@ -230,9 +306,11 @@ export default function ProspectPage() {
     );
   }
 
-  // Filtrer par statut
-  const filteredData = data?.data?.filter((prospect: Prospect) => {
-    if (statusFilter === "all") return true;
+  // Filtrer par statut (ou liste « À contacter ») et par source
+  const baseData: Prospect[] | undefined = isToContact ? toContactData?.data : data?.data;
+  const filteredData = baseData?.filter((prospect: Prospect) => {
+    if (sourceFilter !== "all" && prospect.source !== sourceFilter) return false;
+    if (statusFilter === "all" || isToContact) return true;
     return prospect.status === statusFilter;
   });
 
@@ -324,19 +402,35 @@ export default function ProspectPage() {
   ];
 
   const filterComponent = (
-    <Select value={statusFilter} onValueChange={setStatusFilter}>
-      <SelectTrigger className="w-[200px]">
-        <SelectValue placeholder="Filtrer par statut" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="all">Tous les prospects</SelectItem>
-        {PROSPECT_STATUSES.map((status) => (
-          <SelectItem key={status.value} value={status.value}>
-            {status.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <div className="flex flex-wrap gap-2">
+      <Select value={statusFilter} onValueChange={setStatusFilter}>
+        <SelectTrigger className="w-[200px]">
+          <SelectValue placeholder="Filtrer par statut" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Tous les prospects</SelectItem>
+          <SelectItem value={TO_CONTACT_FILTER}>À contacter</SelectItem>
+          {PROSPECT_STATUSES.map((status) => (
+            <SelectItem key={status.value} value={status.value}>
+              {status.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select value={sourceFilter} onValueChange={setSourceFilter}>
+        <SelectTrigger className="w-[200px]">
+          <SelectValue placeholder="Filtrer par source" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Toutes les sources</SelectItem>
+          {Object.entries(SOURCE_LABELS).map(([value, label]) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 
   return (
@@ -344,13 +438,21 @@ export default function ProspectPage() {
       <AdminListLayout
         title="Prospects"
         data={filteredData}
-        isLoading={isLoading}
+        isLoading={isToContact ? isLoadingToContact : isLoading}
         columns={columns}
         searchKeys={["firstName", "lastName", "email", "phone"]}
         onView={handleView}
         emptyMessage="Aucun prospect trouvé"
         filterComponent={filterComponent}
+        filterKey={`${statusFilter}-${sourceFilter}`}
+        headerActions={
+          <Button variant="outline" onClick={() => setIsImportOpen(true)}>
+            <FileUp className="mr-2 h-4 w-4" />
+            Importer depuis Meta
+          </Button>
+        }
       />
+      <MetaImportDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
       <GenericModal
         open={isModalOpen}
         onOpenChange={setIsModalOpen}

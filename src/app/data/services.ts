@@ -73,6 +73,8 @@ export const createProspectApi = async (data: {
   source?: string;
   /** Provenance marketing (UTM), voir utils/attribution.ts. */
   acquisition?: Attribution;
+  /** Langue du site (fr / en) : langue des relances envoyées au prospect. */
+  language?: string;
 }) => {
   try {
     const response = await requestWrapper.post("/prospects", data);
@@ -85,6 +87,7 @@ export const createProspectApi = async (data: {
 
 export const getProspectsApi = async (params?: {
   status?: string;
+  source?: string;
   search?: string;
   limit?: number;
   offset?: number;
@@ -274,6 +277,83 @@ export const updateProspectStatusApi = async (data: {
     return response.data;
   } catch (error) {
     handleError(error, "Erreur lors de la mise à jour du statut");
+    return null;
+  }
+};
+
+/** Rapport d'import des leads Meta (kori-server docs/PROSPECTS_META.md). */
+export interface MetaImportReport {
+  dryRun: boolean;
+  total: number;
+  created: number;
+  merged: number;
+  duplicates: number;
+  alreadyCustomers: number;
+  invalid: number;
+  nurtureStarted: number;
+  headers: string[];
+  rows: Array<{
+    row: number;
+    email: string | null;
+    name?: string;
+    campaign?: string | null;
+    outcome: "created" | "merged" | "duplicate" | "converted" | "invalid";
+    reason?: string;
+  }>;
+}
+
+/**
+ * Import d'un export CSV de leads Meta. `dryRun` : aperçu, rien n'est écrit.
+ * `startNurture` : démarre les relances automatiques des nouveaux prospects.
+ */
+export const importMetaLeadsApi = async (params: {
+  file: File;
+  dryRun: boolean;
+  startNurture: boolean;
+}): Promise<MetaImportReport> => {
+  const formData = new FormData();
+  formData.append("file", params.file);
+  try {
+    const response = await requestWrapper.post("/prospects/import/meta", formData, {
+      params: { dryRun: params.dryRun, startNurture: params.startNurture },
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return response.data?.data;
+  } catch (error) {
+    return handleError(error, "Erreur lors de l'import des leads Meta");
+  }
+};
+
+/** Prospects que les relances font remonter à l'équipe (« À contacter »). */
+export const getProspectsToContactApi = async (params?: { limit?: number; offset?: number }) => {
+  try {
+    const response = await requestWrapper.get("/prospects/to-contact", { params });
+    return response.data;
+  } catch (error) {
+    handleError(error, "Erreur lors de la récupération des prospects à contacter");
+    return null;
+  }
+};
+
+/** Données du lien d'inscription pré-rempli (`/inscription?p=<jeton>`), public. */
+export interface ProspectPrefill {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  indicatif: string;
+  services: string[];
+  language: string | null;
+}
+
+export const getProspectPrefillApi = async (token: string): Promise<ProspectPrefill | null> => {
+  try {
+    const response = await requestWrapper.get(
+      `/prospects/prefill/${encodeURIComponent(token)}`,
+    );
+    return response.data?.data ?? null;
+  } catch {
+    // Lien expiré ou déjà utilisé : le formulaire reste simplement vide.
     return null;
   }
 };

@@ -105,6 +105,8 @@ import {
   // Prospects
   getProspectByIdApi,
   getProspectsApi,
+  getProspectsToContactApi,
+  importMetaLeadsApi,
   getRevenueEvolutionApi,
   getReviewApi,
   // Reviews
@@ -1780,6 +1782,7 @@ export const useGetAdminAcquisitionSalons = (params: {
 
 export const useGetProspects = (params?: {
   status?: string;
+  source?: string;
   search?: string;
   limit?: number;
   offset?: number;
@@ -1811,6 +1814,31 @@ export const useUpdateProspectStatus = () => {
     },
     onError: (error: any) => {
       toast.error(error?.message || "Erreur lors de la mise à jour du statut");
+    },
+  });
+};
+
+export const useGetProspectsToContact = (enabled = true) => {
+  return useQuery({
+    queryKey: [GET_PROSPECTS, "to-contact"],
+    queryFn: () => getProspectsToContactApi({ limit: 200 }),
+    enabled,
+    staleTime: 1000 * 60 * 2,
+  });
+};
+
+/** Import CSV des leads Meta (aperçu puis import réel). */
+export const useImportMetaLeads = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: importMetaLeadsApi,
+    onSuccess: (report) => {
+      if (report && !report.dryRun) {
+        queryClient.invalidateQueries({ queryKey: [GET_PROSPECTS] });
+      }
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || "Erreur lors de l'import des leads Meta");
     },
   });
 };
