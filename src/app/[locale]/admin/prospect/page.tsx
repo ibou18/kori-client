@@ -255,6 +255,9 @@ export default function ProspectPage() {
         isLoading={isToContact ? isLoadingToContact : isLoading}
         columns={columns}
         searchKeys={["firstName", "lastName", "email", "phone"]}
+        itemsPerPage={20}
+        pageSizeOptions={[10, 20, 50, 100]}
+        pageSizeStorageKey="kori.admin.prospects.pageSize"
         onView={handleView}
         emptyMessage="Aucun prospect trouvé"
         filterComponent={filterComponent}

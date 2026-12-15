@@ -85,6 +85,29 @@ interface AdminListLayoutProps<T> {
   onSearchChange?: (value: string) => void;
   /** Actions affichées à côté du bouton d’ajout (ex. export CSV). */
   headerActions?: React.ReactNode;
+  /**
+   * Choix du nombre de lignes par page (ex. [10, 20, 50, 100]), pagination côté
+   * client uniquement. `itemsPerPage` est alors la valeur par défaut.
+   */
+  pageSizeOptions?: number[];
+  /** Mémorise le choix dans le navigateur (localStorage) sous cette clé. */
+  pageSizeStorageKey?: string;
+}
+
+/** Taille de page choisie, relue et mémorisée dans localStorage si une clé est fournie. */
+function usePageSize(defaultSize: number, options?: number[], storageKey?: string) {
+  const [size, setSize] = useState(defaultSize);
+  useEffect(() => {
+    if (!storageKey || !options?.length) return;
+    const saved = Number(window.localStorage.getItem(storageKey));
+    if (options.includes(saved)) setSize(saved);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storageKey]);
+  const update = (next: number) => {
+    setSize(next);
+    if (storageKey) window.localStorage.setItem(storageKey, String(next));
+  };
+  return [size, update] as const;
 }
 
 export function AdminListLayout<T extends { id: string }>({
@@ -99,7 +122,7 @@ export function AdminListLayout<T extends { id: string }>({
   onDelete,
   addButtonLabel,
   emptyMessage,
-  itemsPerPage = 10,
+  itemsPerPage: defaultItemsPerPage = 10,
   filterComponent,
   totalItems,
   currentPage: controlledCurrentPage,
@@ -111,8 +134,17 @@ export function AdminListLayout<T extends { id: string }>({
   searchPlaceholder,
   onSearchChange,
   headerActions,
+  pageSizeOptions,
+  pageSizeStorageKey,
 }: AdminListLayoutProps<T>) {
   const t = useTranslations("pro.listLayout");
+  const canChoosePageSize = !!pageSizeOptions?.length && !serverSidePagination;
+  const [chosenPageSize, setChosenPageSize] = usePageSize(
+    defaultItemsPerPage,
+    pageSizeOptions,
+    pageSizeStorageKey,
+  );
+  const itemsPerPage = canChoosePageSize ? chosenPageSize : defaultItemsPerPage;
   const [deleteItem, setDeleteItem] = useState<T | null>(null);
 
   // Recherche locale, sauf si le parent pilote (ex. recherche côté API server-side)
@@ -449,14 +481,39 @@ export function AdminListLayout<T extends { id: string }>({
               ))}
             </div>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="p-4 border-t">
-                <CustomPagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={handlePageChange}
-                />
+            {/* Pagination et nombre de lignes par page */}
+            {(totalPages > 1 ||
+              (canChoosePageSize &&
+                filteredData.length > Math.min(...pageSizeOptions!))) && (
+              <div className="flex flex-col gap-3 border-t p-4 sm:flex-row sm:items-center sm:justify-between">
+                {canChoosePageSize ? (
+                  <label className="flex items-center gap-2 text-sm text-gray-600">
+                    {t("rowsPerPage")}
+                    <select
+                      value={itemsPerPage}
+                      onChange={(e) => {
+                        setChosenPageSize(Number(e.target.value));
+                        handlePageChange(1);
+                      }}
+                      className="h-8 rounded-md border border-gray-200 bg-white px-2 text-sm text-gray-900"
+                    >
+                      {pageSizeOptions!.map((size) => (
+                        <option key={size} value={size}>
+                          {size}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <span />
+                )}
+                {totalPages > 1 && (
+                  <CustomPagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={handlePageChange}
+                  />
+                )}
               </div>
             )}
           </>
