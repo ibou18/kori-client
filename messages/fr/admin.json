@@ -226,7 +226,17 @@
       },
       "nurtureDisabled": "Relances désactivées sur ce serveur : aucun message n'est envoyé aux prospects.",
       "nurtureTestMode": "Mode test : les emails partent vers l'adresse interne, aucun SMS n'est envoyé.",
-      "nurturePlannedOn": "Départ prévu le {date}. Aucun message envoyé pour l'instant."
+      "nurturePlannedOn": "Départ prévu le {date}. Aucun message envoyé pour l'instant.",
+      "tracking": {
+        "delivered": "Reçu",
+        "opened": "Ouvert",
+        "openedCount": "Ouvert ×{count}",
+        "clicked": "Cliqué",
+        "clickedCount": "Cliqué ×{count}",
+        "bounced": "Non distribué",
+        "complained": "Signalé spam",
+        "at": "Le {date}"
+      }
     }
   },
   "nurtureTest": {

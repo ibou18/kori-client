@@ -90,6 +90,14 @@ export interface ProspectDetailsData {
     status: string;
     channels: string[];
     sentAt: string | null;
+    // Suivi Resend (webhook), absent sur les serveurs plus anciens
+    deliveredAt?: string | null;
+    openedAt?: string | null;
+    openCount?: number;
+    clickedAt?: string | null;
+    clickCount?: number;
+    bouncedAt?: string | null;
+    complainedAt?: string | null;
   }>;
   createdAt: string;
 }
@@ -131,6 +139,62 @@ function Card({
       </div>
       {children}
     </section>
+  );
+}
+
+type TrackedMessage = NonNullable<ProspectDetailsData["messages"]>[number];
+
+/**
+ * Suivi Resend d'une relance (webhook) : reçu, ouvert, cliqué, rebond, spam.
+ * Rien n'est affiché tant qu'aucun événement n'est arrivé (relances envoyées
+ * avant la mise en place du suivi comprises). Date exacte au survol.
+ */
+function EmailTracking({
+  message: m,
+  formatDateTime,
+}: {
+  message: TrackedMessage;
+  formatDateTime: (value: string) => string;
+}) {
+  const t = useTranslations("admin.prospects.details.tracking");
+  const chips: Array<{ key: string; label: string; at: string; tone: string }> = [];
+  if (m.bouncedAt) {
+    chips.push({ key: "bounced", label: t("bounced"), at: m.bouncedAt, tone: "border-red-200 bg-red-50 text-red-700" });
+  } else if (m.deliveredAt) {
+    chips.push({ key: "delivered", label: t("delivered"), at: m.deliveredAt, tone: "border-slate-200 bg-slate-50 text-slate-700" });
+  }
+  if (m.openedAt) {
+    chips.push({
+      key: "opened",
+      label: (m.openCount ?? 0) > 1 ? t("openedCount", { count: m.openCount ?? 0 }) : t("opened"),
+      at: m.openedAt,
+      tone: "border-blue-200 bg-blue-50 text-blue-700",
+    });
+  }
+  if (m.clickedAt) {
+    chips.push({
+      key: "clicked",
+      label: (m.clickCount ?? 0) > 1 ? t("clickedCount", { count: m.clickCount ?? 0 }) : t("clicked"),
+      at: m.clickedAt,
+      tone: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    });
+  }
+  if (m.complainedAt) {
+    chips.push({ key: "complained", label: t("complained"), at: m.complainedAt, tone: "border-red-200 bg-red-50 text-red-700" });
+  }
+  if (chips.length === 0) return null;
+  return (
+    <div className="mt-1 flex flex-wrap gap-1">
+      {chips.map((c) => (
+        <span
+          key={c.key}
+          title={t("at", { date: formatDateTime(c.at) })}
+          className={cn("rounded-full border px-2 py-0.5 text-[11px] font-medium", c.tone)}
+        >
+          {c.label}
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -414,6 +478,7 @@ export function ProspectDetails({
                       {m.sentAt && (
                         <p className="text-xs text-slate-500">{formatDateTime(m.sentAt)}</p>
                       )}
+                      <EmailTracking message={m} formatDateTime={formatDateTime} />
                     </div>
                   </li>
                 );

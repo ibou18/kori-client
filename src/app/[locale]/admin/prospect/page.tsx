@@ -63,6 +63,14 @@ interface Prospect {
     status: string;
     channels: string[];
     sentAt: string | null;
+    // Suivi Resend (webhook), absent sur les serveurs plus anciens
+    deliveredAt?: string | null;
+    openedAt?: string | null;
+    openCount?: number;
+    clickedAt?: string | null;
+    clickCount?: number;
+    bouncedAt?: string | null;
+    complainedAt?: string | null;
   }>;
   createdAt: string;
   updatedAt: string;
