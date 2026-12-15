@@ -84,6 +84,14 @@
       "createdAt": "Created",
       "updatedAt": "Updated",
       "salonId": "Salon ID"
+    },
+    "bookings": {
+      "title": "Bookings",
+      "empty": "No bookings for this salon",
+      "paidOnline": "paid {amount}",
+      "range": "{from}–{to} of {total}",
+      "previous": "Previous page",
+      "next": "Next page"
     }
   },
   "salonEdit": {

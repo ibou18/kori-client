@@ -84,6 +84,14 @@
       "createdAt": "Créé le",
       "updatedAt": "Modifié le",
       "salonId": "ID salon"
+    },
+    "bookings": {
+      "title": "Réservations",
+      "empty": "Aucune réservation pour ce salon",
+      "paidOnline": "payé {amount}",
+      "range": "{from}–{to} sur {total}",
+      "previous": "Page précédente",
+      "next": "Page suivante"
     }
   },
   "salonEdit": {
