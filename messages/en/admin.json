@@ -28,7 +28,7 @@
       "none": "—"
     },
     "activeHint": "Stripe active and at least one booking",
-    "funnelTitle": "Activation funnel",
+    "funnelTitle": "Progress by step",
     "steps": {
       "profile": "Profile complete",
       "photos": "Photos (3 min.)",
@@ -68,7 +68,14 @@
     "next": "Next",
     "pageInfo": "{from}–{to} of {total}",
     "loginRequired": "Please sign in to access this page.",
-    "adminOnly": "This section is reserved for the Korí team."
+    "adminOnly": "This section is reserved for the Korí team.",
+    "funnel": {
+      "subtitle": "Out of {total} salons signed up in the last {days} days",
+      "mainBlocker": "Biggest blocker: \"{step}\": only {count, plural, one {# salon} other {# salons}} out of {total}, {remaining} to help.",
+      "tooltip": "{label}: {count, plural, one {# salon} other {# salons}} out of {total} ({pct}%), {remaining} remaining",
+      "tooltipShort": "{count} of {total} · {remaining} remaining",
+      "note": "Each step is counted on its own: a salon can complete one without the previous."
+    }
   },
   "evolution": {
     "title": "Activation progress",
