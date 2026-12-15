@@ -1,6 +1,7 @@
 "use client";
 
 import { getSalonTypeText } from "@/app/[locale]/admin/mes-services/components/serviceForm";
+import { useGetNurtureStatus } from "@/app/data/hooks";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -159,6 +160,7 @@ export function ProspectDetails({
   const t = useTranslations("admin.prospects");
   const td = useTranslations("admin.prospects.details");
   const tServices = useTranslations("proServices");
+  const { data: nurtureStatus } = useGetNurtureStatus();
   const locale = useLocale();
 
   const [newStatus, setNewStatus] = useState(prospect.status || "NEW");
@@ -201,10 +203,20 @@ export function ProspectDetails({
     }
   };
 
+  // `nurtureStartedAt` n'est qu'un départ prévu : il est rempli même quand les
+  // relances sont désactivées sur le serveur (PROSPECT_NURTURE_ENABLED=false).
+  // « Démarrées » seulement si le serveur envoie vraiment et que la date est passée.
+  const nurtureRunning = nurtureStatus?.enabled === true;
+  const nurtureDisabled = nurtureStatus?.enabled === false;
+  const nurtureStartPassed =
+    !!prospect.nurtureStartedAt && new Date(prospect.nurtureStartedAt).getTime() <= Date.now();
+  const nurtureTimelineKey =
+    nurtureRunning && nurtureStartPassed ? ("nurtureStarted" as const) : ("nurturePlanned" as const);
+
   // Chronologie : uniquement les dates connues, de la plus ancienne à la plus récente.
   const timeline = [
     { key: "created" as const, date: prospect.createdAt, icon: Sparkles },
-    { key: "nurtureStarted" as const, date: prospect.nurtureStartedAt, icon: Send },
+    { key: nurtureTimelineKey, date: prospect.nurtureStartedAt, icon: Send },
     { key: "contacted" as const, date: prospect.contactedAt, icon: Phone },
     { key: "toContact" as const, date: prospect.toContactAt, icon: AlertTriangle },
     { key: "unsubscribed" as const, date: prospect.unsubscribedAt, icon: BellOff },
@@ -360,6 +372,18 @@ export function ProspectDetails({
       <div className="grid gap-4 md:grid-cols-2">
         {/* Relances automatiques */}
         <Card title={t("nurtureTitle")} icon={Send}>
+          {nurtureDisabled && (
+            <p className="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-900">
+              <BellOff className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              {td("nurtureDisabled")}
+            </p>
+          )}
+          {nurtureRunning && nurtureStatus?.testMode && (
+            <p className="mb-3 flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 p-2.5 text-xs text-blue-900">
+              <FlaskConical className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              {td("nurtureTestMode")}
+            </p>
+          )}
           {prospect.unsubscribedAt && (
             <p className="mb-2 flex items-center gap-1.5 text-sm text-slate-600">
               <BellOff className="h-3.5 w-3.5" />
@@ -397,7 +421,11 @@ export function ProspectDetails({
             </ol>
           ) : (
             <p className="text-sm text-slate-500">
-              {hasNurture ? t("noMessage") : td("nurtureNotStarted")}
+              {prospect.nurtureStartedAt && (!nurtureRunning || !nurtureStartPassed)
+                ? td("nurturePlannedOn", { date: formatDateTime(prospect.nurtureStartedAt) })
+                : hasNurture
+                  ? t("noMessage")
+                  : td("nurtureNotStarted")}
             </p>
           )}
         </Card>

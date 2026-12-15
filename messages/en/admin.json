@@ -205,7 +205,8 @@
         "contacted": "Contacted",
         "toContact": "Flagged \"to contact\"",
         "unsubscribed": "Unsubscribed from follow-ups",
-        "converted": "Converted"
+        "converted": "Converted",
+        "nurturePlanned": "Follow-ups planned start"
       },
       "statuses": {
         "NEW": "New",
@@ -215,7 +216,10 @@
         "CONVERTED": "Converted",
         "NOT_INTERESTED": "Not interested",
         "INVALID": "Invalid"
-      }
+      },
+      "nurtureDisabled": "Follow-ups are disabled on this server: no message is sent to prospects.",
+      "nurtureTestMode": "Test mode: emails go to the internal address, no text message is sent.",
+      "nurturePlannedOn": "Planned start: {date}. No message sent yet."
     }
   },
   "nurtureTest": {

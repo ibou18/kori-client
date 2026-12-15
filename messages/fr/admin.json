@@ -205,7 +205,8 @@
         "contacted": "Contacté",
         "toContact": "Remonté « à contacter »",
         "unsubscribed": "Désabonné des relances",
-        "converted": "Converti"
+        "converted": "Converti",
+        "nurturePlanned": "Départ des relances prévu"
       },
       "statuses": {
         "NEW": "Nouveau",
@@ -215,7 +216,10 @@
         "CONVERTED": "Converti",
         "NOT_INTERESTED": "Pas intéressé",
         "INVALID": "Invalide"
-      }
+      },
+      "nurtureDisabled": "Relances désactivées sur ce serveur : aucun message n'est envoyé aux prospects.",
+      "nurtureTestMode": "Mode test : les emails partent vers l'adresse interne, aucun SMS n'est envoyé.",
+      "nurturePlannedOn": "Départ prévu le {date}. Aucun message envoyé pour l'instant."
     }
   },
   "nurtureTest": {
