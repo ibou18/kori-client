@@ -226,7 +226,17 @@
       },
       "nurtureDisabled": "Follow-ups are disabled on this server: no message is sent to prospects.",
       "nurtureTestMode": "Test mode: emails go to the internal address, no text message is sent.",
-      "nurturePlannedOn": "Planned start: {date}. No message sent yet."
+      "nurturePlannedOn": "Planned start: {date}. No message sent yet.",
+      "tracking": {
+        "delivered": "Delivered",
+        "opened": "Opened",
+        "openedCount": "Opened ×{count}",
+        "clicked": "Clicked",
+        "clickedCount": "Clicked ×{count}",
+        "bounced": "Bounced",
+        "complained": "Marked as spam",
+        "at": "On {date}"
+      }
     }
   },
   "nurtureTest": {
