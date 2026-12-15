@@ -43,6 +43,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { SalonPhotosManager } from "./SalonPhotosManager";
+import { SalonBookingsSection } from "./SalonBookingsSection";
 
 interface Address {
   id: string;
@@ -563,6 +564,9 @@ export default function SalonDetailPage() {
               </Section>
             )}
           </div>
+
+          {/* Réservations du salon, détail en modale sans quitter la fiche */}
+          <SalonBookingsSection salonId={salon.id} />
 
           {canManagePhotos ? (
             <Section title={t("salonDetail.salonPhotos")} icon={ImageIcon} count={photos.length}>
