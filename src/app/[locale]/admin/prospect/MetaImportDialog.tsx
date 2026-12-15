@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { AlertTriangle, CheckCircle2, FileUp } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -16,30 +17,25 @@ import { toast } from "sonner";
  * Règles de fusion : kori-server docs/PROSPECTS_META.md.
  */
 
-const OUTCOME_LABELS: Record<
-  MetaImportReport["rows"][number]["outcome"],
-  { label: string; className: string }
-> = {
-  created: { label: "Nouveau", className: "bg-emerald-100 text-emerald-800" },
-  merged: { label: "Fusionné", className: "bg-blue-100 text-blue-800" },
-  duplicate: { label: "Déjà importé", className: "bg-gray-100 text-gray-700" },
-  converted: { label: "Déjà client", className: "bg-purple-100 text-purple-800" },
-  invalid: { label: "Invalide", className: "bg-red-100 text-red-800" },
+const OUTCOME_CLASSES: Record<MetaImportReport["rows"][number]["outcome"], string> = {
+  created: "bg-emerald-100 text-emerald-800",
+  merged: "bg-blue-100 text-blue-800",
+  duplicate: "bg-gray-100 text-gray-700",
+  converted: "bg-purple-100 text-purple-800",
+  invalid: "bg-red-100 text-red-800",
 };
 
-const REASON_LABELS: Record<string, string> = {
-  EMAIL_MISSING: "email manquant",
-  EMAIL_INVALID: "email invalide",
-};
+const KNOWN_REASONS = ["EMAIL_MISSING", "EMAIL_INVALID"] as const;
 
 function Summary({ report }: { report: MetaImportReport }) {
+  const t = useTranslations("admin.metaImport.summary");
   const items = [
-    { label: "Lignes", value: report.total },
-    { label: "Nouveaux", value: report.created },
-    { label: "Fusionnés", value: report.merged },
-    { label: "Déjà importés", value: report.duplicates },
-    { label: "Déjà clients", value: report.alreadyCustomers },
-    { label: "Invalides", value: report.invalid },
+    { label: t("total"), value: report.total },
+    { label: t("created"), value: report.created },
+    { label: t("merged"), value: report.merged },
+    { label: t("duplicates"), value: report.duplicates },
+    { label: t("alreadyCustomers"), value: report.alreadyCustomers },
+    { label: t("invalid"), value: report.invalid },
   ];
   return (
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -60,6 +56,7 @@ export function MetaImportDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useTranslations("admin.metaImport");
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [startNurture, setStartNurture] = useState(true);
@@ -96,9 +93,7 @@ export function MetaImportDialog({
     const report = await importMutation.mutateAsync({ file, dryRun: false, startNurture });
     setResult(report);
     setPreview(null);
-    toast.success(
-      `${report.created} nouveaux prospects, ${report.merged} fiches complétées`,
-    );
+    toast.success(t("success", { created: report.created, merged: report.merged }));
   };
 
   const report = result ?? preview;
@@ -108,14 +103,13 @@ export function MetaImportDialog({
     <GenericModal
       open={open}
       onOpenChange={handleOpenChange}
-      title="Importer des leads Meta"
-      description="Export CSV d'un formulaire instantané (Gestionnaire de publicités → Formulaires → Télécharger)."
+      title={t("title")}
+      description={t("description")}
       size="2xl"
     >
       <div className="space-y-5">
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          Meta ne garde les leads téléchargeables que 90 jours : exportez chaque formulaire
-          sans attendre. Un même fichier peut être réimporté sans créer de doublon.
+          {t("warning")}
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
@@ -135,7 +129,7 @@ export function MetaImportDialog({
             disabled={importMutation.isPending}
           >
             <FileUp className="mr-2 h-4 w-4" />
-            {file ? "Choisir un autre fichier" : "Choisir un fichier CSV"}
+            {file ? t("chooseOther") : t("chooseFile")}
           </Button>
           {file && <span className="text-sm text-gray-600">{file.name}</span>}
         </div>
@@ -150,16 +144,14 @@ export function MetaImportDialog({
             disabled={importMutation.isPending || Boolean(result)}
           />
           <Label htmlFor="start-nurture" className="text-sm font-normal leading-snug">
-            Démarrer les relances automatiques (J0, J1, J3, J7) pour les nouveaux prospects.
-            <span className="block text-xs text-gray-500">
-              Les leads de plus de 90 jours et les salons déjà inscrits ne sont jamais relancés.
-            </span>
+            {t("startNurture")}
+            <span className="block text-xs text-gray-500">{t("startNurtureHint")}</span>
           </Label>
         </div>
 
         {importMutation.isPending && (
           <p className="text-sm text-gray-500">
-            {preview ? "Import en cours…" : "Analyse du fichier…"}
+            {preview ? t("importing") : t("analyzing")}
           </p>
         )}
 
@@ -168,17 +160,17 @@ export function MetaImportDialog({
             {result ? (
               <p className="flex items-center gap-2 text-sm font-medium text-emerald-700">
                 <CheckCircle2 className="h-4 w-4" />
-                Import terminé
+                {t("done")}
                 {result.nurtureStarted > 0 &&
-                  ` · relances démarrées pour ${result.nurtureStarted} prospects`}
+                  ` · ${t("doneNurture", { count: result.nurtureStarted })}`}
               </p>
             ) : (
               <p className="flex items-center gap-2 text-sm text-gray-700">
                 <AlertTriangle className="h-4 w-4 text-amber-500" />
-                Aperçu : rien n&apos;a encore été enregistré.
+                {t("preview")}
                 {startNurture &&
                   report.nurtureStarted > 0 &&
-                  ` ${report.nurtureStarted} prospects recevront les relances.`}
+                  ` ${t("previewNurture", { count: report.nurtureStarted })}`}
               </p>
             )}
 
@@ -187,7 +179,7 @@ export function MetaImportDialog({
             {report.total > 0 && report.created + report.merged + report.duplicates === 0 &&
               report.alreadyCustomers === 0 && (
                 <p className="text-sm text-red-700">
-                  Aucune ligne reconnue. Colonnes lues : {report.headers.join(", ")}
+                  {t("noRows", { headers: report.headers.join(", ") })}
                 </p>
               )}
 
@@ -195,16 +187,16 @@ export function MetaImportDialog({
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-gray-50 text-left text-xs text-gray-500">
                   <tr>
-                    <th className="px-3 py-2">Ligne</th>
-                    <th className="px-3 py-2">Nom</th>
-                    <th className="px-3 py-2">Email</th>
-                    <th className="px-3 py-2">Campagne</th>
-                    <th className="px-3 py-2">Résultat</th>
+                    <th className="px-3 py-2">{t("columns.row")}</th>
+                    <th className="px-3 py-2">{t("columns.name")}</th>
+                    <th className="px-3 py-2">{t("columns.email")}</th>
+                    <th className="px-3 py-2">{t("columns.campaign")}</th>
+                    <th className="px-3 py-2">{t("columns.outcome")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {report.rows.map((row) => {
-                    const outcome = OUTCOME_LABELS[row.outcome];
+                    const knownReason = KNOWN_REASONS.find((r) => r === row.reason);
                     return (
                       <tr key={row.row} className="border-t">
                         <td className="px-3 py-1.5 tabular-nums text-gray-500">{row.row}</td>
@@ -214,10 +206,12 @@ export function MetaImportDialog({
                           {row.campaign || "—"}
                         </td>
                         <td className="px-3 py-1.5">
-                          <Badge className={outcome.className}>{outcome.label}</Badge>
+                          <Badge className={OUTCOME_CLASSES[row.outcome]}>
+                            {t(`outcomes.${row.outcome}`)}
+                          </Badge>
                           {row.reason && (
                             <span className="ml-2 text-xs text-gray-500">
-                              {REASON_LABELS[row.reason] ?? row.reason}
+                              {knownReason ? t(`reasons.${knownReason}`) : row.reason}
                             </span>
                           )}
                         </td>
@@ -230,18 +224,18 @@ export function MetaImportDialog({
 
             <div className="flex justify-end gap-2">
               {result ? (
-                <Button onClick={() => handleOpenChange(false)}>Fermer</Button>
+                <Button onClick={() => handleOpenChange(false)}>{t("close")}</Button>
               ) : (
                 <>
                   <Button variant="outline" onClick={() => handleOpenChange(false)}>
-                    Annuler
+                    {t("cancel")}
                   </Button>
                   <Button
                     onClick={confirmImport}
                     disabled={importMutation.isPending || toWrite === 0}
                     className="bg-[#53745D] hover:bg-[#3d5a46]"
                   >
-                    Importer {toWrite} lignes
+                    {t("confirm", { count: toWrite })}
                   </Button>
                 </>
               )}

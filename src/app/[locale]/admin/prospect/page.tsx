@@ -19,10 +19,12 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import dayjs from "dayjs";
-import { FileUp, Mail, Phone } from "lucide-react";
+import { FileUp, FlaskConical, Mail, Phone } from "lucide-react";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { MetaImportDialog } from "./MetaImportDialog";
+import { NurtureTestDialog } from "./NurtureTestDialog";
 
 // Types de statut pour les prospects
 const PROSPECT_STATUSES = [
@@ -56,6 +58,7 @@ interface Prospect {
   toContactReason?: string | null;
   unsubscribedAt?: string | null;
   nurtureStartedAt?: string | null;
+  language?: string | null;
   messages?: Array<{
     step: string;
     status: string;
@@ -69,25 +72,18 @@ interface Prospect {
 /** Filtre spécial : prospects remontés par les relances (kori-server docs/PROSPECTS_META.md). */
 const TO_CONTACT_FILTER = "TO_CONTACT";
 
-const TO_CONTACT_REASONS: Record<string, string> = {
-  NOT_REGISTERED_AFTER_J7: "Pas inscrit après la dernière relance (J7)",
-  NURTURE_SEND_FAILED: "Relances impossibles à envoyer",
-};
+const TO_CONTACT_REASONS = ["NOT_REGISTERED_AFTER_J7", "NURTURE_SEND_FAILED"] as const;
+const MESSAGE_STATUSES = ["SENT", "SKIPPED", "FAILED", "SENDING"] as const;
+const KNOWN_SOURCES = ["landing_page", "inscription_web", "meta_lead_form"] as const;
+type KnownSource = (typeof KNOWN_SOURCES)[number];
+const isKnownSource = (source: string): source is KnownSource =>
+  (KNOWN_SOURCES as readonly string[]).includes(source);
 
-const MESSAGE_STATUS: Record<string, string> = {
-  SENT: "envoyé",
-  SKIPPED: "sauté",
-  FAILED: "échec",
-  SENDING: "en cours",
-};
-
-/** Libellés des origines connues (kori-server/docs/MARKETING_ATTRIBUTION.md). */
-const SOURCE_LABELS: Record<string, string> = {
-  landing_page: "Formulaire rapide",
-  inscription_web: "Inscription (étape 1)",
-  meta_lead_form: "Formulaire Meta",
-};
-const sourceLabel = (source: string) => SOURCE_LABELS[source] ?? source;
+/** Libellé d'une origine connue (kori-server/docs/MARKETING_ATTRIBUTION.md). */
+function useSourceLabel() {
+  const t = useTranslations("admin.prospects.sources");
+  return (source: string) => (isKnownSource(source) ? t(source) : source);
+}
 
 function ProspectStatusBadge({ status }: { status: string }) {
   const statusConfig = PROSPECT_STATUSES.find((s) => s.value === status);
@@ -101,10 +97,15 @@ function ProspectStatusBadge({ status }: { status: string }) {
 function ProspectDetailsModal({
   prospect,
   onStatusChange,
+  onTestNurture,
 }: {
   prospect: Prospect | null;
   onStatusChange: (id: string, status: string, notes?: string) => void;
+  onTestNurture: (prospect: Prospect) => void;
 }) {
+  const t = useTranslations("admin.prospects");
+  const tTest = useTranslations("admin.nurtureTest");
+  const sourceLabel = useSourceLabel();
   const [newStatus, setNewStatus] = useState(prospect?.status || "NEW");
   const [notes, setNotes] = useState(prospect?.notes || "");
   const [isUpdating, setIsUpdating] = useState(false);
@@ -184,16 +185,20 @@ function ProspectDetailsModal({
       {/* Relances automatiques */}
       {(prospect.nurtureStartedAt || prospect.toContactAt || prospect.unsubscribedAt) && (
         <div className="bg-gray-50 rounded-lg p-4">
-          <h3 className="font-semibold text-gray-900 mb-3">Relances automatiques</h3>
+          <h3 className="font-semibold text-gray-900 mb-3">{t("nurtureTitle")}</h3>
           {prospect.toContactAt && (
             <p className="mb-2 text-sm font-medium text-amber-800">
-              À contacter depuis le {dayjs(prospect.toContactAt).format("DD/MM/YYYY")} :{" "}
-              {TO_CONTACT_REASONS[prospect.toContactReason ?? ""] ?? prospect.toContactReason}
+              {t("toContactSince", {
+                date: dayjs(prospect.toContactAt).format("DD/MM/YYYY"),
+                reason: TO_CONTACT_REASONS.find((r) => r === prospect.toContactReason)
+                  ? t(`reasons.${prospect.toContactReason as (typeof TO_CONTACT_REASONS)[number]}`)
+                  : (prospect.toContactReason ?? ""),
+              })}
             </p>
           )}
           {prospect.unsubscribedAt && (
             <p className="mb-2 text-sm text-gray-600">
-              Désabonné le {dayjs(prospect.unsubscribedAt).format("DD/MM/YYYY")}
+              {t("unsubscribedOn", { date: dayjs(prospect.unsubscribedAt).format("DD/MM/YYYY") })}
             </p>
           )}
           {prospect.messages && prospect.messages.length > 0 ? (
@@ -201,7 +206,11 @@ function ProspectDetailsModal({
               {prospect.messages.map((m) => (
                 <li key={m.step} className="flex gap-2">
                   <span className="w-8 font-mono text-gray-500">{m.step}</span>
-                  <span>{MESSAGE_STATUS[m.status] ?? m.status}</span>
+                  <span>
+                    {MESSAGE_STATUSES.find((st) => st === m.status)
+                      ? t(`messageStatus.${m.status as (typeof MESSAGE_STATUSES)[number]}`)
+                      : m.status}
+                  </span>
                   {m.channels.length > 0 && (
                     <span className="text-gray-500">({m.channels.join(" + ")})</span>
                   )}
@@ -214,10 +223,15 @@ function ProspectDetailsModal({
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-gray-500">Aucun message envoyé pour l&apos;instant.</p>
+            <p className="text-sm text-gray-500">{t("noMessage")}</p>
           )}
         </div>
       )}
+
+      <Button variant="outline" className="w-full" onClick={() => onTestNurture(prospect)}>
+        <FlaskConical className="mr-2 h-4 w-4" />
+        {tTest("buttonProspect")}
+      </Button>
 
       {/* Dates importantes */}
       <div className="bg-gray-50 rounded-lg p-4">
@@ -285,6 +299,12 @@ function ProspectDetailsModal({
 
 export default function ProspectPage() {
   const { data: session } = useSession();
+  const t = useTranslations("admin");
+  const sourceLabel = useSourceLabel();
+  const [nurtureTest, setNurtureTest] = useState<{ open: boolean; prospect: Prospect | null }>({
+    open: false,
+    prospect: null,
+  });
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -409,7 +429,7 @@ export default function ProspectPage() {
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">Tous les prospects</SelectItem>
-          <SelectItem value={TO_CONTACT_FILTER}>À contacter</SelectItem>
+          <SelectItem value={TO_CONTACT_FILTER}>{t("prospects.toContact")}</SelectItem>
           {PROSPECT_STATUSES.map((status) => (
             <SelectItem key={status.value} value={status.value}>
               {status.label}
@@ -419,13 +439,13 @@ export default function ProspectPage() {
       </Select>
       <Select value={sourceFilter} onValueChange={setSourceFilter}>
         <SelectTrigger className="w-[200px]">
-          <SelectValue placeholder="Filtrer par source" />
+          <SelectValue placeholder={t("prospects.sourcePlaceholder")} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">Toutes les sources</SelectItem>
-          {Object.entries(SOURCE_LABELS).map(([value, label]) => (
+          <SelectItem value="all">{t("prospects.sourceAll")}</SelectItem>
+          {KNOWN_SOURCES.map((value) => (
             <SelectItem key={value} value={value}>
-              {label}
+              {sourceLabel(value)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -446,13 +466,29 @@ export default function ProspectPage() {
         filterComponent={filterComponent}
         filterKey={`${statusFilter}-${sourceFilter}`}
         headerActions={
-          <Button variant="outline" onClick={() => setIsImportOpen(true)}>
-            <FileUp className="mr-2 h-4 w-4" />
-            Importer depuis Meta
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setNurtureTest({ open: true, prospect: null })}
+            >
+              <FlaskConical className="mr-2 h-4 w-4" />
+              {t("nurtureTest.button")}
+            </Button>
+            <Button variant="outline" onClick={() => setIsImportOpen(true)}>
+              <FileUp className="mr-2 h-4 w-4" />
+              {t("metaImport.button")}
+            </Button>
+          </div>
         }
       />
       <MetaImportDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
+      {nurtureTest.open && (
+        <NurtureTestDialog
+          open={nurtureTest.open}
+          onOpenChange={(open) => setNurtureTest((prev) => ({ ...prev, open }))}
+          prospect={nurtureTest.prospect}
+        />
+      )}
       <GenericModal
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
@@ -463,6 +499,10 @@ export default function ProspectPage() {
         <ProspectDetailsModal
           prospect={selectedProspect}
           onStatusChange={handleStatusChange}
+          onTestNurture={(prospect) => {
+            setIsModalOpen(false);
+            setNurtureTest({ open: true, prospect });
+          }}
         />
       </GenericModal>
     </>

@@ -1,1 +1,202 @@
-{}
+{
+  "activation": {
+    "title": "Activation des salons",
+    "subtitle": "Où en est chaque salon, de l'inscription à la première réservation. Les salons bloqués sont en tête.",
+    "period": {
+      "30": "Inscrits depuis 30 jours",
+      "90": "Inscrits depuis 90 jours",
+      "180": "Inscrits depuis 6 mois",
+      "365": "Inscrits depuis 1 an"
+    },
+    "stage": {
+      "all": "Tous",
+      "ACTIVE": "Actifs",
+      "IN_PROGRESS": "En cours",
+      "BLOCKED": "Bloqués"
+    },
+    "searchPlaceholder": "Salon, email ou nom du propriétaire",
+    "campaignAll": "Toutes les campagnes",
+    "kpi": {
+      "salons": "Salons inscrits",
+      "active": "Actifs",
+      "blocked": "Bloqués",
+      "stripeD7": "Stripe actif à J7",
+      "stripeD14": "Stripe actif à J14",
+      "stripeHint": "{reached} sur {eligible} salons suivis",
+      "medianBooking": "Délai médian 1re réservation",
+      "days": "{days} j",
+      "none": "—"
+    },
+    "activeHint": "Stripe actif et au moins une réservation",
+    "funnelTitle": "Entonnoir d'activation",
+    "steps": {
+      "profile": "Profil complet",
+      "photos": "Photos (3 min.)",
+      "services": "Catalogue personnalisé",
+      "stripeStarted": "Stripe commencé",
+      "stripeActive": "Stripe actif",
+      "miniSiteShared": "Mini-site partagé",
+      "depositEnabled": "Acompte activé",
+      "firstBooking": "Première réservation",
+      "firstReview": "Premier avis"
+    },
+    "levels": {
+      "required": "Indispensable",
+      "recommended": "Recommandée",
+      "goal": "Objectif"
+    },
+    "blocked": {
+      "NO_CUSTOM_SERVICES_D7": "Catalogue non personnalisé à J7",
+      "STRIPE_INACTIVE_D14": "Stripe inactif à J14",
+      "NO_BOOKING_D30": "Aucune réservation à J30"
+    },
+    "columns": {
+      "salon": "Salon",
+      "signup": "Inscription",
+      "progress": "Progression",
+      "next": "Prochaine étape",
+      "status": "Statut",
+      "campaign": "Campagne"
+    },
+    "daysSince": "J+{days}",
+    "requiredProgress": "{done}/{total} indispensables",
+    "allDone": "Tout est fait",
+    "noCampaign": "Sans campagne",
+    "empty": "Aucun salon pour ces filtres",
+    "error": "Impossible de charger l'activation des salons",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageInfo": "{from}–{to} sur {total}",
+    "loginRequired": "Connexion requise pour accéder à cette page.",
+    "adminOnly": "Cette section est réservée à l'équipe Korí."
+  },
+  "evolution": {
+    "title": "Évolution de l'activation",
+    "stepsTitle": "Étapes",
+    "timelineTitle": "Historique",
+    "reachedOn": "le {date}",
+    "estimatedOn": "au plus tard le {date}",
+    "estimatedHint": "Étape déjà franchie avant le début du suivi : date réelle inconnue.",
+    "todo": "À faire",
+    "undone": "Validée le {date}, plus valide aujourd'hui",
+    "stripeRequirements": "Stripe demande {count, plural, one {# information} other {# informations}}",
+    "stripeDisabled": "Stripe : {reason}",
+    "events": {
+      "prospect": "Premier contact : {source}",
+      "prospectMessage": "Relance {step} envoyée ({channels})",
+      "signup": "Inscription du salon",
+      "milestone": "{step}"
+    },
+    "sources": {
+      "meta_lead_form": "formulaire Meta",
+      "inscription_web": "site (étape 1 de l'inscription)",
+      "landing_page": "formulaire rapide du site",
+      "other": "{source}"
+    },
+    "campaign": "Campagne : {campaign}",
+    "ad": "Publicité : {ad}",
+    "error": "Impossible de charger l'évolution de ce salon",
+    "seeAll": "Voir tous les salons"
+  },
+  "metaImport": {
+    "title": "Importer des leads Meta",
+    "description": "Export CSV d'un formulaire instantané (Gestionnaire de publicités → Formulaires → Télécharger).",
+    "warning": "Meta ne garde les leads téléchargeables que 90 jours : exportez chaque formulaire sans attendre. Un même fichier peut être réimporté sans créer de doublon.",
+    "chooseFile": "Choisir un fichier CSV",
+    "chooseOther": "Choisir un autre fichier",
+    "startNurture": "Démarrer les relances automatiques (J0, J1, J3, J7) pour les nouveaux prospects.",
+    "startNurtureHint": "Les leads de plus de 90 jours et les salons déjà inscrits ne sont jamais relancés.",
+    "analyzing": "Analyse du fichier…",
+    "importing": "Import en cours…",
+    "done": "Import terminé",
+    "doneNurture": "relances démarrées pour {count} prospects",
+    "preview": "Aperçu : rien n'a encore été enregistré.",
+    "previewNurture": "{count} prospects recevront les relances.",
+    "noRows": "Aucune ligne reconnue. Colonnes lues : {headers}",
+    "summary": {
+      "total": "Lignes",
+      "created": "Nouveaux",
+      "merged": "Fusionnés",
+      "duplicates": "Déjà importés",
+      "alreadyCustomers": "Déjà clients",
+      "invalid": "Invalides"
+    },
+    "columns": {
+      "row": "Ligne",
+      "name": "Nom",
+      "email": "Email",
+      "campaign": "Campagne",
+      "outcome": "Résultat"
+    },
+    "outcomes": {
+      "created": "Nouveau",
+      "merged": "Fusionné",
+      "duplicate": "Déjà importé",
+      "converted": "Déjà client",
+      "invalid": "Invalide"
+    },
+    "reasons": {
+      "EMAIL_MISSING": "email manquant",
+      "EMAIL_INVALID": "email invalide"
+    },
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "confirm": "Importer {count} lignes",
+    "success": "{created} nouveaux prospects, {merged} fiches complétées",
+    "button": "Importer depuis Meta"
+  },
+  "prospects": {
+    "toContact": "À contacter",
+    "sourceAll": "Toutes les sources",
+    "sourcePlaceholder": "Filtrer par source",
+    "sources": {
+      "landing_page": "Formulaire rapide",
+      "inscription_web": "Inscription (étape 1)",
+      "meta_lead_form": "Formulaire Meta"
+    },
+    "nurtureTitle": "Relances automatiques",
+    "toContactSince": "À contacter depuis le {date} : {reason}",
+    "unsubscribedOn": "Désabonné le {date}",
+    "noMessage": "Aucun message envoyé pour l'instant.",
+    "reasons": {
+      "NOT_REGISTERED_AFTER_J7": "pas inscrit après la dernière relance (J7)",
+      "NURTURE_SEND_FAILED": "relances impossibles à envoyer"
+    },
+    "messageStatus": {
+      "SENT": "envoyé",
+      "SKIPPED": "sauté",
+      "FAILED": "échec",
+      "SENDING": "en cours"
+    }
+  },
+  "nurtureTest": {
+    "title": "Tester les relances",
+    "description": "Envoie tout de suite une étape de la séquence, sans attendre. Rien n'est enregistré dans l'historique du prospect.",
+    "button": "Tester les relances",
+    "buttonProspect": "Tester les relances avec ce prospect",
+    "to": "Envoyer à",
+    "toPlaceholder": "Votre email (par défaut)",
+    "toHint": "Laissez vide pour recevoir sur l'email de votre compte.",
+    "lang": "Langue",
+    "langs": {
+      "fr": "Français",
+      "en": "Anglais"
+    },
+    "prospect": "Prospect utilisé : {name} (vrai lien d'inscription pré-rempli)",
+    "noProspect": "Sans prospect : votre prénom et un lien factice.",
+    "sms": "Téléphone pour le SMS (J0 seulement, facultatif)",
+    "smsPlaceholder": "514 555 1234",
+    "steps": {
+      "J0": "J0 · Merci, créez votre salon",
+      "J1": "J1 · Relance courte",
+      "J3": "J3 · Ce que Kori apporte",
+      "J7": "J7 · Dernière relance"
+    },
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "sent": "Envoyé à {to}",
+    "sentSms": "SMS envoyé au {phone}",
+    "openLink": "Ouvrir le lien d'inscription",
+    "history": "Envois de cette session"
+  }
+}

@@ -57,6 +57,7 @@ const PAGE_TITLES: [prefix: string, titleKey: PageTitleKey][] = [
   ["/admin/maps", "maps"],
   ["/admin/shortlinks", "shortlinks"],
   ["/admin/campagnes", "campaigns"],
+  ["/admin/activation", "activation"],
   ["/admin/account", "account"],
   ["/admin/support", "support"],
 ];

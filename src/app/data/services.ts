@@ -335,6 +335,24 @@ export const getProspectsToContactApi = async (params?: { limit?: number; offset
   }
 };
 
+export type NurtureStep = "J0" | "J1" | "J3" | "J7";
+
+/** Envoi de test d'une étape de relance (aucune écriture dans l'historique). */
+export const sendNurtureTestApi = async (params: {
+  step: NurtureStep;
+  to?: string;
+  lang?: string;
+  prospectId?: string;
+  smsTo?: string;
+}): Promise<{ email: { to: string; subject: string }; sms: { to: string } | null; signupUrl: string }> => {
+  try {
+    const response = await requestWrapper.post("/prospects/nurture/test", params);
+    return response.data?.data;
+  } catch (error) {
+    return handleError(error, "Erreur lors de l'envoi de test");
+  }
+};
+
 /** Données du lien d'inscription pré-rempli (`/inscription?p=<jeton>`), public. */
 export interface ProspectPrefill {
   firstName: string;
@@ -355,6 +373,103 @@ export const getProspectPrefillApi = async (token: string): Promise<ProspectPref
   } catch {
     // Lien expiré ou déjà utilisé : le formulaire reste simplement vide.
     return null;
+  }
+};
+
+// ============================================================================
+// ACTIVATION DES SALONS (kori-server docs/PROSPECTS_META.md, « Suivi des salons »)
+// ============================================================================
+
+export type OnboardingStepKey =
+  | "profile"
+  | "photos"
+  | "services"
+  | "stripeStarted"
+  | "stripeActive"
+  | "miniSiteShared"
+  | "depositEnabled"
+  | "firstBooking"
+  | "firstReview";
+
+export type OnboardingStage = "ACTIVE" | "IN_PROGRESS" | "BLOCKED";
+
+export interface OnboardingStepState {
+  key: OnboardingStepKey;
+  level: "required" | "recommended" | "goal";
+  done: boolean;
+  reachedAt: string | null;
+  estimated: boolean;
+}
+
+export interface SalonOnboardingRow {
+  salonId: string;
+  name: string;
+  isActive: boolean;
+  createdAt: string;
+  daysSinceSignup: number;
+  owner: { firstName: string | null; lastName: string | null; email: string; phone: string | null } | null;
+  campaign: { utmSource: string | null; utmCampaign: string | null; utmContent: string | null } | null;
+  steps: OnboardingStepState[];
+  doneCount: number;
+  requiredDone: number;
+  requiredTotal: number;
+  nextStep: OnboardingStepKey | null;
+  stage: OnboardingStage;
+  blockedReasons: string[];
+  counts: { photos: number; services: number; customServices: number; bookings: number; reviews: number; shortLinkClicks: number };
+  stripe: { disabledReason: string | null; requirementsDue: number };
+  crm: { status: string | null; nextFollowUpAt: string | null };
+}
+
+export interface OnboardingSummary {
+  salons: number;
+  stages: Record<OnboardingStage, number>;
+  stepCounts: Record<OnboardingStepKey, number>;
+  stripeActiveD7: { eligible: number; reached: number };
+  stripeActiveD14: { eligible: number; reached: number };
+  medianDaysToFirstBooking: number | null;
+}
+
+export interface OnboardingTimelineEvent {
+  type: "prospect" | "prospectMessage" | "signup" | "milestone";
+  at: string;
+  step?: string;
+  source?: string | null;
+  campaign?: string | null;
+  ad?: string | null;
+  channels?: string[];
+  estimated?: boolean;
+  stillDone?: boolean;
+}
+
+export const getAdminOnboardingApi = async (params: {
+  days?: number;
+  stage?: OnboardingStage;
+  campaign?: string;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<{
+  summary: OnboardingSummary;
+  salons: SalonOnboardingRow[];
+  pagination: { total: number; limit: number; offset: number };
+}> => {
+  try {
+    const response = await requestWrapper.get("/admin/onboarding", { params });
+    return response.data?.data;
+  } catch (error) {
+    return handleError(error, "Erreur lors du chargement de l'activation des salons");
+  }
+};
+
+export const getAdminSalonOnboardingApi = async (
+  salonId: string,
+): Promise<{ salon: SalonOnboardingRow; timeline: OnboardingTimelineEvent[] }> => {
+  try {
+    const response = await requestWrapper.get(`/admin/salons/${salonId}/onboarding`);
+    return response.data?.data;
+  } catch (error) {
+    return handleError(error, "Erreur lors du chargement de l'évolution du salon");
   }
 };
 
