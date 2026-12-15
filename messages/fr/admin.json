@@ -167,6 +167,55 @@
       "SKIPPED": "sauté",
       "FAILED": "échec",
       "SENDING": "en cours"
+    },
+    "details": {
+      "title": "Détails du prospect",
+      "description": "Coordonnées, origine, relances et suivi commercial",
+      "signedUpOn": "Inscrit le {date}",
+      "contact": "Contact",
+      "email": "Email",
+      "phone": "Téléphone",
+      "copy": "Copier : {field}",
+      "copied": "Copié dans le presse-papiers",
+      "copyFailed": "Copie impossible",
+      "origin": "Origine",
+      "source": "Source",
+      "campaign": "Campagne",
+      "adset": "Ensemble de publicités",
+      "ad": "Annonce",
+      "services": "Services d'intérêt",
+      "noServices": "Aucun service indiqué",
+      "nurtureNotStarted": "Relances non démarrées pour ce prospect.",
+      "history": "Chronologie",
+      "followUp": "Suivi commercial",
+      "status": "Statut",
+      "notes": "Notes",
+      "notesPlaceholder": "Ajouter des notes sur ce prospect…",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…",
+      "actions": {
+        "email": "Email",
+        "call": "Appeler",
+        "sms": "SMS",
+        "testNurture": "Tester"
+      },
+      "timeline": {
+        "created": "Inscription",
+        "nurtureStarted": "Relances démarrées",
+        "contacted": "Contacté",
+        "toContact": "Remonté « à contacter »",
+        "unsubscribed": "Désabonné des relances",
+        "converted": "Converti"
+      },
+      "statuses": {
+        "NEW": "Nouveau",
+        "CONTACTED": "Contacté",
+        "INTERESTED": "Intéressé",
+        "IN_PROGRESS": "En cours",
+        "CONVERTED": "Converti",
+        "NOT_INTERESTED": "Pas intéressé",
+        "INVALID": "Invalide"
+      }
     }
   },
   "nurtureTest": {
