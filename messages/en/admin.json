@@ -79,20 +79,15 @@
   },
   "evolution": {
     "title": "Activation progress",
-    "stepsTitle": "Steps",
-    "timelineTitle": "History",
     "reachedOn": "on {date}",
     "estimatedOn": "by {date} at the latest",
     "estimatedHint": "Step completed before tracking started: actual date unknown.",
     "todo": "To do",
     "undone": "Completed on {date}, no longer valid",
-    "stripeRequirements": "Stripe is asking for {count, plural, one {# item} other {# items}}",
-    "stripeDisabled": "Stripe: {reason}",
     "events": {
       "prospect": "First contact: {source}",
       "prospectMessage": "Reminder {step} sent ({channels})",
-      "signup": "Salon signed up",
-      "milestone": "{step}"
+      "signup": "Salon signed up"
     },
     "sources": {
       "meta_lead_form": "Meta form",
@@ -100,10 +95,23 @@
       "landing_page": "website quick form",
       "other": "{source}"
     },
-    "campaign": "Campaign: {campaign}",
-    "ad": "Ad: {ad}",
     "error": "Couldn't load this salon's progress",
-    "seeAll": "See all salons"
+    "seeAll": "See all salons",
+    "nextStep": "Next step",
+    "photosCount": "{count}/3",
+    "history": "History ({count})",
+    "beforeTracking": "Done before tracking started: {steps}",
+    "noHistory": "No dated event yet.",
+    "stripeIssue": "Stripe: {reason}",
+    "stripeReasons": {
+      "past_due": "information overdue",
+      "currently_due": "information requested",
+      "pending_verification": "verification in progress",
+      "under_review": "account under review",
+      "rejected": "account rejected",
+      "other": "account blocked ({reason})"
+    },
+    "stripeItems": "{count, plural, one {# item requested} other {# items requested}}"
   },
   "metaImport": {
     "title": "Import Meta leads",
