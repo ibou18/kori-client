@@ -73,6 +73,8 @@ export const createProspectApi = async (data: {
   source?: string;
   /** Provenance marketing (UTM), voir utils/attribution.ts. */
   acquisition?: Attribution;
+  /** Langue du site (fr / en) : langue des relances envoyées au prospect. */
+  language?: string;
 }) => {
   try {
     const response = await requestWrapper.post("/prospects", data);
@@ -85,6 +87,7 @@ export const createProspectApi = async (data: {
 
 export const getProspectsApi = async (params?: {
   status?: string;
+  source?: string;
   search?: string;
   limit?: number;
   offset?: number;
@@ -275,6 +278,198 @@ export const updateProspectStatusApi = async (data: {
   } catch (error) {
     handleError(error, "Erreur lors de la mise à jour du statut");
     return null;
+  }
+};
+
+/** Rapport d'import des leads Meta (kori-server docs/PROSPECTS_META.md). */
+export interface MetaImportReport {
+  dryRun: boolean;
+  total: number;
+  created: number;
+  merged: number;
+  duplicates: number;
+  alreadyCustomers: number;
+  invalid: number;
+  nurtureStarted: number;
+  headers: string[];
+  rows: Array<{
+    row: number;
+    email: string | null;
+    name?: string;
+    campaign?: string | null;
+    outcome: "created" | "merged" | "duplicate" | "converted" | "invalid";
+    reason?: string;
+  }>;
+}
+
+/**
+ * Import d'un export CSV de leads Meta. `dryRun` : aperçu, rien n'est écrit.
+ * `startNurture` : démarre les relances automatiques des nouveaux prospects.
+ */
+export const importMetaLeadsApi = async (params: {
+  file: File;
+  dryRun: boolean;
+  startNurture: boolean;
+}): Promise<MetaImportReport> => {
+  const formData = new FormData();
+  formData.append("file", params.file);
+  try {
+    const response = await requestWrapper.post("/prospects/import/meta", formData, {
+      params: { dryRun: params.dryRun, startNurture: params.startNurture },
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return response.data?.data;
+  } catch (error) {
+    return handleError(error, "Erreur lors de l'import des leads Meta");
+  }
+};
+
+/** Prospects que les relances font remonter à l'équipe (« À contacter »). */
+export const getProspectsToContactApi = async (params?: { limit?: number; offset?: number }) => {
+  try {
+    const response = await requestWrapper.get("/prospects/to-contact", { params });
+    return response.data;
+  } catch (error) {
+    handleError(error, "Erreur lors de la récupération des prospects à contacter");
+    return null;
+  }
+};
+
+export type NurtureStep = "J0" | "J1" | "J3" | "J7";
+
+/** Envoi de test d'une étape de relance (aucune écriture dans l'historique). */
+export const sendNurtureTestApi = async (params: {
+  step: NurtureStep;
+  to?: string;
+  lang?: string;
+  prospectId?: string;
+  smsTo?: string;
+}): Promise<{ email: { to: string; subject: string }; sms: { to: string } | null; signupUrl: string }> => {
+  try {
+    const response = await requestWrapper.post("/prospects/nurture/test", params);
+    return response.data?.data;
+  } catch (error) {
+    return handleError(error, "Erreur lors de l'envoi de test");
+  }
+};
+
+/** Données du lien d'inscription pré-rempli (`/inscription?p=<jeton>`), public. */
+export interface ProspectPrefill {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  indicatif: string;
+  services: string[];
+  language: string | null;
+}
+
+export const getProspectPrefillApi = async (token: string): Promise<ProspectPrefill | null> => {
+  try {
+    const response = await requestWrapper.get(
+      `/prospects/prefill/${encodeURIComponent(token)}`,
+    );
+    return response.data?.data ?? null;
+  } catch {
+    // Lien expiré ou déjà utilisé : le formulaire reste simplement vide.
+    return null;
+  }
+};
+
+// ============================================================================
+// ACTIVATION DES SALONS (kori-server docs/PROSPECTS_META.md, « Suivi des salons »)
+// ============================================================================
+
+export type OnboardingStepKey =
+  | "profile"
+  | "photos"
+  | "services"
+  | "stripeStarted"
+  | "stripeActive"
+  | "miniSiteShared"
+  | "depositEnabled"
+  | "firstBooking"
+  | "firstReview";
+
+export type OnboardingStage = "ACTIVE" | "IN_PROGRESS" | "BLOCKED";
+
+export interface OnboardingStepState {
+  key: OnboardingStepKey;
+  level: "required" | "recommended" | "goal";
+  done: boolean;
+  reachedAt: string | null;
+  estimated: boolean;
+}
+
+export interface SalonOnboardingRow {
+  salonId: string;
+  name: string;
+  isActive: boolean;
+  createdAt: string;
+  daysSinceSignup: number;
+  owner: { firstName: string | null; lastName: string | null; email: string; phone: string | null } | null;
+  campaign: { utmSource: string | null; utmCampaign: string | null; utmContent: string | null } | null;
+  steps: OnboardingStepState[];
+  doneCount: number;
+  requiredDone: number;
+  requiredTotal: number;
+  nextStep: OnboardingStepKey | null;
+  stage: OnboardingStage;
+  blockedReasons: string[];
+  counts: { photos: number; services: number; customServices: number; bookings: number; reviews: number; shortLinkClicks: number };
+  stripe: { disabledReason: string | null; requirementsDue: number };
+  crm: { status: string | null; nextFollowUpAt: string | null };
+}
+
+export interface OnboardingSummary {
+  salons: number;
+  stages: Record<OnboardingStage, number>;
+  stepCounts: Record<OnboardingStepKey, number>;
+  stripeActiveD7: { eligible: number; reached: number };
+  stripeActiveD14: { eligible: number; reached: number };
+  medianDaysToFirstBooking: number | null;
+}
+
+export interface OnboardingTimelineEvent {
+  type: "prospect" | "prospectMessage" | "signup" | "milestone";
+  at: string;
+  step?: string;
+  source?: string | null;
+  campaign?: string | null;
+  ad?: string | null;
+  channels?: string[];
+  estimated?: boolean;
+  stillDone?: boolean;
+}
+
+export const getAdminOnboardingApi = async (params: {
+  days?: number;
+  stage?: OnboardingStage;
+  campaign?: string;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<{
+  summary: OnboardingSummary;
+  salons: SalonOnboardingRow[];
+  pagination: { total: number; limit: number; offset: number };
+}> => {
+  try {
+    const response = await requestWrapper.get("/admin/onboarding", { params });
+    return response.data?.data;
+  } catch (error) {
+    return handleError(error, "Erreur lors du chargement de l'activation des salons");
+  }
+};
+
+export const getAdminSalonOnboardingApi = async (
+  salonId: string,
+): Promise<{ salon: SalonOnboardingRow; timeline: OnboardingTimelineEvent[] }> => {
+  try {
+    const response = await requestWrapper.get(`/admin/salons/${salonId}/onboarding`);
+    return response.data?.data;
+  } catch (error) {
+    return handleError(error, "Erreur lors du chargement de l'évolution du salon");
   }
 };
 

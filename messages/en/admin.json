@@ -1,1 +1,202 @@
-{}
+{
+  "activation": {
+    "title": "Salon activation",
+    "subtitle": "Where each salon stands, from sign-up to first booking. Blocked salons come first.",
+    "period": {
+      "30": "Signed up in the last 30 days",
+      "90": "Signed up in the last 90 days",
+      "180": "Signed up in the last 6 months",
+      "365": "Signed up in the last year"
+    },
+    "stage": {
+      "all": "All",
+      "ACTIVE": "Active",
+      "IN_PROGRESS": "In progress",
+      "BLOCKED": "Blocked"
+    },
+    "searchPlaceholder": "Salon, email or owner name",
+    "campaignAll": "All campaigns",
+    "kpi": {
+      "salons": "Salons signed up",
+      "active": "Active",
+      "blocked": "Blocked",
+      "stripeD7": "Stripe active by day 7",
+      "stripeD14": "Stripe active by day 14",
+      "stripeHint": "{reached} of {eligible} tracked salons",
+      "medianBooking": "Median time to 1st booking",
+      "days": "{days} d",
+      "none": "—"
+    },
+    "activeHint": "Stripe active and at least one booking",
+    "funnelTitle": "Activation funnel",
+    "steps": {
+      "profile": "Profile complete",
+      "photos": "Photos (3 min.)",
+      "services": "Custom catalogue",
+      "stripeStarted": "Stripe started",
+      "stripeActive": "Stripe active",
+      "miniSiteShared": "Mini-site shared",
+      "depositEnabled": "Deposit enabled",
+      "firstBooking": "First booking",
+      "firstReview": "First review"
+    },
+    "levels": {
+      "required": "Required",
+      "recommended": "Recommended",
+      "goal": "Goal"
+    },
+    "blocked": {
+      "NO_CUSTOM_SERVICES_D7": "Catalogue not customised by day 7",
+      "STRIPE_INACTIVE_D14": "Stripe inactive by day 14",
+      "NO_BOOKING_D30": "No booking by day 30"
+    },
+    "columns": {
+      "salon": "Salon",
+      "signup": "Sign-up",
+      "progress": "Progress",
+      "next": "Next step",
+      "status": "Status",
+      "campaign": "Campaign"
+    },
+    "daysSince": "Day {days}",
+    "requiredProgress": "{done}/{total} required",
+    "allDone": "All done",
+    "noCampaign": "No campaign",
+    "empty": "No salon matches these filters",
+    "error": "Couldn't load salon activation",
+    "previous": "Previous",
+    "next": "Next",
+    "pageInfo": "{from}–{to} of {total}",
+    "loginRequired": "Please sign in to access this page.",
+    "adminOnly": "This section is reserved for the Korí team."
+  },
+  "evolution": {
+    "title": "Activation progress",
+    "stepsTitle": "Steps",
+    "timelineTitle": "History",
+    "reachedOn": "on {date}",
+    "estimatedOn": "by {date} at the latest",
+    "estimatedHint": "Step completed before tracking started: actual date unknown.",
+    "todo": "To do",
+    "undone": "Completed on {date}, no longer valid",
+    "stripeRequirements": "Stripe is asking for {count, plural, one {# item} other {# items}}",
+    "stripeDisabled": "Stripe: {reason}",
+    "events": {
+      "prospect": "First contact: {source}",
+      "prospectMessage": "Reminder {step} sent ({channels})",
+      "signup": "Salon signed up",
+      "milestone": "{step}"
+    },
+    "sources": {
+      "meta_lead_form": "Meta form",
+      "inscription_web": "website (sign-up step 1)",
+      "landing_page": "website quick form",
+      "other": "{source}"
+    },
+    "campaign": "Campaign: {campaign}",
+    "ad": "Ad: {ad}",
+    "error": "Couldn't load this salon's progress",
+    "seeAll": "See all salons"
+  },
+  "metaImport": {
+    "title": "Import Meta leads",
+    "description": "CSV export of an instant form (Ads Manager → Forms → Download).",
+    "warning": "Meta only keeps leads downloadable for 90 days: export each form now. The same file can be imported again without creating duplicates.",
+    "chooseFile": "Choose a CSV file",
+    "chooseOther": "Choose another file",
+    "startNurture": "Start automatic reminders (day 0, 1, 3, 7) for new prospects.",
+    "startNurtureHint": "Leads older than 90 days and salons already signed up are never contacted.",
+    "analyzing": "Reading the file…",
+    "importing": "Importing…",
+    "done": "Import complete",
+    "doneNurture": "reminders started for {count} prospects",
+    "preview": "Preview: nothing has been saved yet.",
+    "previewNurture": "{count} prospects will receive reminders.",
+    "noRows": "No row recognised. Columns read: {headers}",
+    "summary": {
+      "total": "Rows",
+      "created": "New",
+      "merged": "Merged",
+      "duplicates": "Already imported",
+      "alreadyCustomers": "Already customers",
+      "invalid": "Invalid"
+    },
+    "columns": {
+      "row": "Row",
+      "name": "Name",
+      "email": "Email",
+      "campaign": "Campaign",
+      "outcome": "Result"
+    },
+    "outcomes": {
+      "created": "New",
+      "merged": "Merged",
+      "duplicate": "Already imported",
+      "converted": "Already customer",
+      "invalid": "Invalid"
+    },
+    "reasons": {
+      "EMAIL_MISSING": "missing email",
+      "EMAIL_INVALID": "invalid email"
+    },
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Import {count} rows",
+    "success": "{created} new prospects, {merged} records completed",
+    "button": "Import from Meta"
+  },
+  "prospects": {
+    "toContact": "To contact",
+    "sourceAll": "All sources",
+    "sourcePlaceholder": "Filter by source",
+    "sources": {
+      "landing_page": "Quick form",
+      "inscription_web": "Sign-up (step 1)",
+      "meta_lead_form": "Meta form"
+    },
+    "nurtureTitle": "Automatic reminders",
+    "toContactSince": "To contact since {date}: {reason}",
+    "unsubscribedOn": "Unsubscribed on {date}",
+    "noMessage": "No message sent yet.",
+    "reasons": {
+      "NOT_REGISTERED_AFTER_J7": "not signed up after the last reminder (day 7)",
+      "NURTURE_SEND_FAILED": "reminders could not be sent"
+    },
+    "messageStatus": {
+      "SENT": "sent",
+      "SKIPPED": "skipped",
+      "FAILED": "failed",
+      "SENDING": "sending"
+    }
+  },
+  "nurtureTest": {
+    "title": "Test reminders",
+    "description": "Sends one step of the sequence right away. Nothing is saved to the prospect's history.",
+    "button": "Test reminders",
+    "buttonProspect": "Test reminders with this prospect",
+    "to": "Send to",
+    "toPlaceholder": "Your email (default)",
+    "toHint": "Leave empty to receive it at your account email.",
+    "lang": "Language",
+    "langs": {
+      "fr": "French",
+      "en": "English"
+    },
+    "prospect": "Prospect used: {name} (real pre-filled sign-up link)",
+    "noProspect": "No prospect: your first name and a dummy link.",
+    "sms": "Phone for the SMS (day 0 only, optional)",
+    "smsPlaceholder": "514 555 1234",
+    "steps": {
+      "J0": "Day 0 · Thanks, create your salon",
+      "J1": "Day 1 · Short reminder",
+      "J3": "Day 3 · What Kori brings",
+      "J7": "Day 7 · Last reminder"
+    },
+    "send": "Send",
+    "sending": "Sending…",
+    "sent": "Sent to {to}",
+    "sentSms": "SMS sent to {phone}",
+    "openLink": "Open the sign-up link",
+    "history": "Sent in this session"
+  }
+}

@@ -2,7 +2,11 @@
 
 import { AdminListLayout } from "@/app/components/AdminListLayout";
 import { GenericModal } from "@/app/components/GenericModal";
-import { useGetProspects, useUpdateProspectStatus } from "@/app/data/hooks";
+import {
+  useGetProspects,
+  useGetProspectsToContact,
+  useUpdateProspectStatus,
+} from "@/app/data/hooks";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -15,9 +19,12 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import dayjs from "dayjs";
-import { Mail, Phone } from "lucide-react";
+import { FileUp, FlaskConical, Mail, Phone } from "lucide-react";
 import { useSession } from "next-auth/react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { MetaImportDialog } from "./MetaImportDialog";
+import { NurtureTestDialog } from "./NurtureTestDialog";
 
 // Types de statut pour les prospects
 const PROSPECT_STATUSES = [
@@ -46,16 +53,37 @@ interface Prospect {
   utmSource?: string | null;
   utmCampaign?: string | null;
   utmContent?: string | null;
+  adsetName?: string | null;
+  toContactAt?: string | null;
+  toContactReason?: string | null;
+  unsubscribedAt?: string | null;
+  nurtureStartedAt?: string | null;
+  language?: string | null;
+  messages?: Array<{
+    step: string;
+    status: string;
+    channels: string[];
+    sentAt: string | null;
+  }>;
   createdAt: string;
   updatedAt: string;
 }
 
-/** Libellés des origines connues (kori-server/docs/MARKETING_ATTRIBUTION.md). */
-const SOURCE_LABELS: Record<string, string> = {
-  landing_page: "Formulaire rapide",
-  inscription_web: "Inscription (étape 1)",
-};
-const sourceLabel = (source: string) => SOURCE_LABELS[source] ?? source;
+/** Filtre spécial : prospects remontés par les relances (kori-server docs/PROSPECTS_META.md). */
+const TO_CONTACT_FILTER = "TO_CONTACT";
+
+const TO_CONTACT_REASONS = ["NOT_REGISTERED_AFTER_J7", "NURTURE_SEND_FAILED"] as const;
+const MESSAGE_STATUSES = ["SENT", "SKIPPED", "FAILED", "SENDING"] as const;
+const KNOWN_SOURCES = ["landing_page", "inscription_web", "meta_lead_form"] as const;
+type KnownSource = (typeof KNOWN_SOURCES)[number];
+const isKnownSource = (source: string): source is KnownSource =>
+  (KNOWN_SOURCES as readonly string[]).includes(source);
+
+/** Libellé d'une origine connue (kori-server/docs/MARKETING_ATTRIBUTION.md). */
+function useSourceLabel() {
+  const t = useTranslations("admin.prospects.sources");
+  return (source: string) => (isKnownSource(source) ? t(source) : source);
+}
 
 function ProspectStatusBadge({ status }: { status: string }) {
   const statusConfig = PROSPECT_STATUSES.find((s) => s.value === status);
@@ -69,10 +97,15 @@ function ProspectStatusBadge({ status }: { status: string }) {
 function ProspectDetailsModal({
   prospect,
   onStatusChange,
+  onTestNurture,
 }: {
   prospect: Prospect | null;
   onStatusChange: (id: string, status: string, notes?: string) => void;
+  onTestNurture: (prospect: Prospect) => void;
 }) {
+  const t = useTranslations("admin.prospects");
+  const tTest = useTranslations("admin.nurtureTest");
+  const sourceLabel = useSourceLabel();
   const [newStatus, setNewStatus] = useState(prospect?.status || "NEW");
   const [notes, setNotes] = useState(prospect?.notes || "");
   const [isUpdating, setIsUpdating] = useState(false);
@@ -149,6 +182,57 @@ function ProspectDetailsModal({
         </div>
       </div>
 
+      {/* Relances automatiques */}
+      {(prospect.nurtureStartedAt || prospect.toContactAt || prospect.unsubscribedAt) && (
+        <div className="bg-gray-50 rounded-lg p-4">
+          <h3 className="font-semibold text-gray-900 mb-3">{t("nurtureTitle")}</h3>
+          {prospect.toContactAt && (
+            <p className="mb-2 text-sm font-medium text-amber-800">
+              {t("toContactSince", {
+                date: dayjs(prospect.toContactAt).format("DD/MM/YYYY"),
+                reason: TO_CONTACT_REASONS.find((r) => r === prospect.toContactReason)
+                  ? t(`reasons.${prospect.toContactReason as (typeof TO_CONTACT_REASONS)[number]}`)
+                  : (prospect.toContactReason ?? ""),
+              })}
+            </p>
+          )}
+          {prospect.unsubscribedAt && (
+            <p className="mb-2 text-sm text-gray-600">
+              {t("unsubscribedOn", { date: dayjs(prospect.unsubscribedAt).format("DD/MM/YYYY") })}
+            </p>
+          )}
+          {prospect.messages && prospect.messages.length > 0 ? (
+            <ul className="space-y-1 text-sm">
+              {prospect.messages.map((m) => (
+                <li key={m.step} className="flex gap-2">
+                  <span className="w-8 font-mono text-gray-500">{m.step}</span>
+                  <span>
+                    {MESSAGE_STATUSES.find((st) => st === m.status)
+                      ? t(`messageStatus.${m.status as (typeof MESSAGE_STATUSES)[number]}`)
+                      : m.status}
+                  </span>
+                  {m.channels.length > 0 && (
+                    <span className="text-gray-500">({m.channels.join(" + ")})</span>
+                  )}
+                  {m.sentAt && (
+                    <span className="text-gray-500">
+                      {dayjs(m.sentAt).format("DD/MM HH:mm")}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-gray-500">{t("noMessage")}</p>
+          )}
+        </div>
+      )}
+
+      <Button variant="outline" className="w-full" onClick={() => onTestNurture(prospect)}>
+        <FlaskConical className="mr-2 h-4 w-4" />
+        {tTest("buttonProspect")}
+      </Button>
+
       {/* Dates importantes */}
       <div className="bg-gray-50 rounded-lg p-4">
         <h3 className="font-semibold text-gray-900 mb-3">Historique</h3>
@@ -215,11 +299,23 @@ function ProspectDetailsModal({
 
 export default function ProspectPage() {
   const { data: session } = useSession();
+  const t = useTranslations("admin");
+  const sourceLabel = useSourceLabel();
+  const [nurtureTest, setNurtureTest] = useState<{ open: boolean; prospect: Prospect | null }>({
+    open: false,
+    prospect: null,
+  });
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isImportOpen, setIsImportOpen] = useState(false);
+  const [sourceFilter, setSourceFilter] = useState<string>("all");
 
-  const { data, isLoading } = useGetProspects();
+  const isToContact = statusFilter === TO_CONTACT_FILTER;
+  // Les imports Meta peuvent dépasser la page par défaut du serveur (50).
+  const { data, isLoading } = useGetProspects({ limit: 1000 });
+  const { data: toContactData, isLoading: isLoadingToContact } =
+    useGetProspectsToContact(isToContact);
   const updateStatusMutation = useUpdateProspectStatus();
 
   if (!session) {
@@ -230,9 +326,11 @@ export default function ProspectPage() {
     );
   }
 
-  // Filtrer par statut
-  const filteredData = data?.data?.filter((prospect: Prospect) => {
-    if (statusFilter === "all") return true;
+  // Filtrer par statut (ou liste « À contacter ») et par source
+  const baseData: Prospect[] | undefined = isToContact ? toContactData?.data : data?.data;
+  const filteredData = baseData?.filter((prospect: Prospect) => {
+    if (sourceFilter !== "all" && prospect.source !== sourceFilter) return false;
+    if (statusFilter === "all" || isToContact) return true;
     return prospect.status === statusFilter;
   });
 
@@ -324,19 +422,35 @@ export default function ProspectPage() {
   ];
 
   const filterComponent = (
-    <Select value={statusFilter} onValueChange={setStatusFilter}>
-      <SelectTrigger className="w-[200px]">
-        <SelectValue placeholder="Filtrer par statut" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="all">Tous les prospects</SelectItem>
-        {PROSPECT_STATUSES.map((status) => (
-          <SelectItem key={status.value} value={status.value}>
-            {status.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <div className="flex flex-wrap gap-2">
+      <Select value={statusFilter} onValueChange={setStatusFilter}>
+        <SelectTrigger className="w-[200px]">
+          <SelectValue placeholder="Filtrer par statut" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Tous les prospects</SelectItem>
+          <SelectItem value={TO_CONTACT_FILTER}>{t("prospects.toContact")}</SelectItem>
+          {PROSPECT_STATUSES.map((status) => (
+            <SelectItem key={status.value} value={status.value}>
+              {status.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select value={sourceFilter} onValueChange={setSourceFilter}>
+        <SelectTrigger className="w-[200px]">
+          <SelectValue placeholder={t("prospects.sourcePlaceholder")} />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">{t("prospects.sourceAll")}</SelectItem>
+          {KNOWN_SOURCES.map((value) => (
+            <SelectItem key={value} value={value}>
+              {sourceLabel(value)}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 
   return (
@@ -344,13 +458,37 @@ export default function ProspectPage() {
       <AdminListLayout
         title="Prospects"
         data={filteredData}
-        isLoading={isLoading}
+        isLoading={isToContact ? isLoadingToContact : isLoading}
         columns={columns}
         searchKeys={["firstName", "lastName", "email", "phone"]}
         onView={handleView}
         emptyMessage="Aucun prospect trouvé"
         filterComponent={filterComponent}
+        filterKey={`${statusFilter}-${sourceFilter}`}
+        headerActions={
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setNurtureTest({ open: true, prospect: null })}
+            >
+              <FlaskConical className="mr-2 h-4 w-4" />
+              {t("nurtureTest.button")}
+            </Button>
+            <Button variant="outline" onClick={() => setIsImportOpen(true)}>
+              <FileUp className="mr-2 h-4 w-4" />
+              {t("metaImport.button")}
+            </Button>
+          </div>
+        }
       />
+      <MetaImportDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
+      {nurtureTest.open && (
+        <NurtureTestDialog
+          open={nurtureTest.open}
+          onOpenChange={(open) => setNurtureTest((prev) => ({ ...prev, open }))}
+          prospect={nurtureTest.prospect}
+        />
+      )}
       <GenericModal
         open={isModalOpen}
         onOpenChange={setIsModalOpen}
@@ -361,6 +499,10 @@ export default function ProspectPage() {
         <ProspectDetailsModal
           prospect={selectedProspect}
           onStatusChange={handleStatusChange}
+          onTestNurture={(prospect) => {
+            setIsModalOpen(false);
+            setNurtureTest({ open: true, prospect });
+          }}
         />
       </GenericModal>
     </>
