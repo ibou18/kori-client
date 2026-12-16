@@ -141,9 +141,13 @@ export default function ProspectPage() {
     setIsModalOpen(true);
   };
 
-  const handleStatusChange = async (id: string, status: string, notes?: string) => {
-    await updateStatusMutation.mutateAsync({ id, status, notes });
-    setIsModalOpen(false);
+  // La fiche reste ouverte : le statut enregistré s'y affiche, avec l'historique.
+  const handleStatusChange = async (id: string, status: string) => {
+    const result = await updateStatusMutation.mutateAsync({ id, status });
+    const updated = result?.data;
+    setSelectedProspect((prev) =>
+      prev && prev.id === id ? { ...prev, ...(updated ?? {}), status } : prev,
+    );
   };
 
   const columns = [

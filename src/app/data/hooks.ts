@@ -1898,16 +1898,23 @@ export const useGetAdminSalonOnboarding = (salonId: string, enabled = true) =>
 // CRM HOOKS (notes de suivi sur salons et clients)
 // ============================================================================
 
-export type CrmSubject = { salonId: string } | { userId: string };
+export type CrmSubject = { salonId: string } | { userId: string } | { prospectId: string };
 
 const crmSubjectKey = (subject: CrmSubject) =>
-  "salonId" in subject ? ["salon", subject.salonId] : ["user", subject.userId];
+  "salonId" in subject
+    ? ["salon", subject.salonId]
+    : "userId" in subject
+      ? ["user", subject.userId]
+      : ["prospect", subject.prospectId];
+
+const crmSubjectId = (subject: CrmSubject) =>
+  "salonId" in subject ? subject.salonId : "userId" in subject ? subject.userId : subject.prospectId;
 
 export const useGetCrmNotes = (subject: CrmSubject | null, params?: { limit?: number }) => {
   return useQuery({
     queryKey: [GET_CRM_NOTES, ...(subject ? crmSubjectKey(subject) : []), params],
     queryFn: () => getCrmNotesApi(subject as CrmSubject, params),
-    enabled: !!subject && !!("salonId" in subject ? subject.salonId : subject.userId),
+    enabled: !!subject && !!crmSubjectId(subject),
     staleTime: 1000 * 30,
   });
 };
@@ -1921,8 +1928,11 @@ const useInvalidateCrm = () => {
     if (subject && "salonId" in subject) {
       queryClient.invalidateQueries({ queryKey: [GET_SALON, subject.salonId] });
       queryClient.invalidateQueries({ queryKey: [GET_SALONS] });
-    } else if (subject) {
+    } else if (subject && "userId" in subject) {
       queryClient.invalidateQueries({ queryKey: [GET_USERS] });
+    } else if (subject) {
+      // Une note de contact avance `contactedAt` du prospect.
+      queryClient.invalidateQueries({ queryKey: [GET_PROSPECTS] });
     }
   };
 };
