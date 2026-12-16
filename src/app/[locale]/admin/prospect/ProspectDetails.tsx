@@ -2,10 +2,11 @@
 
 import { getSalonTypeText } from "@/app/[locale]/admin/mes-services/components/serviceForm";
 import { useGetNurtureStatus } from "@/app/data/hooks";
+import { GET_CRM_NOTES } from "@/shared/constantes";
+import { useQueryClient } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { intlLocale } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 import { message } from "antd";
@@ -27,6 +28,7 @@ import {
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { ProspectNotes } from "./ProspectNotes";
 
 /** Statuts d'un prospect, dans l'ordre du suivi commercial. */
 export const PROSPECT_STATUS_VALUES = [
@@ -218,7 +220,7 @@ export function ProspectDetails({
 }: {
   prospect: ProspectDetailsData;
   sourceLabel: (source: string) => string;
-  onStatusChange: (id: string, status: string, notes?: string) => Promise<void> | void;
+  onStatusChange: (id: string, status: string) => Promise<void> | void;
   onTestNurture: (prospect: ProspectDetailsData) => void;
 }) {
   const t = useTranslations("admin.prospects");
@@ -227,8 +229,8 @@ export function ProspectDetails({
   const { data: nurtureStatus } = useGetNurtureStatus();
   const locale = useLocale();
 
+  const queryClient = useQueryClient();
   const [newStatus, setNewStatus] = useState(prospect.status || "NEW");
-  const [notes, setNotes] = useState(prospect.notes || "");
   const [isUpdating, setIsUpdating] = useState(false);
 
   const formatDateTime = (value: string) =>
@@ -246,8 +248,7 @@ export function ProspectDetails({
     `${prospect.firstName?.charAt(0) ?? ""}${prospect.lastName?.charAt(0) ?? ""}`.toUpperCase() ||
     "?";
   const phone = dialablePhone(prospect);
-  const hasChanges =
-    newStatus !== (prospect.status || "NEW") || notes !== (prospect.notes || "");
+  const statusChanged = newStatus !== (prospect.status || "NEW");
 
   const copy = async (value: string) => {
     try {
@@ -261,11 +262,15 @@ export function ProspectDetails({
   const handleSubmit = async () => {
     setIsUpdating(true);
     try {
-      await onStatusChange(prospect.id, newStatus, notes);
+      await onStatusChange(prospect.id, newStatus);
+      // Le serveur consigne le changement dans l'historique des notes.
+      queryClient.invalidateQueries({ queryKey: [GET_CRM_NOTES] });
     } finally {
       setIsUpdating(false);
     }
   };
+  const statusLabel = (status: string) =>
+    isStatus(status) ? td(`statuses.${status}`) : status;
 
   // `nurtureStartedAt` n'est qu'un départ prévu : il est rempli même quand les
   // relances sont désactivées sur le serveur (PROSPECT_NURTURE_ENABLED=false).
@@ -536,26 +541,19 @@ export function ProspectDetails({
               ))}
             </div>
           </div>
-          <div>
-            <Label htmlFor="prospect-notes" className="mb-2 block">
-              {td("notes")}
-            </Label>
-            <Textarea
-              id="prospect-notes"
-              value={notes}
-              onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value)}
-              placeholder={td("notesPlaceholder")}
-              rows={3}
-              className="bg-white"
-            />
+          {statusChanged && (
+            <Button
+              onClick={handleSubmit}
+              disabled={isUpdating}
+              className="w-full bg-[#53745D] hover:bg-[#3d5a46]"
+            >
+              {isUpdating ? td("saving") : td("saveStatus")}
+            </Button>
+          )}
+          <div className="border-t border-slate-200 pt-4">
+            <Label className="mb-2 block">{td("notesTitle")}</Label>
+            <ProspectNotes prospectId={prospect.id} statusLabel={statusLabel} />
           </div>
-          <Button
-            onClick={handleSubmit}
-            disabled={isUpdating || !hasChanges}
-            className="w-full bg-[#53745D] hover:bg-[#3d5a46]"
-          >
-            {isUpdating ? td("saving") : td("save")}
-          </Button>
         </div>
       </Card>
 

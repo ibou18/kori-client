@@ -204,9 +204,6 @@
       "history": "Chronologie",
       "followUp": "Suivi commercial",
       "status": "Statut",
-      "notes": "Notes",
-      "notesPlaceholder": "Ajouter des notes sur ce prospect…",
-      "save": "Enregistrer",
       "saving": "Enregistrement…",
       "actions": {
         "email": "Email",
@@ -244,7 +241,31 @@
         "bounced": "Non distribué",
         "complained": "Signalé spam",
         "at": "Le {date}"
-      }
+      },
+      "saveStatus": "Enregistrer le statut",
+      "statusSaved": "Statut enregistré",
+      "notesTitle": "Notes et échanges",
+      "noteType": "Type",
+      "noteTypes": {
+        "NOTE": "Note",
+        "CALL": "Appel",
+        "EMAIL": "Email",
+        "SMS": "SMS",
+        "MEETING": "Rendez-vous",
+        "STATUS_CHANGE": "Statut"
+      },
+      "notePlaceholder": "Ce qui s'est dit, la prochaine étape…",
+      "addNote": "Ajouter la note",
+      "adding": "Ajout…",
+      "noteAdded": "Note ajoutée",
+      "noteError": "La note n'a pas pu être enregistrée",
+      "noNotes": "Aucune note pour l'instant. Consignez ici vos appels et échanges avec ce prospect.",
+      "statusChange": "Statut : {from} → {to}",
+      "unknownAuthor": "Note reprise de l'ancien champ",
+      "system": "Système",
+      "deleteNote": "Supprimer la note",
+      "confirmDelete": "Supprimer cette note ?",
+      "loading": "Chargement…"
     }
   },
   "nurtureTest": {
