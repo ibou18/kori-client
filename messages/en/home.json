@@ -236,10 +236,6 @@
   },
   "support": {
     "title": "Kori Support",
-    "tabs": {
-      "contact": "Contact us",
-      "help": "Help & tips"
-    },
     "contact": {
       "title": "Contact us",
       "description": "We're here to help. Send us your message.",
@@ -248,17 +244,13 @@
       "emailLabel": "Email",
       "emailPlaceholder": "Your email",
       "subjectLabel": "Subject",
-      "subjectPlaceholder": "Subject (Booking, Service, Payment, Other)",
+      "subjectPlaceholder": "In a few words (optional)",
       "messageLabel": "Message",
       "messagePlaceholder": "Describe what you need or the issue you're having (as much detail as possible).",
       "sending": "Sending...",
       "send": "Send message",
       "success": "Message sent successfully!",
       "error": "Something went wrong"
-    },
-    "help": {
-      "title": "Interactive FAQ",
-      "description": "Quickly find answers to the most frequently asked questions."
     },
     "faq": {
       "howItWorks": {
@@ -313,6 +305,120 @@
     "meta": {
       "title": "Support",
       "description": "Contact the korí team or find answers to your questions about booking, payments and cancellations."
+    },
+    "hero": {
+      "eyebrow": "Help center",
+      "title": "How can we help?",
+      "subtitle": "Find an answer in seconds, or write to the korí team.",
+      "searchPlaceholder": "Search: cancellation, payment, deposit…"
+    },
+    "quick": {
+      "faq": {
+        "title": "Frequently asked questions",
+        "description": "Answers to the most common questions."
+      },
+      "form": {
+        "title": "Write to support",
+        "description": "A simple form, we reply by email."
+      },
+      "email": {
+        "title": "By email",
+        "description": "support@koribeauty.com"
+      }
+    },
+    "faqTitle": "Frequently asked questions",
+    "faqGroups": {
+      "booking": "Booking",
+      "payments": "Payments and security",
+      "pros": "Professionals",
+      "help": "Need help"
+    },
+    "noResults": "No question matches “{query}”. Write to us and we'll get back to you.",
+    "clearSearch": "Clear search",
+    "topicLabel": "Your request is about",
+    "topics": {
+      "booking": "A booking",
+      "payment": "A payment",
+      "salon": "My salon (pro)",
+      "account": "My account",
+      "other": "Something else"
+    },
+    "legal": {
+      "title": "Legal information",
+      "clientTerms": "Client terms",
+      "proTerms": "Professional terms",
+      "privacy": "Privacy policy",
+      "cancellation": "Cancellation policy"
     }
+  },
+  "privacy": {
+    "meta": {
+      "title": "Privacy policy",
+      "description": "How korí collects, uses and protects your personal information."
+    },
+    "title": "Privacy policy",
+    "updated": "Last updated: September 15, 2025",
+    "intro": "This policy explains what information korí collects, what it is used for, who it is shared with and how to exercise your rights.",
+    "tocTitle": "Contents",
+    "sections": {
+      "collecte": {
+        "title": "Information we collect",
+        "text": "We collect information when you sign up for our app, book a service or use our features. This information includes your name, email address, phone number and service preferences."
+      },
+      "utilisation": {
+        "title": "How we use information",
+        "text": "The information we collect is used to:",
+        "items": {
+          "1": "Process your bookings and transactions",
+          "2": "Improve our customer service",
+          "3": "Send notifications about your appointments",
+          "4": "Personalize your experience",
+          "5": "Meet our legal obligations"
+        }
+      },
+      "protection": {
+        "title": "Data protection",
+        "text": "We use a range of security measures to keep your personal information safe. Your data is stored on secure servers with encryption and restricted access."
+      },
+      "partage": {
+        "title": "Sharing information",
+        "text": "We do not sell, trade or transfer your personal information to third parties, except in the following cases:",
+        "items": {
+          "1": "With partner salons, to process your bookings",
+          "2": "With our service providers (payment, notifications)",
+          "3": "When required by law or to protect our rights"
+        }
+      },
+      "cookies": {
+        "title": "Cookies and similar technologies",
+        "text": "Our app uses tracking technologies to improve your experience. You can turn these features off in your device settings."
+      },
+      "droits": {
+        "title": "Your rights",
+        "text": "In accordance with the GDPR and applicable laws, you have the right to:",
+        "items": {
+          "1": "Access your personal data",
+          "2": "Correct or update your information",
+          "3": "Delete your account and your data",
+          "4": "Object to the processing of your data",
+          "5": "Request the portability of your data"
+        }
+      },
+      "conservation": {
+        "title": "Data retention",
+        "text": "We keep your personal information for as long as needed to provide our services and meet our legal obligations. Data from inactive accounts is deleted after 3 years."
+      },
+      "modifications": {
+        "title": "Changes to this policy",
+        "text": "We may update this privacy policy at any time. We will notify you of significant changes by email or in the app."
+      }
+    },
+    "contact": {
+      "title": "A question about your data?",
+      "description": "For any question about this privacy policy, or to exercise your rights, write to us.",
+      "cta": "Write to support"
+    },
+    "acceptance": "By using the korí app, you accept this privacy policy.",
+    "related": "See also"
   }
 }
