@@ -1,9 +1,12 @@
 import { JsonLd } from "@/components/JsonLd";
 import { hreflang, localizedAlternates, localizedPath, ogLocale } from "@/i18n/seo";
+import { cityPath, citySlug } from "@/lib/directory";
+import Link from "next/link";
 import {
   absoluteUrl,
   buildOpenGraph,
   buildTwitter,
+  noIndexRobots,
   siteConfig,
 } from "@/config/site";
 import type { Metadata } from "next";
@@ -22,22 +25,34 @@ const API_BASE_URL =
 
 type DayHours = { open: string; close: string } | null | undefined;
 
+interface PublicOffer {
+  id: string;
+  name: string;
+  description?: string;
+  options?: Array<{ price: number; discountPrice?: number | null }>;
+}
+
 interface PublicSalon {
   id: string;
   name: string;
   description?: string;
+  isActive?: boolean;
   address?: {
     street?: string;
     city?: string;
     postalCode?: string;
     country?: string;
     province?: string;
+    latitude?: number | null;
+    longitude?: number | null;
   };
-  photos?: Array<{ url: string; isMain?: boolean }>;
+  photos?: Array<{ url: string; isMain?: boolean; isActive?: boolean }>;
+  services?: PublicOffer[];
   salonTypes?: string[];
   openingHours?: Record<string, DayHours>;
   rating?: number;
   reviewCount?: number;
+  ratings?: Array<{ rating: number; isVisible?: boolean }>;
 }
 
 /** Type de salon → libellé d'activité (`salon.metadata.activities.<clé>`). */
@@ -65,11 +80,16 @@ const SCHEMA_DAYS: Record<string, string> = {
   sunday: "Sunday",
 };
 
-async function fetchPublicSalon(id: string): Promise<PublicSalon | null> {
+async function fetchPublicSalon(
+  id: string,
+  locale: string,
+): Promise<PublicSalon | null> {
   try {
+    const language = locale === "en" ? "en" : "fr";
     const res = await fetch(
-      `${API_BASE_URL}/salons/${encodeURIComponent(id)}/detail`,
+      `${API_BASE_URL}/salons/${encodeURIComponent(id)}/detail?lang=${language}`,
       {
+        headers: { "X-App-Language": language },
         next: { revalidate: 3600 },
         signal: AbortSignal.timeout(4000),
       }
@@ -80,6 +100,59 @@ async function fetchPublicSalon(id: string): Promise<PublicSalon | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * Même règle que la visibilité dans l'app : actif, au moins une photo,
+ * et pas une liste de prestations explicitement vide.
+ */
+function isIndexableSalon(salon: PublicSalon): boolean {
+  if (salon.isActive === false) return false;
+  const hasPhoto = (salon.photos ?? []).some(
+    (photo) => Boolean(photo.url) && photo.isActive !== false,
+  );
+  if (!hasPhoto) return false;
+  if (
+    Array.isArray(salon.services) &&
+    !salon.services.some((service) => Boolean(service.name))
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function optionPrices(
+  options: PublicOffer["options"],
+): number[] {
+  return (options ?? [])
+    .map((option) =>
+      typeof option.discountPrice === "number" && option.discountPrice > 0
+        ? option.discountPrice
+        : option.price,
+    )
+    .filter((price) => typeof price === "number" && price > 0);
+}
+
+function aggregateRating(salon: PublicSalon): {
+  ratingValue: number;
+  reviewCount: number;
+} | null {
+  if (salon.rating && salon.reviewCount) {
+    return {
+      ratingValue: Number(salon.rating.toFixed(1)),
+      reviewCount: salon.reviewCount,
+    };
+  }
+  const values = (salon.ratings ?? [])
+    .filter((review) => review.isVisible !== false)
+    .map((review) => review.rating)
+    .filter((rating) => typeof rating === "number" && rating > 0);
+  if (!values.length) return null;
+  const average = values.reduce((sum, rating) => sum + rating, 0) / values.length;
+  return {
+    ratingValue: Number(average.toFixed(1)),
+    reviewCount: values.length,
+  };
 }
 
 const truncate = (text: string, max: number) =>
@@ -113,7 +186,7 @@ function describeSalon(salon: PublicSalon, t: SalonTranslate) {
 }
 
 function getMainPhoto(salon: PublicSalon) {
-  const photos = (salon.photos ?? []).filter((p) => p.url);
+  const photos = (salon.photos ?? []).filter((p) => p.url && p.isActive !== false);
   return (photos.find((p) => p.isMain) ?? photos[0])?.url;
 }
 
@@ -125,14 +198,15 @@ export async function generateMetadata({
   params: Params;
 }): Promise<Metadata> {
   const { id, locale } = await params;
-  const salon = await fetchPublicSalon(id);
+  const salon = await fetchPublicSalon(id, locale);
   const t = await getTranslations({ locale, namespace: "salon" });
   const alternates = localizedAlternates(locale, `/salon/${id}`);
 
-  if (!salon) {
+  if (!salon || !isIndexableSalon(salon)) {
     return {
-      title: t("metadata.fallbackTitle"),
+      title: salon ? describeSalon(salon, t).title : t("metadata.fallbackTitle"),
       alternates,
+      robots: noIndexRobots,
     };
   }
 
@@ -162,12 +236,37 @@ export default async function SalonLayout({
   params: Params;
 }) {
   const { id, locale } = await params;
-  const salon = await fetchPublicSalon(id);
+  const salon = await fetchPublicSalon(id, locale);
 
-  if (!salon) return children;
+  if (!salon || !isIndexableSalon(salon)) return children;
 
   const t = await getTranslations({ locale, namespace: "salon" });
   const { description } = describeSalon(salon, t);
+  const rating = aggregateRating(salon);
+  const pageUrl = absoluteUrl(localizedPath(locale, `/salon/${id}`));
+  const offers = (salon.services ?? [])
+    .filter((service) => service.name && optionPrices(service.options).length > 0)
+    .slice(0, 24)
+    .map((service, index) => {
+      const servicePrices = optionPrices(service.options);
+      return {
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Offer",
+          url: absoluteUrl(localizedPath(locale, `/service/${id}/${service.id}`)),
+          priceCurrency: "CAD",
+          price: Math.min(...servicePrices),
+          itemOffered: {
+            "@type": "Service",
+            name: service.name,
+            ...(service.description ? { description: service.description } : {}),
+          },
+        },
+      };
+    });
+  const latitude = salon.address?.latitude;
+  const longitude = salon.address?.longitude;
   const isHairSalon = salon.salonTypes?.some((t) =>
     ["HAIRDRESSER", "BARBER"].includes(t)
   );
@@ -179,7 +278,9 @@ export default async function SalonLayout({
       opens: hours!.open,
       closes: hours!.close,
     }));
-  const images = (salon.photos ?? []).map((p) => p.url).filter(Boolean);
+  const images = (salon.photos ?? [])
+    .filter((photo) => photo.url && photo.isActive !== false)
+    .map((photo) => photo.url);
 
   const structuredData: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -188,7 +289,7 @@ export default async function SalonLayout({
     "@id": absoluteUrl(`/fr/salon/${id}#salon`),
     name: salon.name,
     description,
-    url: absoluteUrl(localizedPath(locale, `/salon/${id}`)),
+    url: pageUrl,
     inLanguage: hreflang(locale),
     ...(images.length ? { image: images.slice(0, 5) } : {}),
     ...(salon.address
@@ -205,25 +306,80 @@ export default async function SalonLayout({
         }
       : {}),
     ...(openingHours.length ? { openingHoursSpecification: openingHours } : {}),
-    ...(salon.rating && salon.reviewCount
+    ...(typeof latitude === "number" &&
+    typeof longitude === "number" &&
+    Number.isFinite(latitude) &&
+    Number.isFinite(longitude)
       ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: Number(salon.rating.toFixed(1)),
-            reviewCount: salon.reviewCount,
+          geo: {
+            "@type": "GeoCoordinates",
+            latitude,
+            longitude,
           },
         }
       : {}),
+    ...(rating
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: rating.ratingValue,
+            reviewCount: rating.reviewCount,
+          },
+        }
+      : {}),
+    ...(offers.length
+      ? { hasOfferCatalog: { "@type": "OfferCatalog", name: salon.name, itemListElement: offers } }
+      : {}),
     potentialAction: {
       "@type": "ReserveAction",
-      target: absoluteUrl(localizedPath(locale, `/salon/${id}`)),
+      target: pageUrl,
     },
     isPartOf: { "@id": `${siteConfig.url}/#website` },
   };
 
+  const cityName = salon.address?.city?.trim() ?? "";
+  const cityHref = cityName ? cityPath(locale, citySlug(cityName)) : "";
+  const crumbs = [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: t("metadata.breadcrumbHome"),
+      item: absoluteUrl(localizedPath(locale)),
+    },
+    ...(cityHref
+      ? [
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: cityName,
+            item: absoluteUrl(cityHref),
+          },
+        ]
+      : []),
+    {
+      "@type": "ListItem",
+      position: cityHref ? 3 : 2,
+      name: salon.name,
+      item: pageUrl,
+    },
+  ];
+
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs,
+  };
+
   return (
     <>
-      <JsonLd data={structuredData} />
+      <JsonLd data={[structuredData, breadcrumb]} />
+      {cityHref && (
+        <p className="mb-4 text-sm">
+          <Link href={cityHref} className="text-gray-600 underline decoration-gray-300 underline-offset-4 hover:text-gray-900">
+            {t("metadata.salonsInCity", { city: cityName })}
+          </Link>
+        </p>
+      )}
       {children}
     </>
   );

@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "cityTitle": "Beauty salons in {city}",
+    "cityDescription": "Book hair, braids, a barber or a manicure in {city} with korí. Photos, reviews and instant confirmation.",
+    "tradeTitle": "{trade} in {city}",
+    "tradeDescription": "Book {trade} in {city} on korí. Availability, prices and reviews are on the salon page.",
+    "fallbackTitle": "Beauty salons"
+  },
+  "trades": {
+    "braids": "Braids",
+    "barber": "Barber",
+    "nails": "Manicure",
+    "lashes": "Lashes and brows",
+    "makeup": "Makeup"
+  },
+  "tradeLower": {
+    "braids": "braids",
+    "barber": "a barber",
+    "nails": "a manicure",
+    "lashes": "lashes",
+    "makeup": "makeup"
+  },
+  "intro": {
+    "city": "Hair, braids, barbers and nails: salons in {city} that take bookings on korí. Pick a service and a time, and the confirmation is instant.",
+    "braids": "Box braids, knotless, cornrows: braiders in {city} listed on korí. Pick the service and the time without sending a message.",
+    "barber": "Cuts, beards and shaves from barbers in {city} with an open calendar on korí. A reminder goes out before the appointment.",
+    "nails": "Manicures, pedicures and nail art in {city}. Duration, price and photos are on the salon page before you book.",
+    "lashes": "Lash extensions in {city}, booked online. The time you pick is confirmed right away.",
+    "makeup": "Makeup in {city}, for an appointment or an occasion. korí pros list their services and their open times."
+  },
+  "faq": {
+    "city": {
+      "book": {
+        "question": "How do I book a salon in {city}?",
+        "answer": "Open the salon page, choose a service and an open time. Confirmation is instant, and a reminder is sent before the appointment."
+      },
+      "price": {
+        "question": "Are prices shown before I pay?",
+        "answer": "Yes. The service price and the booking fee are shown before you confirm. Some salons also ask for a deposit, deducted from the total on the day."
+      },
+      "cancel": {
+        "question": "Can I cancel an appointment in {city}?",
+        "answer": "Yes, from your account, under the cancellation policy shown before payment."
+      }
+    },
+    "trade": {
+      "book": {
+        "question": "How do I book {trade} in {city}?",
+        "answer": "Pick a salon from the list, then a service and an open time. You get a confirmation without having to call."
+      },
+      "price": {
+        "question": "Where can I see the price in {city}?",
+        "answer": "Each salon page shows the service price and what is charged online. Nothing is charged until you confirm."
+      },
+      "cancel": {
+        "question": "Is the appointment confirmed right away?",
+        "answer": "Yes. Once you pick a time, the booking is confirmed and a reminder is sent before the appointment in {city}."
+      }
+    }
+  },
+  "ui": {
+    "home": "Home",
+    "count": "{count} salons",
+    "otherTrades": "Other services in {city}",
+    "otherCities": "Other cities",
+    "reviews": "{count} reviews",
+    "newSalon": "New on korí",
+    "citiesHeading": "Book by city",
+    "questions": "Common questions"
+  }
+}

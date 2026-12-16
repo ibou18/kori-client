@@ -18,7 +18,11 @@ import { Testimonials } from "./landing/Testimonials";
  * Landing page korí : réservation côté clients, inscription gratuite côté pros.
  * Les marges négatives annulent le padding du <main> de la Navbar pour un rendu pleine largeur.
  */
-export default function HomePageClient(): JSX.Element {
+export default function HomePageClient({
+  cities = [],
+}: {
+  cities?: { slug: string; name: string }[];
+}): JSX.Element {
   const { data: session } = useSession();
   const router = useRouter();
 
@@ -38,7 +42,7 @@ export default function HomePageClient(): JSX.Element {
       <Testimonials />
       <Faq />
       <FinalCta />
-      <LandingFooter />
+      <LandingFooter cities={cities} />
     </div>
   );
 }

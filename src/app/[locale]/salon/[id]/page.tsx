@@ -1,6 +1,7 @@
 "use client";
 
 import { getSalonApi, getSalonReviewsApi, getSalonServicesApi } from "@/app/data/services";
+import { shouldAttemptAppDeepLink } from "@/utils/appDeepLink";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -68,13 +69,12 @@ export default function SalonSharePage() {
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  // Tenter d'ouvrir l'app mobile au chargement (hors aperçu). Si elle ne
-  // s'ouvre pas, la page web reste affichée : pas de redirection vers le store.
+  // Tenter d'ouvrir l'app mobile au chargement (hors aperçu et hors robots).
+  // Si elle ne s'ouvre pas, la page web reste affichée : pas de redirection vers le store.
   useEffect(() => {
     if (!salonId) return;
     if (new URLSearchParams(window.location.search).get("preview") === "1") return;
-    const isMobile = /iPad|iPhone|iPod|Android/.test(navigator.userAgent);
-    if (!isMobile) return;
+    if (!shouldAttemptAppDeepLink(navigator.userAgent)) return;
     window.location.href = `kori://salon/salon-detail?id=${salonId}`;
   }, [salonId]);
 
