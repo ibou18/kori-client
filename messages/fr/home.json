@@ -236,10 +236,6 @@
   },
   "support": {
     "title": "Support Kori",
-    "tabs": {
-      "contact": "Nous contacter",
-      "help": "Aide & Astuces"
-    },
     "contact": {
       "title": "Contactez-nous",
       "description": "Nous sommes là pour vous aider. Envoyez-nous votre message.",
@@ -248,17 +244,13 @@
       "emailLabel": "Email",
       "emailPlaceholder": "Votre email",
       "subjectLabel": "Sujet",
-      "subjectPlaceholder": "Sujet (Réservation, Prestation, Paiement, Autre)",
+      "subjectPlaceholder": "En quelques mots (facultatif)",
       "messageLabel": "Message",
       "messagePlaceholder": "Décrivez votre besoin ou votre problème (le plus de détails possible).",
       "sending": "Envoi en cours...",
       "send": "Envoyer le message",
       "success": "Message envoyé avec succès!",
       "error": "Une erreur est survenue"
-    },
-    "help": {
-      "title": "FAQ interactive",
-      "description": "Trouvez rapidement des réponses aux questions les plus fréquentes."
     },
     "faq": {
       "howItWorks": {
@@ -313,6 +305,120 @@
     "meta": {
       "title": "Support",
       "description": "Contactez l'équipe korí ou trouvez la réponse à vos questions sur la réservation, les paiements et les annulations."
+    },
+    "hero": {
+      "eyebrow": "Centre d'aide",
+      "title": "Comment pouvons-nous vous aider ?",
+      "subtitle": "Trouvez une réponse en quelques secondes, ou écrivez à l'équipe korí.",
+      "searchPlaceholder": "Rechercher : annulation, paiement, acompte…"
+    },
+    "quick": {
+      "faq": {
+        "title": "Questions fréquentes",
+        "description": "Les réponses aux questions les plus courantes."
+      },
+      "form": {
+        "title": "Écrire au support",
+        "description": "Un formulaire simple, on vous répond par e-mail."
+      },
+      "email": {
+        "title": "Par e-mail",
+        "description": "support@koribeauty.com"
+      }
+    },
+    "faqTitle": "Questions fréquentes",
+    "faqGroups": {
+      "booking": "Réserver",
+      "payments": "Paiements et sécurité",
+      "pros": "Professionnels",
+      "help": "Besoin d'aide"
+    },
+    "noResults": "Aucune question ne correspond à « {query} ». Écrivez-nous, on vous répond.",
+    "clearSearch": "Effacer la recherche",
+    "topicLabel": "Votre demande concerne",
+    "topics": {
+      "booking": "Une réservation",
+      "payment": "Un paiement",
+      "salon": "Mon salon (pro)",
+      "account": "Mon compte",
+      "other": "Autre chose"
+    },
+    "legal": {
+      "title": "Informations légales",
+      "clientTerms": "Conditions clients",
+      "proTerms": "Conditions professionnels",
+      "privacy": "Politique de confidentialité",
+      "cancellation": "Politique d'annulation"
     }
+  },
+  "privacy": {
+    "meta": {
+      "title": "Politique de confidentialité",
+      "description": "Comment korí collecte, utilise et protège vos renseignements personnels."
+    },
+    "title": "Politique de confidentialité",
+    "updated": "Dernière mise à jour : 15 septembre 2025",
+    "intro": "Cette politique explique quelles informations korí collecte, à quoi elles servent, avec qui elles sont partagées et comment exercer vos droits.",
+    "tocTitle": "Sommaire",
+    "sections": {
+      "collecte": {
+        "title": "Collecte des informations",
+        "text": "Nous collectons des informations lorsque vous vous inscrivez sur notre application, réservez un service, ou interagissez avec nos fonctionnalités. Les informations collectées incluent votre nom, adresse e-mail, numéro de téléphone, et préférences de services."
+      },
+      "utilisation": {
+        "title": "Utilisation des informations",
+        "text": "Les informations que nous collectons sont utilisées pour :",
+        "items": {
+          "1": "Traiter vos réservations et transactions",
+          "2": "Améliorer notre service client",
+          "3": "Envoyer des notifications relatives à vos rendez-vous",
+          "4": "Personnaliser votre expérience utilisateur",
+          "5": "Respecter nos obligations légales"
+        }
+      },
+      "protection": {
+        "title": "Protection des données",
+        "text": "Nous mettons en œuvre une variété de mesures de sécurité pour protéger la sécurité de vos informations personnelles. Vos données sont stockées sur des serveurs sécurisés avec chiffrement et accès restreint."
+      },
+      "partage": {
+        "title": "Partage des informations",
+        "text": "Nous ne vendons, n'échangeons, ni ne transférons vos informations personnelles à des tiers, sauf dans les cas suivants :",
+        "items": {
+          "1": "Avec les salons partenaires pour le traitement de vos réservations",
+          "2": "Avec nos prestataires de services (paiement, notifications)",
+          "3": "En cas d'obligation légale ou de protection de nos droits"
+        }
+      },
+      "cookies": {
+        "title": "Cookies et technologies similaires",
+        "text": "Notre application utilise des technologies de suivi pour améliorer votre expérience. Vous pouvez désactiver ces fonctionnalités dans les paramètres de votre appareil."
+      },
+      "droits": {
+        "title": "Vos droits",
+        "text": "Conformément au RGPD et aux lois applicables, vous avez le droit de :",
+        "items": {
+          "1": "Accéder à vos données personnelles",
+          "2": "Rectifier ou mettre à jour vos informations",
+          "3": "Supprimer votre compte et vos données",
+          "4": "Vous opposer au traitement de vos données",
+          "5": "Demander la portabilité de vos données"
+        }
+      },
+      "conservation": {
+        "title": "Conservation des données",
+        "text": "Nous conservons vos informations personnelles aussi longtemps que nécessaire pour vous fournir nos services et respecter nos obligations légales. Les données de compte inactives sont supprimées après 3 ans."
+      },
+      "modifications": {
+        "title": "Modifications de cette politique",
+        "text": "Nous nous réservons le droit de mettre à jour cette politique de confidentialité à tout moment. Les modifications importantes vous seront notifiées par e-mail ou via l'application."
+      }
+    },
+    "contact": {
+      "title": "Une question sur vos données ?",
+      "description": "Pour toute question concernant cette politique de confidentialité ou pour exercer vos droits, écrivez-nous.",
+      "cta": "Écrire au support"
+    },
+    "acceptance": "En utilisant l'application korí, vous acceptez cette politique de confidentialité.",
+    "related": "Voir aussi"
   }
 }
