@@ -204,9 +204,6 @@
       "history": "Timeline",
       "followUp": "Sales tracking",
       "status": "Status",
-      "notes": "Notes",
-      "notesPlaceholder": "Add notes about this prospect…",
-      "save": "Save",
       "saving": "Saving…",
       "actions": {
         "email": "Email",
@@ -244,7 +241,31 @@
         "bounced": "Bounced",
         "complained": "Marked as spam",
         "at": "On {date}"
-      }
+      },
+      "saveStatus": "Save status",
+      "statusSaved": "Status saved",
+      "notesTitle": "Notes and exchanges",
+      "noteType": "Type",
+      "noteTypes": {
+        "NOTE": "Note",
+        "CALL": "Call",
+        "EMAIL": "Email",
+        "SMS": "SMS",
+        "MEETING": "Meeting",
+        "STATUS_CHANGE": "Status"
+      },
+      "notePlaceholder": "What was said, the next step…",
+      "addNote": "Add note",
+      "adding": "Adding…",
+      "noteAdded": "Note added",
+      "noteError": "The note could not be saved",
+      "noNotes": "No notes yet. Log your calls and exchanges with this prospect here.",
+      "statusChange": "Status: {from} → {to}",
+      "unknownAuthor": "Note carried over from the old field",
+      "system": "System",
+      "deleteNote": "Delete note",
+      "confirmDelete": "Delete this note?",
+      "loading": "Loading…"
     }
   },
   "nurtureTest": {
