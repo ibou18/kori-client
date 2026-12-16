@@ -7,6 +7,12 @@
     "discover": "Discover the services offered by {name}.",
     "discoverInCity": "Discover the services offered by {name} in {city}.",
     "bookOnline": "Book online with korí: instant confirmation and a reminder before your appointment.",
+    "breadcrumbHome": "Home",
+    "salonsInCity": "All salons in {city}",
+    "serviceTitle": "{service} · {salon}",
+    "serviceDescription": "Book {service} at {salon} online with korí. Instant confirmation.",
+    "serviceFallbackTitle": "Service",
+    "serviceFallbackDescription": "Book this service online with korí.",
     "activities": {
       "HAIRDRESSER": "Hair salon",
       "BARBER": "Barber",

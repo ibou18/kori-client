@@ -24,21 +24,7 @@ import { Lightbulb, MessageCircle, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-/** Questions de l'onglet « Aide », clés de `home.support.faq`. */
-const FAQ_KEYS = [
-  "howItWorks",
-  "howToBook",
-  "offerServices",
-  "payments",
-  "cancel",
-  "security",
-  "manageBookings",
-  "rate",
-  "serviceTypes",
-  "contactProvider",
-  "problem",
-  "fees",
-] as const;
+import { SUPPORT_FAQ_KEYS } from "./faqKeys";
 
 /**
  * Page de support korí – permet d'envoyer un message au support et de consulter des astuces.
@@ -97,7 +83,7 @@ export default function Support(): JSX.Element {
     });
   };
 
-  const faqs = FAQ_KEYS.map((key) => ({
+  const faqs = SUPPORT_FAQ_KEYS.map((key) => ({
     question: t(`faq.${key}.question`),
     answer: t(`faq.${key}.answer`),
   }));

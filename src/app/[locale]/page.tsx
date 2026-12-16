@@ -1,4 +1,5 @@
 import HomePageClient from "@/app/components/HomePageClient";
+import { fetchDirectoryIndex } from "@/lib/directory";
 import { LANDING_FAQ_KEYS } from "@/app/components/landing/faqData";
 import { JsonLd } from "@/components/JsonLd";
 import {
@@ -45,6 +46,13 @@ const buildStructuredData = (
     logo: absoluteUrl("/icon.png"),
     email: siteConfig.email,
     areaServed: { "@type": "Country", name: "Canada" },
+    contactPoint: {
+      "@type": "ContactPoint",
+      email: siteConfig.email,
+      contactType: "customer support",
+      availableLanguage: ["French", "English"],
+      areaServed: "CA",
+    },
     sameAs: [siteConfig.appStoreUrl, siteConfig.googlePlayUrl],
   },
   {
@@ -87,11 +95,14 @@ export default async function HomePage() {
     answer: t(`faq.items.${key}.answer`),
   }));
   const structuredData = buildStructuredData(locale, t("metadata.description"), faqs);
+  const cities = (await fetchDirectoryIndex(locale))
+    .filter((city) => city.indexable)
+    .map(({ slug, name }) => ({ slug, name }));
 
   return (
     <>
       <JsonLd data={structuredData} />
-      <HomePageClient />
+      <HomePageClient cities={cities} />
     </>
   );
 }

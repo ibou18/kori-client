@@ -2,6 +2,7 @@ import type admin from "../../messages/fr/admin.json";
 import type auth from "../../messages/fr/auth.json";
 import type booking from "../../messages/fr/booking.json";
 import type common from "../../messages/fr/common.json";
+import type directory from "../../messages/fr/directory.json";
 import type home from "../../messages/fr/home.json";
 import type invite from "../../messages/fr/invite.json";
 import type pro from "../../messages/fr/pro.json";
@@ -16,6 +17,7 @@ import type { Locale } from "./config";
 /** Un namespace = un fichier messages/<langue>/<namespace>.json. */
 export const NAMESPACES = [
   "common",
+  "directory",
   "home",
   "salon",
   "booking",
@@ -34,6 +36,7 @@ export type Namespace = (typeof NAMESPACES)[number];
 /** Forme des messages, tirée du français (langue source). */
 export type Messages = {
   common: typeof common;
+  directory: typeof directory;
   home: typeof home;
   salon: typeof salon;
   booking: typeof booking;

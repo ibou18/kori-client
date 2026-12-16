@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 /**
  * Configuration du site public (SEO, partage social, données structurées).
  * L'URL canonique vise toujours le domaine de production, y compris sur les
@@ -63,6 +65,55 @@ export const buildOpenGraph = ({ images, locale, ...rest }: OpenGraphInput) => (
   images: images ?? [defaultOgImage],
   ...rest,
 });
+
+/**
+ * `robots` du layout racine autorise l'indexation, y compris pour Googlebot.
+ * Une page qui ne doit pas être indexée doit remplacer l'objet entier :
+ * un simple `{ index: false }` laisserait `googleBot.index` à true.
+ */
+export const noIndexRobots: NonNullable<Metadata["robots"]> = {
+  index: false,
+  follow: false,
+  googleBot: { index: false, follow: false },
+};
+
+/** Pages qu'on veut explicitement dans l'index (textes légaux, sous un layout noindex). */
+export const indexRobots: NonNullable<Metadata["robots"]> = {
+  index: true,
+  follow: true,
+  googleBot: {
+    index: true,
+    follow: true,
+    "max-image-preview": "large",
+    "max-snippet": -1,
+  },
+};
+
+/**
+ * Métadonnées d'une page légale. Les textes ne sont publiés qu'en français :
+ * la canonique reste /fr/…. `path` est le chemin sans préfixe de langue.
+ */
+export function legalPageMetadata(
+  title: string,
+  path: string,
+  description: string,
+  index = true,
+): Metadata {
+  const canonical = `/fr${path}`;
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    robots: index ? indexRobots : noIndexRobots,
+    openGraph: buildOpenGraph({
+      title: `${title} | korí`,
+      description,
+      url: absoluteUrl(canonical),
+      locale: "fr_CA",
+    }),
+    twitter: buildTwitter({ title: `${title} | korí`, description }),
+  };
+}
 
 /** Carte Twitter / X correspondante. */
 export const buildTwitter = ({

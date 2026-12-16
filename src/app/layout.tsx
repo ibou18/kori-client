@@ -14,7 +14,7 @@ import Providers from "./components/Providers";
 import { LocaleProvider } from "@/lib/LocaleProvider";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
-import { ogLocale } from "@/i18n/seo";
+import { hreflang, ogLocale } from "@/i18n/seo";
 
 import TanstackWrapperProvider from "@/lib/TanstackWrapperProvider";
 import "./globals.css";
@@ -90,7 +90,7 @@ export default async function RootLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale}>
+    <html lang={hreflang(locale)}>
       <NextIntlClientProvider messages={messages} locale={locale}>
         <LocaleProvider initialLocale={locale}>
           <body

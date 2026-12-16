@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "cityTitle": "Salons de beauté à {city}",
+    "cityDescription": "Réservez coiffure, tresses, barbier et manucure à {city} avec korí. Photos, avis et confirmation immédiate.",
+    "tradeTitle": "{trade} à {city}",
+    "tradeDescription": "Réservez {trade} à {city} sur korí. Les disponibilités, les prix et les avis sont sur la fiche du salon.",
+    "fallbackTitle": "Salons de beauté"
+  },
+  "trades": {
+    "braids": "Tresses",
+    "barber": "Barbier",
+    "nails": "Manucure",
+    "lashes": "Cils et sourcils",
+    "makeup": "Maquillage"
+  },
+  "tradeLower": {
+    "braids": "des tresses",
+    "barber": "un barbier",
+    "nails": "une manucure",
+    "lashes": "des cils",
+    "makeup": "du maquillage"
+  },
+  "intro": {
+    "city": "Coiffure, tresses, barbier, manucure : les salons à {city} qui prennent leurs rendez-vous sur korí. Choisissez une prestation et un créneau, la confirmation arrive tout de suite.",
+    "braids": "Box braids, knotless, nattes : les pros des tresses à {city} publiés sur korí. Vous choisissez la prestation et l'heure, sans passer par un message.",
+    "barber": "Coupe, barbe, rasage : les barbiers à {city} dont l'agenda est ouvert sur korí. Le rappel part avant le rendez-vous.",
+    "nails": "Manucure, pédicure et nail art à {city}. La durée, le prix et les photos sont sur la fiche, avant de réserver.",
+    "lashes": "Extensions de cils à {city}, à réserver en ligne. Le créneau choisi est confirmé tout de suite.",
+    "makeup": "Maquillage à {city}, pour un rendez-vous ou une occasion. Les pros korí affichent leurs prestations et leurs disponibilités."
+  },
+  "faq": {
+    "city": {
+      "book": {
+        "question": "Comment réserver un salon à {city} ?",
+        "answer": "Ouvrez la fiche du salon, choisissez la prestation et un créneau libre. La confirmation est immédiate, et un rappel est envoyé avant le rendez-vous."
+      },
+      "price": {
+        "question": "Les prix sont-ils indiqués avant de payer ?",
+        "answer": "Oui. Le prix de la prestation et les frais de réservation sont affichés avant la confirmation. Certains salons demandent aussi un acompte, déduit du montant le jour du rendez-vous."
+      },
+      "cancel": {
+        "question": "Puis-je annuler un rendez-vous à {city} ?",
+        "answer": "Oui, depuis votre compte, selon la politique d'annulation affichée avant le paiement."
+      }
+    },
+    "trade": {
+      "book": {
+        "question": "Comment réserver {trade} à {city} ?",
+        "answer": "Choisissez un salon dans la liste, puis la prestation et un horaire libre. Vous recevez la confirmation sans avoir à appeler."
+      },
+      "price": {
+        "question": "Où voir le prix à {city} ?",
+        "answer": "Chaque fiche indique le prix de la prestation et ce qui est réglé en ligne. Rien n'est débité tant que vous n'avez pas confirmé."
+      },
+      "cancel": {
+        "question": "Le rendez-vous est-il confirmé tout de suite ?",
+        "answer": "Oui. Une fois le créneau choisi, la réservation est confirmée et un rappel est envoyé avant le rendez-vous à {city}."
+      }
+    }
+  },
+  "ui": {
+    "home": "Accueil",
+    "count": "{count} salons",
+    "otherTrades": "Autres prestations à {city}",
+    "otherCities": "Autres villes",
+    "reviews": "{count} avis",
+    "newSalon": "Nouveau sur korí",
+    "citiesHeading": "Réserver par ville",
+    "questions": "Questions fréquentes"
+  }
+}
