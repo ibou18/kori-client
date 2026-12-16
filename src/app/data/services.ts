@@ -493,7 +493,7 @@ export const getAdminSalonOnboardingApi = async (
 // CRM (notes de suivi sur salons et clients) — admin / support
 // ============================================================================
 
-export type CrmSubjectParams = { salonId: string } | { userId: string };
+export type CrmSubjectParams = { salonId: string } | { userId: string } | { prospectId: string };
 
 export const getCrmNotesApi = async (
   subject: CrmSubjectParams,
@@ -513,6 +513,7 @@ export const getCrmNotesApi = async (
 export const createCrmNoteApi = async (data: {
   salonId?: string;
   userId?: string;
+  prospectId?: string;
   type?: string;
   content: string;
   status?: string | null;
