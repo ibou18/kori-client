@@ -337,6 +337,40 @@ export const getProspectsToContactApi = async (params?: { limit?: number; offset
 
 export type NurtureStep = "J0" | "J1" | "J3" | "J7";
 
+/** Résultat de l'ajout d'un prospect à la main (POST /prospects/manual). */
+export interface ManualProspectResult {
+  prospect: { id: string; firstName: string; lastName?: string | null; email: string };
+  outcome: "created" | "merged" | "converted";
+  nurtureStarted: boolean;
+  nurtureBlockedReason: "UNSUBSCRIBED" | "CONVERTED" | "ALREADY_STARTED" | "INACTIVE_STATUS" | null;
+  /** Premier courriel (J0) : envoyé, échoué, ou pas d'envoi. */
+  email: "sent" | "failed" | "none";
+}
+
+/**
+ * Ajout d'un prospect à la main (salon visité). `sendNow` : envoie tout de suite
+ * le premier courriel de relance, puis la séquence continue.
+ */
+export const createManualProspectApi = async (params: {
+  firstName: string;
+  lastName?: string;
+  businessName?: string;
+  email: string;
+  phone?: string;
+  indicatif?: string;
+  city?: string;
+  language?: string;
+  note?: string;
+  sendNow: boolean;
+}): Promise<ManualProspectResult> => {
+  try {
+    const response = await requestWrapper.post("/prospects/manual", params);
+    return response.data?.data;
+  } catch (error) {
+    return handleError(error, "Erreur lors de l'ajout du prospect");
+  }
+};
+
 /** Envoi de test d'une étape de relance (aucune écriture dans l'historique). */
 export const sendNurtureTestApi = async (params: {
   step: NurtureStep;

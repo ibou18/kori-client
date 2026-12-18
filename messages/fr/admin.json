@@ -167,7 +167,8 @@
     "sources": {
       "landing_page": "Formulaire rapide",
       "inscription_web": "Inscription (étape 1)",
-      "meta_lead_form": "Formulaire Meta"
+      "meta_lead_form": "Formulaire Meta",
+      "ajout_manuel": "Ajout manuel"
     },
     "nurtureTitle": "Relances automatiques",
     "toContactSince": "À contacter depuis le {date} : {reason}",
@@ -297,5 +298,45 @@
     "sentSms": "SMS envoyé au {phone}",
     "openLink": "Ouvrir le lien d'inscription",
     "history": "Envois de cette session"
+  },
+  "manualProspect": {
+    "button": "Ajouter un prospect",
+    "title": "Ajouter un prospect",
+    "description": "Salon visité ou rencontré : ses coordonnées et, si tu le veux, le premier courriel de relance envoyé tout de suite.",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "businessName": "Commerce",
+    "city": "Ville",
+    "email": "Courriel",
+    "emailInvalid": "Adresse courriel invalide",
+    "phone": "Téléphone",
+    "language": "Langue des courriels",
+    "languages": {
+      "fr": "Français",
+      "en": "Anglais"
+    },
+    "note": "Note de visite",
+    "notePlaceholder": "Ce qui s'est dit, à rappeler quand…",
+    "sendNow": "Envoyer le premier courriel maintenant",
+    "sendNowHint": "Le même courriel qu'un prospect Meta (lien d'inscription pré-rempli), puis les relances J1, J3 et J7.",
+    "cancel": "Annuler",
+    "submit": "Ajouter",
+    "submitAndSend": "Ajouter et envoyer",
+    "saving": "Enregistrement…",
+    "close": "Fermer",
+    "addAnother": "Ajouter un autre prospect",
+    "result": {
+      "created": "Prospect ajouté : {name}.",
+      "merged": "Fiche complétée : {name} était déjà dans les prospects.",
+      "emailSent": "Le premier courriel est parti à {email}.",
+      "emailFailed": "Le premier courriel n'a pas pu partir : il sera retenté automatiquement.",
+      "noEmail": "Aucun courriel envoyé.",
+      "blocked": {
+        "UNSUBSCRIBED": "Aucun courriel : cette personne s'est désabonnée des relances.",
+        "CONVERTED": "Aucun courriel : cette personne a déjà créé son salon.",
+        "ALREADY_STARTED": "Aucun courriel : ses relances sont déjà en cours.",
+        "INACTIVE_STATUS": "Aucun courriel : son statut ne permet plus les relances."
+      }
+    }
   }
 }

@@ -17,10 +17,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import dayjs from "dayjs";
-import { FileUp, FlaskConical } from "lucide-react";
+import { FileUp, FlaskConical, UserPlus } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { ManualProspectDialog } from "./ManualProspectDialog";
 import { MetaImportDialog } from "./MetaImportDialog";
 import { NurtureTestDialog } from "./NurtureTestDialog";
 import { ProspectDetails } from "./ProspectDetails";
@@ -43,6 +44,9 @@ interface Prospect {
   lastName: string;
   phone: string;
   indicatif: string;
+  /** Ajout manuel (salon visité). */
+  businessName?: string | null;
+  city?: string | null;
   services: string[];
   source: string;
   status: string;
@@ -79,7 +83,7 @@ interface Prospect {
 /** Filtre spécial : prospects remontés par les relances (kori-server docs/PROSPECTS_META.md). */
 const TO_CONTACT_FILTER = "TO_CONTACT";
 
-const KNOWN_SOURCES = ["landing_page", "inscription_web", "meta_lead_form"] as const;
+const KNOWN_SOURCES = ["landing_page", "inscription_web", "meta_lead_form", "ajout_manuel"] as const;
 type KnownSource = (typeof KNOWN_SOURCES)[number];
 const isKnownSource = (source: string): source is KnownSource =>
   (KNOWN_SOURCES as readonly string[]).includes(source);
@@ -111,6 +115,7 @@ export default function ProspectPage() {
   const [selectedProspect, setSelectedProspect] = useState<Prospect | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isImportOpen, setIsImportOpen] = useState(false);
+  const [isManualOpen, setIsManualOpen] = useState(false);
   const [sourceFilter, setSourceFilter] = useState<string>("all");
 
   const isToContact = statusFilter === TO_CONTACT_FILTER;
@@ -160,6 +165,11 @@ export default function ProspectPage() {
             {prospect.firstName} {prospect.lastName}
           </div>
           <div className="text-sm text-gray-600">{prospect.email}</div>
+          {(prospect.businessName || prospect.city) && (
+            <div className="text-xs text-gray-500">
+              {[prospect.businessName, prospect.city].filter(Boolean).join(" · ")}
+            </div>
+          )}
         </div>
       ),
     },
@@ -266,7 +276,7 @@ export default function ProspectPage() {
         data={filteredData}
         isLoading={isToContact ? isLoadingToContact : isLoading}
         columns={columns}
-        searchKeys={["firstName", "lastName", "email", "phone"]}
+        searchKeys={["firstName", "lastName", "email", "phone", "businessName", "city"]}
         itemsPerPage={20}
         pageSizeOptions={[10, 20, 50, 100]}
         pageSizeStorageKey="kori.admin.prospects.pageSize"
@@ -276,6 +286,10 @@ export default function ProspectPage() {
         filterKey={`${statusFilter}-${sourceFilter}`}
         headerActions={
           <div className="flex flex-wrap gap-2">
+            <Button onClick={() => setIsManualOpen(true)}>
+              <UserPlus className="mr-2 h-4 w-4" />
+              {t("manualProspect.button")}
+            </Button>
             <Button
               variant="outline"
               onClick={() => setNurtureTest({ open: true, prospect: null })}
@@ -291,6 +305,7 @@ export default function ProspectPage() {
         }
       />
       <MetaImportDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
+      <ManualProspectDialog open={isManualOpen} onOpenChange={setIsManualOpen} />
       {nurtureTest.open && (
         <NurtureTestDialog
           open={nurtureTest.open}

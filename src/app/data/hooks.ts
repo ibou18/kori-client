@@ -108,6 +108,7 @@ import {
   getProspectsApi,
   getProspectsToContactApi,
   importMetaLeadsApi,
+  createManualProspectApi,
   sendNurtureTestApi,
   getNurtureStatusApi,
   getAdminOnboardingApi,
@@ -1844,6 +1845,20 @@ export const useImportMetaLeads = () => {
     },
     onError: (error: any) => {
       toast.error(error?.message || "Erreur lors de l'import des leads Meta");
+    },
+  });
+};
+
+/** Ajout d'un prospect à la main, avec envoi immédiat du premier courriel. */
+export const useCreateManualProspect = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createManualProspectApi,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [GET_PROSPECTS] });
+    },
+    onError: (error: any) => {
+      toast.error(error?.message || "Erreur lors de l'ajout du prospect");
     },
   });
 };

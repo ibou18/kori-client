@@ -167,7 +167,8 @@
     "sources": {
       "landing_page": "Quick form",
       "inscription_web": "Sign-up (step 1)",
-      "meta_lead_form": "Meta form"
+      "meta_lead_form": "Meta form",
+      "ajout_manuel": "Added manually"
     },
     "nurtureTitle": "Automatic reminders",
     "toContactSince": "To contact since {date}: {reason}",
@@ -297,5 +298,45 @@
     "sentSms": "SMS sent to {phone}",
     "openLink": "Open the sign-up link",
     "history": "Sent in this session"
+  },
+  "manualProspect": {
+    "button": "Add a prospect",
+    "title": "Add a prospect",
+    "description": "A salon you visited or met: their details and, if you want, the first follow-up email sent right away.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "businessName": "Business",
+    "city": "City",
+    "email": "Email",
+    "emailInvalid": "Invalid email address",
+    "phone": "Phone",
+    "language": "Email language",
+    "languages": {
+      "fr": "French",
+      "en": "English"
+    },
+    "note": "Visit note",
+    "notePlaceholder": "What was said, when to call back…",
+    "sendNow": "Send the first email now",
+    "sendNowHint": "The same email as a Meta prospect (pre-filled sign-up link), then the J1, J3 and J7 follow-ups.",
+    "cancel": "Cancel",
+    "submit": "Add",
+    "submitAndSend": "Add and send",
+    "saving": "Saving…",
+    "close": "Close",
+    "addAnother": "Add another prospect",
+    "result": {
+      "created": "Prospect added: {name}.",
+      "merged": "Record completed: {name} was already a prospect.",
+      "emailSent": "The first email was sent to {email}.",
+      "emailFailed": "The first email could not be sent: it will be retried automatically.",
+      "noEmail": "No email sent.",
+      "blocked": {
+        "UNSUBSCRIBED": "No email: this person unsubscribed from follow-ups.",
+        "CONVERTED": "No email: this person already created their salon.",
+        "ALREADY_STARTED": "No email: their follow-ups are already running.",
+        "INACTIVE_STATUS": "No email: their status no longer allows follow-ups."
+      }
+    }
   }
 }

@@ -73,6 +73,8 @@ export interface ProspectDetailsData {
   lastName: string;
   phone: string;
   indicatif: string;
+  businessName?: string | null;
+  city?: string | null;
   services: string[];
   source: string;
   status: string;
@@ -318,6 +320,11 @@ export function ProspectDetails({
             </h2>
             <ProspectStatusPill status={prospect.status} />
           </div>
+          {(prospect.businessName || prospect.city) && (
+            <p className="mt-1 text-sm font-medium text-slate-700">
+              {[prospect.businessName, prospect.city].filter(Boolean).join(" · ")}
+            </p>
+          )}
           <p className="mt-1 text-sm text-slate-500">
             {td("signedUpOn", { date: formatDateTime(prospect.createdAt) })}
           </p>
