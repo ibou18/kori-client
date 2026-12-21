@@ -45,6 +45,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { SalonPhotosManager } from "./SalonPhotosManager";
 import { SalonBookingsSection } from "./SalonBookingsSection";
+import { SalonPrevNext, salonListHref } from "./SalonPrevNext";
 
 interface Address {
   id: string;
@@ -424,12 +425,13 @@ export default function SalonDetailPage() {
             )}
           </div>
 
-          <div className="flex shrink-0 flex-wrap gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {isAdmin && <SalonPrevNext salonId={salon.id} />}
             {isAdmin && (
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => router.push("/admin/salons")}
+                onClick={() => router.push(salonListHref())}
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 {t("shared.back")}

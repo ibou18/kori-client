@@ -15,6 +15,7 @@ import { usePathname, useRouter } from "next/navigation";
 import dayjs from "dayjs";
 import ButtonExport from "@/app/components/ButtonExport";
 import { useEffect, useMemo, useState } from "react";
+import { saveSalonListContext } from "./salonListContext";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -201,6 +202,13 @@ export default function SalonsPage() {
   };
 
   const handleView = (salon: Salon) => {
+    // Contexte de la liste, pour salon précédent / suivant depuis la fiche.
+    saveSalonListContext({
+      params: apiParams,
+      ids: filteredData.map((s: Salon) => s.id),
+      total: totalItems,
+      listQuery: window.location.search.replace(/^\?/, ""),
+    });
     router.push(`/admin/salons/${salon.id}`);
   };
 
