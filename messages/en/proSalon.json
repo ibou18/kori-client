@@ -92,6 +92,11 @@
       "range": "{from}–{to} of {total}",
       "previous": "Previous page",
       "next": "Next page"
+    },
+    "navigation": {
+      "previous": "Previous salon",
+      "next": "Next salon",
+      "position": "{current} / {total}"
     }
   },
   "salonEdit": {
