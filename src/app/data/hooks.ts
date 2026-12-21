@@ -551,21 +551,25 @@ export const useSendMail = () => {
 // SALONS HOOKS
 // ============================================================================
 
-export const useGetSalons = (params?: {
-  limit?: number;
-  offset?: number;
-  salonType?: string;
-  city?: string;
-  search?: string;
-  isActive?: boolean;
-  isVerified?: boolean;
-  visibleInApp?: boolean;
-}) => {
+export const useGetSalons = (
+  params?: {
+    limit?: number;
+    offset?: number;
+    salonType?: string;
+    city?: string;
+    search?: string;
+    isActive?: boolean;
+    isVerified?: boolean;
+    visibleInApp?: boolean;
+  },
+  options?: { enabled?: boolean },
+) => {
   return useQuery({
     queryKey: [GET_SALONS, params],
     queryFn: () => getSalonsApi(params),
     staleTime: 1000 * 60 * 5, // 5 minutes
     retry: 2,
+    enabled: options?.enabled ?? true,
   });
 };
 

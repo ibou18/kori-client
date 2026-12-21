@@ -100,7 +100,8 @@ export default async function RootLayout({
             <TanstackWrapperProvider>
               <StyledComponentsRegistry>
                 <Providers session={session}>
-                  <Analytics />
+                  {/* Vercel Analytics n'existe que sur Vercel (/_vercel/insights). */}
+                  {process.env.VERCEL === "1" && <Analytics />}
                   <Script
                     defer
                     src="https://wtrack.ca/script.js"

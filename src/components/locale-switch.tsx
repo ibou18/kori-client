@@ -4,7 +4,7 @@ import { useLocaleContext } from "@/lib/LocaleProvider";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
-import { locales, stripLocale } from "@/i18n/config";
+import { isLocale, locales, rememberLocaleChoice, stripLocale } from "@/i18n/config";
 
 /** Sélecteur de langue compact (FR | EN), partagé par le header public et le back-office. */
 export function LocaleSwitch({ className }: { className?: string }) {
@@ -16,6 +16,7 @@ export function LocaleSwitch({ className }: { className?: string }) {
   const switchTo = (next: string) => {
     if (next === locale) return;
     const rest = stripLocale(pathname);
+    if (isLocale(next)) rememberLocaleChoice(next);
     setLocale(next);
     router.replace(`/${next}${rest === "/" ? "" : rest}`);
     router.refresh();

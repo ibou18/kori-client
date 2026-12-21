@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import createIntlMiddleware from "next-intl/middleware";
-import { localeFromPathname, stripLocale } from "@/i18n/config";
+import {
+  isLocale,
+  LOCALE_CHOICE_COOKIE,
+  localeFromPathname,
+  stripLocale,
+} from "@/i18n/config";
 import { routing } from "@/i18n/routing";
 
 const intlMiddleware = createIntlMiddleware(routing);
@@ -37,6 +42,17 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Adresse sans langue (« / », « /salon/… ») : la langue choisie par le visiteur
+  // avec le sélecteur, s'il y en a une. Sinon next-intl prend celle du navigateur
+  // (Accept-Language), et le français à défaut.
+  const firstSegment = pathname.split("/")[1];
+  const choice = request.cookies.get(LOCALE_CHOICE_COOKIE)?.value;
+  if (!isLocale(firstSegment) && isLocale(choice)) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${choice}${pathname === "/" ? "" : pathname}`;
+    return NextResponse.redirect(url);
+  }
+
   const response = await intlMiddleware(request);
   const token = await getToken({
     req: request,
@@ -51,7 +67,9 @@ export async function middleware(request: NextRequest) {
   if (normalizedPathname.startsWith("/admin")) {
     if (!token) {
       const url = new URL(`/${locale}/auth/signin`, request.url);
-      url.searchParams.set("callbackUrl", request.url);
+      // Chemin relatif : derrière un proxy (Coolify), request.url porte l'adresse
+      // interne du conteneur (0.0.0.0:3000), que NextAuth refuse après la connexion.
+      url.searchParams.set("callbackUrl", request.nextUrl.pathname + request.nextUrl.search);
       return NextResponse.redirect(url);
     }
     // Comptes client : pas d’accès au back-office (réservations côté /mes-rendez-vous)
@@ -165,7 +183,7 @@ export async function middleware(request: NextRequest) {
   // Protéger les routes privées standards si l'utilisateur n'est pas connecté
   if (isProtectedRoute(normalizedPathname) && !token) {
     const url = new URL(`/${locale}/auth/signin`, request.url);
-    url.searchParams.set("callbackUrl", request.url);
+    url.searchParams.set("callbackUrl", request.nextUrl.pathname + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
 
