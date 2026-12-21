@@ -51,7 +51,9 @@ export async function middleware(request: NextRequest) {
   if (normalizedPathname.startsWith("/admin")) {
     if (!token) {
       const url = new URL(`/${locale}/auth/signin`, request.url);
-      url.searchParams.set("callbackUrl", request.url);
+      // Chemin relatif : derrière un proxy (Coolify), request.url porte l'adresse
+      // interne du conteneur (0.0.0.0:3000), que NextAuth refuse après la connexion.
+      url.searchParams.set("callbackUrl", request.nextUrl.pathname + request.nextUrl.search);
       return NextResponse.redirect(url);
     }
     // Comptes client : pas d’accès au back-office (réservations côté /mes-rendez-vous)
@@ -165,7 +167,7 @@ export async function middleware(request: NextRequest) {
   // Protéger les routes privées standards si l'utilisateur n'est pas connecté
   if (isProtectedRoute(normalizedPathname) && !token) {
     const url = new URL(`/${locale}/auth/signin`, request.url);
-    url.searchParams.set("callbackUrl", request.url);
+    url.searchParams.set("callbackUrl", request.nextUrl.pathname + request.nextUrl.search);
     return NextResponse.redirect(url);
   }
 

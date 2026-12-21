@@ -1,0 +1,22 @@
+# Contexte de build Docker : seulement ce qu'il faut pour `pnpm build`.
+.git
+.github
+.vscode
+.vercel
+.next
+node_modules
+coverage
+out
+build
+*.log
+*.tsbuildinfo
+.env
+.env*.local
+.DS_Store
+# Fichiers de travail sans rapport avec le site
+invoices_paid.csv
+countries.md
+docs
+README.md
+Dockerfile
+.dockerignore
