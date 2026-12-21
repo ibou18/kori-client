@@ -11,6 +11,20 @@ export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (locales as readonly string[]).includes(value);
 }
 
+/**
+ * Choix de langue fait par le visiteur avec le sélecteur FR | EN. Seul ce
+ * choix est mémorisé : la langue d'une page visitée ne l'est pas (le cookie
+ * `NEXT_LOCALE` de next-intl est désactivé, voir `routing.ts`). Sans choix, une
+ * adresse sans langue suit celle du navigateur, sinon le français.
+ */
+export const LOCALE_CHOICE_COOKIE = "KORI_LOCALE";
+
+/** Mémorise le choix de langue du visiteur (un an). Côté navigateur uniquement. */
+export function rememberLocaleChoice(locale: Locale): void {
+  if (typeof document === "undefined") return;
+  document.cookie = `${LOCALE_CHOICE_COOKIE}=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
+}
+
 /** Langue portée par un chemin (« /en/salon/… » → "en"), défaut sinon. */
 export function localeFromPathname(pathname: string): Locale {
   const segment = pathname.split("/")[1];

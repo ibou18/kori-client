@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import createIntlMiddleware from "next-intl/middleware";
-import { localeFromPathname, stripLocale } from "@/i18n/config";
+import {
+  isLocale,
+  LOCALE_CHOICE_COOKIE,
+  localeFromPathname,
+  stripLocale,
+} from "@/i18n/config";
 import { routing } from "@/i18n/routing";
 
 const intlMiddleware = createIntlMiddleware(routing);
@@ -35,6 +40,17 @@ export async function middleware(request: NextRequest) {
 
   if (pathname.startsWith("/api")) {
     return NextResponse.next();
+  }
+
+  // Adresse sans langue (« / », « /salon/… ») : la langue choisie par le visiteur
+  // avec le sélecteur, s'il y en a une. Sinon next-intl prend celle du navigateur
+  // (Accept-Language), et le français à défaut.
+  const firstSegment = pathname.split("/")[1];
+  const choice = request.cookies.get(LOCALE_CHOICE_COOKIE)?.value;
+  if (!isLocale(firstSegment) && isLocale(choice)) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${choice}${pathname === "/" ? "" : pathname}`;
+    return NextResponse.redirect(url);
   }
 
   const response = await intlMiddleware(request);
