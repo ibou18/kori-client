@@ -5,6 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { GlobeIcon } from "lucide-react";
+import { rememberLocaleChoice } from "@/i18n/config";
 
 export default function LanguageToggle() {
   const { locale, setLocale } = useLocaleContext();
@@ -16,6 +17,7 @@ export default function LanguageToggle() {
     const pathWithoutLocale = pathname.replace(/^\/(en|fr)/, "");
     const newPath = `/${newLocale}${pathWithoutLocale}`;
 
+    rememberLocaleChoice(newLocale);
     setLocale(newLocale);
     router.replace(newPath);
     router.refresh();
