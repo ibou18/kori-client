@@ -4,6 +4,15 @@ const withNextIntl = createNextIntlPlugin();
 /** @type {import('next').NextConfig} */
 
 const nextConfig = {
+  // Image Docker (Coolify) : serveur Node autonome dans .next/standalone.
+  // Activé seulement par le Dockerfile, pour ne rien changer au build Vercel.
+  ...(process.env.BUILD_STANDALONE === "1"
+    ? {
+        output: "standalone",
+        // Lu sur le disque par l'image Open Graph (src/app/opengraph-image.tsx).
+        outputFileTracingIncludes: { "/opengraph-image": ["./src/app/icon.png"] },
+      }
+    : {}),
   env: {
     NEXT_API_URL: process.env.NEXT_API_URL || "http://localhost:2020/api",
   },
