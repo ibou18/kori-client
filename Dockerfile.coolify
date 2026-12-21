@@ -1,9 +1,10 @@
 # syntax=docker/dockerfile:1.7
 #
 # Image de production du site Kori (Next.js 15, sortie « standalone »), pour Coolify
-# (build pack « Dockerfile », port 3000).
+# (build pack « Dockerfile », Dockerfile Location : /Dockerfile.coolify, port 3000).
+# Nom volontairement non standard : Vercel et Railway ne le prennent pas d'office.
 #
-#   docker build -t kori-client \
+#   docker build -f Dockerfile.coolify -t kori-client \
 #     --build-arg NEXT_API_URL=https://s.koribeauty.com/api \
 #     --build-arg NEXT_PUBLIC_SITE_URL=https://www.koribeauty.com .
 #   docker run -p 3000:3000 --env-file .env.production kori-client
