@@ -3,6 +3,8 @@
 import { siteConfig } from "@/config/site";
 import { computePlatformFeeDollars } from "@/app/[locale]/salon/[id]/components/web-booking/pricing";
 import { formatDollars } from "@/app/[locale]/salon/[id]/shop/format";
+import { useSalonPublic } from "@/app/[locale]/salon/[id]/shop/useSalonPublic";
+import { SalonThemeProvider } from "@/app/[locale]/salon/[id]/theme/SalonThemeProvider";
 import { calculateTaxesApi, getSalonServiceByIdApi } from "@/app/data/services";
 import { useGetPlatformConfig } from "@/app/data/hooks";
 import { Download, Globe, Loader2, Smartphone } from "lucide-react";
@@ -41,6 +43,7 @@ export default function ServiceSharePage() {
   const serviceId = params.serviceId as string;
   const locale = (params.locale as string) || "fr";
   const t = useTranslations("salon.servicePage");
+  const { theme } = useSalonPublic(salonId);
 
   const [service, setService] = useState<ServiceData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -192,10 +195,10 @@ export default function ServiceSharePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-        <div className="bg-white rounded-2xl p-8 text-center shadow-sm">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#53745D] mx-auto mb-4" />
-          <p className="text-slate-600">{t("loading")}</p>
+      <div data-salon-page className="flex min-h-screen items-center justify-center p-4">
+        <div className="p-8 text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-site-accent mx-auto mb-4" />
+          <p className="text-site-fg-2">{t("loading")}</p>
         </div>
       </div>
     );
@@ -203,45 +206,45 @@ export default function ServiceSharePage() {
 
   if (error || !service) {
     return (
-      <div className="min-h-screen bg-slate-100 flex flex-col">
-        <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+      <SalonThemeProvider theme={theme} className="-mx-4 -mb-12 -mt-4 flex min-h-screen flex-col lg:-mx-8">
+        <header className="border-b border-site-border">
           <div className="mx-auto flex h-14 max-w-lg items-center px-4">
             <Link
               href={salonPageHref}
-              className="text-sm font-medium text-[#53745D] hover:underline"
+              className="text-sm font-medium text-site-accent hover:underline"
             >
               ← {t("backToSalon")}
             </Link>
           </div>
         </header>
         <div className="flex flex-1 items-center justify-center p-4">
-          <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center shadow-sm">
+          <div className="bg-site-surface-2 rounded-2xl p-8 max-w-md w-full text-center shadow-sm">
             <div className="text-6xl mb-4">😕</div>
-            <h1 className="text-2xl font-bold text-slate-800 mb-2">
+            <h1 className="text-2xl font-bold text-site-fg mb-2">
               {t("notFound")}
             </h1>
-            <p className="text-slate-600 mb-6">
+            <p className="text-site-fg-2 mb-6">
               {error ? t(error) : t("notFoundDescription")}
             </p>
             <button
               onClick={handleBackToSalon}
-              className="bg-[#53745D] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#4A6854] transition-colors w-full sm:w-auto"
+              className="bg-site-accent text-site-on-accent px-6 py-3 rounded-xl font-semibold transition-opacity hover:opacity-90 w-full sm:w-auto"
             >
               {t("backToSalon")}
             </button>
           </div>
         </div>
-      </div>
+      </SalonThemeProvider>
     );
   }
 
   return (
-    <div className="min-h-screen pb-10">
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+    <SalonThemeProvider theme={theme} className="-mx-4 -mb-12 -mt-4 min-h-screen pb-10 lg:-mx-8">
+      <header className="border-b border-site-border">
         <div className="mx-auto flex h-14 max-w-lg items-center justify-between gap-3 px-4">
           <Link
             href={salonPageHref}
-            className="text-sm font-medium text-[#53745D] hover:underline min-w-0 truncate block max-w-full"
+            className="text-sm font-medium text-site-accent hover:underline min-w-0 truncate block max-w-full"
             title={service.salon?.name}
           >
             ← {service.salon?.name ?? t("backToSalon")}
@@ -249,10 +252,10 @@ export default function ServiceSharePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl px-4 pt-4">
-        <article className="overflow-hidden rounded-3xl bg-white shadow-sm border border-slate-200/80">
+      <div className="mx-auto max-w-2xl px-4 pt-4">
+        <article className="overflow-hidden rounded-3xl bg-site-bg shadow-sm border border-site-border">
           {service.photos && service.photos.length > 0 && (
-            <div className="relative w-full aspect-[16/10] bg-gradient-to-br from-[#53745D] to-[#3a5a47]">
+            <div className="relative w-full aspect-[16/10] bg-site-media">
               <Image
                 src={service.photos[0].url}
                 alt={service.name}
@@ -267,30 +270,30 @@ export default function ServiceSharePage() {
 
           <div className="p-6">
             <div className="text-center mb-6">
-              <h1 className="text-2xl font-bold text-slate-900 mb-1">
+              <h1 className="text-2xl font-bold text-site-fg mb-1">
                 {service.name}
               </h1>
               {service.salon?.name && (
-                <p className="text-sm text-slate-500 mb-3">
+                <p className="text-sm text-site-muted mb-3">
                   {service.salon.name}
                 </p>
               )}
 
               {minPrice !== null && platformFee !== null && (
-                <div className="mx-auto w-full max-w-xs rounded-xl border border-slate-200 bg-slate-50 p-3 text-left text-sm text-slate-700">
+                <div className="mx-auto w-full max-w-xs rounded-xl border border-site-border bg-site-surface-2 p-3 text-left text-sm text-site-fg">
                   <div className="flex justify-between gap-2">
-                    <span className="text-slate-600">{t("service")}</span>
+                    <span className="text-site-fg-2">{t("service")}</span>
                     <span className="font-medium tabular-nums">
                       {formatDollars(minPrice, locale)}
                     </span>
                   </div>
                   <div className="mt-1.5 flex justify-between gap-2">
-                    <span className="text-slate-600">
+                    <span className="text-site-fg-2">
                       {t("feesAndTaxes")}
                     </span>
                     {taxLoading ? (
                       <Loader2
-                        className="h-4 w-4 shrink-0 animate-spin text-slate-400"
+                        className="h-4 w-4 shrink-0 animate-spin text-site-muted"
                         aria-label={t("calculating")}
                       />
                     ) : totalAcompteEnLigne !== null ? (
@@ -298,35 +301,35 @@ export default function ServiceSharePage() {
                         {formatDollars(totalAcompteEnLigne, locale)}
                       </span>
                     ) : (
-                      <span className="text-slate-400">—</span>
+                      <span className="text-site-muted">—</span>
                     )}
                   </div>
                   {totalGlobal !== null && (
-                    <div className="mt-1.5 flex justify-between gap-2  text-slate-900">
+                    <div className="mt-1.5 flex justify-between gap-2  text-site-fg">
                       <span>{t("total")}</span>
                       <span className="font-semibold tabular-nums">
                         {formatDollars(totalGlobal, locale)}
                       </span>
                     </div>
                   )}
-                  <div className="my-2 h-[1px] bg-slate-200" />
+                  <div className="my-2 h-[1px] bg-site-border" />
                   {totalGlobal !== null && (
-                    <div className="mt-1.5 flex justify-between gap-2 font-semibold text-slate-900">
+                    <div className="mt-1.5 flex justify-between gap-2 font-semibold text-site-fg">
                       <span>{t("payNow", { percent: feePercentLabel })}</span>
-                      <span className="tabular-nums text-[#53745D]">
+                      <span className="tabular-nums text-site-accent">
                         {formatDollars(totalAcompteEnLigne ?? 0, locale)}
                       </span>
                     </div>
                   )}
 
-                  <p className="mt-2 text-[10px] leading-snug text-slate-500">
+                  <p className="mt-2 text-[10px] leading-snug text-site-muted">
                     {t("paymentNote")}
                   </p>
                 </div>
               )}
 
               {service.duration && (
-                <p className="mt-3 text-center text-sm text-slate-500">
+                <p className="mt-3 text-center text-sm text-site-muted">
                   {t("duration", { hours: Math.round(service.duration / 60) })}
                 </p>
               )}
@@ -337,7 +340,7 @@ export default function ServiceSharePage() {
               minPrice !== null && (
                 <Link
                   href={`/${locale}/service/${salonId}/${serviceId}/reservation`}
-                  className="w-full bg-gradient-to-r from-[#53745D] to-[#3a5a47] text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg transition-all hover:brightness-110 active:brightness-95 flex items-center justify-center gap-3 mb-3"
+                  className="w-full bg-site-accent text-site-on-accent px-6 py-4 rounded-xl font-bold text-lg shadow-lg transition-all hover:opacity-90 flex items-center justify-center gap-3 mb-3"
                 >
                   <Globe className="w-5 h-5" />
                   {t("bookOnline")}
@@ -347,7 +350,7 @@ export default function ServiceSharePage() {
             {/* <button
               type="button"
               onClick={handleOpenApp}
-              className="w-full border-2 border-[#53745D] bg-white text-[#53745D] px-6 py-3 rounded-xl font-semibold transition-colors hover:bg-[#F0F4F1] flex items-center justify-center gap-2 mb-4"
+              className="w-full border-2 border-site-accent bg-white text-site-accent px-6 py-3 rounded-xl font-semibold transition-colors hover:bg-[#F0F4F1] flex items-center justify-center gap-2 mb-4"
             >
               <Smartphone className="w-6 h-6" />
               Ouvrir dans l&apos;app Korí
@@ -356,18 +359,18 @@ export default function ServiceSharePage() {
             <button
               type="button"
               onClick={handleDownload}
-              className="w-full bg-slate-100 text-slate-800 px-6 py-3 rounded-xl font-semibold hover:bg-slate-200 transition-colors flex items-center justify-center gap-2"
+              className="w-full bg-site-surface text-site-fg px-6 py-3 rounded-xl font-semibold hover:bg-site-accent-soft transition-colors flex items-center justify-center gap-2"
             >
               <Download className="w-5 h-5" />
               {t("downloadApp")}
             </button>
 
-            <p className="text-xs text-center text-slate-400 mt-4">
+            <p className="text-xs text-center text-site-muted mt-4">
               {t("bookHint")}
             </p>
           </div>
         </article>
-      </main>
-    </div>
+      </div>
+    </SalonThemeProvider>
   );
 }
