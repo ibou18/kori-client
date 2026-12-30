@@ -69,14 +69,15 @@ export default function SalonSharePage() {
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  // Tenter d'ouvrir l'app mobile au chargement (hors aperçu et hors robots).
+  // Tenter d'ouvrir l'app mobile (hors aperçu, robots et navigateur TikTok), une fois le
+  // salon chargé : naviguer vers `kori://` plus tôt peut annuler les requêtes en cours.
   // Si elle ne s'ouvre pas, la page web reste affichée : pas de redirection vers le store.
   useEffect(() => {
-    if (!salonId) return;
+    if (!salonId || loading) return;
     if (new URLSearchParams(window.location.search).get("preview") === "1") return;
     if (!shouldAttemptAppDeepLink(navigator.userAgent)) return;
     window.location.href = `kori://salon/salon-detail?id=${salonId}`;
-  }, [salonId]);
+  }, [salonId, loading]);
 
   useEffect(() => {
     if (!salonId) return;
