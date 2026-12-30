@@ -3,7 +3,7 @@
 import { ChevronDown, Clock } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { ServicePhotoLightbox } from "../components/ServicePhotoLightbox";
 import { getServiceDurationMinutes } from "../components/web-booking/pricing";
@@ -24,7 +24,8 @@ const formatDuration = (minutes: number, t: Translate) => {
 /**
  * Onglet Prestations (maquette) : pastilles de catégories, puis une liste par
  * catégorie. Chaque ligne : vignette, nom, description sur deux lignes, durée et
- * prix, bouton « Réserver ». Une prestation à plusieurs formules déplie ses prix.
+ * prix, bouton « Réserver ». Un clic sur le texte déplie la ligne : description
+ * complète, particularités et prix par formule.
  */
 export function SalonServices({
   services,
@@ -161,7 +162,22 @@ function ServiceRow({
   const duration = service.duration ? formatDuration(getServiceDurationMinutes(service.duration), t) : null;
   const description = service.description?.trim();
   const photo = service.photos?.find((p) => p.url);
-  const detailsId = `service-sizes-${service.id}`;
+  const particularities = service.particularities?.trim();
+  const detailsId = `service-details-${service.id}`;
+
+  // Description coupée à deux lignes ? Sinon, inutile de proposer de la déplier.
+  const descriptionRef = useRef<HTMLSpanElement>(null);
+  const [truncated, setTruncated] = useState(false);
+  useEffect(() => {
+    const el = descriptionRef.current;
+    if (!el || open) return;
+    const measure = () => setTruncated(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [description, open]);
+  const expandable = hasSizes || truncated || !!particularities;
 
   return (
     <div className="flex flex-col border-b border-site-border py-3.5">
@@ -179,12 +195,27 @@ function ServiceRow({
         <div aria-hidden className="size-16 shrink-0 rounded-xl bg-site-media" />
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
-        <p className="text-[15px] font-semibold uppercase leading-[1.3] tracking-[0.2px]">{service.name}</p>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        disabled={!expandable}
+        aria-expanded={expandable ? open : undefined}
+        aria-controls={expandable && open ? detailsId : undefined}
+        className="flex min-w-0 flex-1 flex-col gap-[3px] text-left"
+      >
+        <span className="text-[15px] font-semibold uppercase leading-[1.3] tracking-[0.2px]">{service.name}</span>
         {description && (
-          <p className="line-clamp-2 text-[13px] leading-[1.4] text-site-muted">{description}</p>
+          <span
+            ref={descriptionRef}
+            className={cn(
+              "text-[13px] leading-[1.4] text-site-muted",
+              open ? "whitespace-pre-line" : "line-clamp-2",
+            )}
+          >
+            {description}
+          </span>
         )}
-        <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-site-muted">
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-site-muted">
           {duration && (
             <>
               <Clock className="size-3.5" />
@@ -200,10 +231,16 @@ function ServiceRow({
           ) : minPrice !== null ? (
             <strong className="text-sm text-site-fg">{t("fromPrice", { price: price(minPrice) })}</strong>
           ) : null}
-        </p>
-      </div>
+        </span>
+        {expandable && (
+          <span className="mt-0.5 flex items-center gap-0.5 text-xs font-semibold text-site-fg-2">
+            {open ? t("hideDetails") : hasSizes ? t("showOptions") : t("showDetails")}
+            <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} strokeWidth={2.2} />
+          </span>
+        )}
+      </button>
 
-      <div className="flex shrink-0 flex-col items-center gap-0.5">
+      <div className="shrink-0">
         <button
           type="button"
           onClick={onBook}
@@ -213,39 +250,32 @@ function ServiceRow({
         >
           {t("book")}
         </button>
-        {hasSizes && (
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-controls={detailsId}
-            className="flex min-h-8 items-center gap-0.5 px-1 text-xs font-semibold text-site-fg-2"
-          >
-            {open ? t("hideOptions") : t("showOptions")}
-            <ChevronDown className={cn("size-3.5 transition-transform", open && "rotate-180")} strokeWidth={2.2} />
-          </button>
-        )}
       </div>
       </div>
 
-      {/* Tailles / formules : sous la ligne, sur toute la largeur du texte (pas coincées à gauche du bouton). */}
-      {hasSizes && open && (
-        <ul
-          id={detailsId}
-          aria-label={t("pricesByOption")}
-          className="mt-2 flex flex-col pl-[78px]"
-        >
-          {opts.map((o, i) => {
-            const discounted = o.discountPrice != null && o.discountPrice < o.price;
-            return (
-              <li key={o.id} className="flex min-h-[28px] items-center gap-3 border-t border-site-border text-[13px]">
-                <span className="min-w-0 flex-1">{o.name?.trim() || t("optionFallback", { index: i + 1 })}</span>
-                {discounted && <s className="shrink-0 text-site-muted">{price(o.price)}</s>}
-                <span className="shrink-0 font-semibold tabular-nums">{price(effective(o))}</span>
-              </li>
-            );
-          })}
-        </ul>
+      {expandable && open && (
+        <div id={detailsId} className="flex flex-col gap-3 pl-[78px] empty:hidden">
+          {particularities && (
+            <div className="mt-3 rounded-xl bg-site-surface px-3.5 py-3 text-[13px] leading-[1.5]">
+              <p className="font-semibold text-site-fg">{t("particularities")}</p>
+              <p className="mt-0.5 whitespace-pre-line text-site-fg-2">{particularities}</p>
+            </div>
+          )}
+          {hasSizes && (
+            <ul aria-label={t("pricesByOption")} className="mt-2 flex flex-col">
+              {opts.map((o, i) => {
+                const discounted = o.discountPrice != null && o.discountPrice < o.price;
+                return (
+                  <li key={o.id} className="flex min-h-[28px] items-center gap-3 border-t border-site-border text-[13px]">
+                    <span className="min-w-0 flex-1">{o.name?.trim() || t("optionFallback", { index: i + 1 })}</span>
+                    {discounted && <s className="shrink-0 text-site-muted">{price(o.price)}</s>}
+                    <span className="shrink-0 font-semibold tabular-nums">{price(effective(o))}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
       )}
     </div>
   );
