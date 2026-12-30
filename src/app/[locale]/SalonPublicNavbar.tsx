@@ -1,6 +1,7 @@
 "use client";
 
 import LogoutButton from "@/app/components/LogoutButton";
+import { LocaleSwitch } from "@/components/locale-switch";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -36,6 +37,8 @@ export function SalonPublicNavbar({
     | undefined;
   const isClient = user?.role === CLIENT;
   const isAuthenticated = status === "authenticated";
+  // Pendant la lecture de la session, on n'affiche ni « Se connecter » ni le compte.
+  const isGuest = status === "unauthenticated";
   // Connexion en fenêtre : on reste sur la page du salon une fois connecté.
   const [signInOpen, setSignInOpen] = useState(false);
 
@@ -75,7 +78,8 @@ export function SalonPublicNavbar({
                 {t("mySpace")}
               </Link>
             )}
-            {!isAuthenticated && (
+            <LocaleSwitch themed />
+            {isGuest && (
               <Button
                 type="button"
                 size="sm"
@@ -110,7 +114,9 @@ export function SalonPublicNavbar({
               </SheetTrigger>
               <SheetContent side="right" className="flex flex-col border-site-border bg-site-bg text-site-fg">
                 <SheetHeader>
-                  <SheetTitle className="text-site-fg">{t("menu")}</SheetTitle>
+                  <SheetTitle className="truncate text-site-fg">
+                    {(isAuthenticated && (user?.firstName || user?.email)) || t("menu")}
+                  </SheetTitle>
                 </SheetHeader>
                 <div className="mt-6 flex flex-col gap-2">
                   <SheetClose asChild>
@@ -146,7 +152,8 @@ export function SalonPublicNavbar({
                   )}
                 </div>
                 <div className="mt-auto pt-6 border-t border-site-border space-y-3">
-                  {!isAuthenticated ? (
+                  <LocaleSwitch themed />
+                  {isGuest && (
                     <SheetClose asChild>
                       <Button
                         type="button"
@@ -156,7 +163,8 @@ export function SalonPublicNavbar({
                         {t("signIn")}
                       </Button>
                     </SheetClose>
-                  ) : (
+                  )}
+                  {isAuthenticated && (
                     <LogoutButton className="mt-0 py-1 px-2 text-sm font-medium text-site-fg-2 hover:bg-site-surface hover:text-site-fg" />
                   )}
                 </div>
