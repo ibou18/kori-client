@@ -43,8 +43,8 @@ export async function middleware(request: NextRequest) {
   }
 
   // Adresse sans langue (« / », « /salon/… ») : la langue choisie par le visiteur
-  // avec le sélecteur, s'il y en a une. Sinon next-intl prend celle du navigateur
-  // (Accept-Language), et le français à défaut.
+  // avec le sélecteur, s'il y en a une. Sinon le français : next-intl ignore la langue
+  // du navigateur (`localeDetection: false`, src/i18n/routing.ts).
   const firstSegment = pathname.split("/")[1];
   const choice = request.cookies.get(LOCALE_CHOICE_COOKIE)?.value;
   if (!isLocale(firstSegment) && isLocale(choice)) {

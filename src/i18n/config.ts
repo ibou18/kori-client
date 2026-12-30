@@ -15,7 +15,7 @@ export function isLocale(value: unknown): value is Locale {
  * Choix de langue fait par le visiteur avec le sélecteur FR | EN. Seul ce
  * choix est mémorisé : la langue d'une page visitée ne l'est pas (le cookie
  * `NEXT_LOCALE` de next-intl est désactivé, voir `routing.ts`). Sans choix, une
- * adresse sans langue suit celle du navigateur, sinon le français.
+ * adresse sans langue s'ouvre en français, quelle que soit celle du navigateur.
  */
 export const LOCALE_CHOICE_COOKIE = "KORI_LOCALE";
 
