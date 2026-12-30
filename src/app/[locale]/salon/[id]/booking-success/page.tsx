@@ -11,6 +11,8 @@ import {
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
+import { useSalonPublic } from "../shop/useSalonPublic";
+import { SalonThemeProvider } from "../theme/SalonThemeProvider";
 import { BookingProductsRecap } from "./BookingProductsRecap";
 
 type CheckoutSessionPayload = {
@@ -34,10 +36,10 @@ function BookingSuccessActions({
   const t = useTranslations("booking");
   return (
     <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-      <Button asChild variant="default">
+      <Button asChild className="rounded-full bg-site-accent text-site-on-accent hover:bg-site-accent hover:opacity-90">
         <Link href={`/${locale}/salon/${salonId}`}>{t("shared.backToSalon")}</Link>
       </Button>
-      <Button asChild variant="outline">
+      <Button asChild variant="outline" className="rounded-full border-site-border-strong bg-site-bg text-site-fg hover:bg-site-surface hover:text-site-fg">
         <Link href={`/${locale}#telecharger`}>{t("success.downloadApp")}</Link>
       </Button>
     </div>
@@ -51,6 +53,7 @@ export default function SalonBookingSuccessPage() {
   const locale = (params.locale as string) || "fr";
   const salonId = params.id as string;
   const sessionId = searchParams.get("session_id");
+  const { theme } = useSalonPublic(salonId);
 
   const { data: sessionPayload, isPending, isError } = useGetCheckoutSession(
     sessionId ?? ""
@@ -68,20 +71,23 @@ export default function SalonBookingSuccessPage() {
       : undefined;
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-to-b from-slate-50 to-white">
+    <SalonThemeProvider
+      theme={theme}
+      className="-mx-4 -mb-12 -mt-4 flex min-h-screen items-center justify-center px-4 lg:-mx-8"
+    >
       <div className="max-w-md w-full text-center space-y-6">
         {!sessionId && (
           <>
             <div className="flex justify-center">
               <AlertCircle
-                className="h-16 w-16 text-amber-500"
+                className="h-16 w-16 text-site-warning"
                 aria-hidden
               />
             </div>
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-bold text-site-fg">
               {t("success.missing.title")}
             </h1>
-            <p className="text-slate-600">
+            <p className="text-site-fg-2">
               {t("success.missing.body")}
             </p>
             <BookingSuccessActions locale={locale} salonId={salonId} />
@@ -92,14 +98,14 @@ export default function SalonBookingSuccessPage() {
           <>
             <div className="flex justify-center">
               <Loader2
-                className="h-16 w-16 text-[#53745D] animate-spin"
+                className="h-16 w-16 text-site-accent animate-spin"
                 aria-hidden
               />
             </div>
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-bold text-site-fg">
               {t("success.checking.title")}
             </h1>
-            <p className="text-slate-600">
+            <p className="text-site-fg-2">
               {t("success.checking.body")}
             </p>
           </>
@@ -108,15 +114,15 @@ export default function SalonBookingSuccessPage() {
         {sessionId && !isPending && isError && (
           <>
             <div className="flex justify-center">
-              <XCircle className="h-16 w-16 text-red-500" aria-hidden />
+              <XCircle className="h-16 w-16 text-site-danger" aria-hidden />
             </div>
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-bold text-site-fg">
               {t("success.readError.title")}
             </h1>
-            <p className="text-slate-600">
+            <p className="text-site-fg-2">
               {t("success.readError.body")}
             </p>
-            <p className="text-xs text-slate-400 break-all">
+            <p className="text-xs text-site-muted break-all">
               {t("success.reference", { id: sessionId })}
             </p>
             <BookingSuccessActions locale={locale} salonId={salonId} />
@@ -129,12 +135,12 @@ export default function SalonBookingSuccessPage() {
           payloadSuccess === false && (
             <>
               <div className="flex justify-center">
-                <XCircle className="h-16 w-16 text-red-500" aria-hidden />
+                <XCircle className="h-16 w-16 text-site-danger" aria-hidden />
               </div>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-site-fg">
                 {t("success.incompleteResponse.title")}
               </h1>
-              <p className="text-slate-600">
+              <p className="text-site-fg-2">
                 {t("success.incompleteResponse.body")}
               </p>
               <BookingSuccessActions locale={locale} salonId={salonId} />
@@ -150,21 +156,21 @@ export default function SalonBookingSuccessPage() {
             <>
               <div className="flex justify-center">
                 <CheckCircle
-                  className="h-16 w-16 text-green-600"
+                  className="h-16 w-16 text-site-success"
                   aria-hidden
                 />
               </div>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-site-fg">
                 {t("success.paid.title")}
               </h1>
-              <p className="text-slate-600">
+              <p className="text-site-fg-2">
                 {t("success.paid.body")}
               </p>
               <BookingProductsRecap
                 salonId={salonId}
                 bookingId={(sessionPayload as CheckoutSessionPayload)?.data?.metadata?.bookingId}
               />
-              <p className="text-xs text-slate-400 break-all">
+              <p className="text-xs text-site-muted break-all">
                 {t("success.reference", { id: sessionId })}
               </p>
               <BookingSuccessActions locale={locale} salonId={salonId} />
@@ -179,17 +185,17 @@ export default function SalonBookingSuccessPage() {
             <>
               <div className="flex justify-center">
                 <AlertCircle
-                  className="h-16 w-16 text-amber-500"
+                  className="h-16 w-16 text-site-warning"
                   aria-hidden
                 />
               </div>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-site-fg">
                 {t("success.unpaid.title")}
               </h1>
-              <p className="text-slate-600">
+              <p className="text-site-fg-2">
                 {t("success.unpaid.body")}
               </p>
-              <p className="text-xs text-slate-400 break-all">
+              <p className="text-xs text-site-muted break-all">
                 {t("success.reference", { id: sessionId })}
               </p>
               <BookingSuccessActions locale={locale} salonId={salonId} />
@@ -207,17 +213,17 @@ export default function SalonBookingSuccessPage() {
             <>
               <div className="flex justify-center">
                 <AlertCircle
-                  className="h-16 w-16 text-amber-500"
+                  className="h-16 w-16 text-site-warning"
                   aria-hidden
                 />
               </div>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-site-fg">
                 {t("success.unexpected.title")}
               </h1>
-              <p className="text-slate-600">
+              <p className="text-site-fg-2">
                 {t("success.unexpected.body", { status: paymentStatus })}
               </p>
-              <p className="text-xs text-slate-400 break-all">
+              <p className="text-xs text-site-muted break-all">
                 {t("success.reference", { id: sessionId })}
               </p>
               <BookingSuccessActions locale={locale} salonId={salonId} />
@@ -232,20 +238,20 @@ export default function SalonBookingSuccessPage() {
             <>
               <div className="flex justify-center">
                 <AlertCircle
-                  className="h-16 w-16 text-amber-500"
+                  className="h-16 w-16 text-site-warning"
                   aria-hidden
                 />
               </div>
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-bold text-site-fg">
                 {t("success.noStatus.title")}
               </h1>
-              <p className="text-slate-600">
+              <p className="text-site-fg-2">
                 {t("success.noStatus.body")}
               </p>
               <BookingSuccessActions locale={locale} salonId={salonId} />
             </>
           )}
       </div>
-    </div>
+    </SalonThemeProvider>
   );
 }

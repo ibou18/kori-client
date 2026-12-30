@@ -17,9 +17,10 @@ export default function LayoutWrapper({
   // Pages d'authentification : gabarit plein écran dédié (AuthShell)
   const isAuthPage = !!pathname && /^\/(fr|en)\/auth\//.test(pathname);
 
-  // Page salon partagée : barre dédiée (client / invité) ou navbar pro si OWNER/EMPLOYEE/ADMIN
+  // Parcours client d'un salon (page, boutique, fiche et réservation d'une prestation,
+  // confirmations) : barre aux couleurs du salon, ou navbar pro si OWNER/EMPLOYEE/ADMIN
   const isSalonPublicPath =
-    !!pathname && /^\/(fr|en)\/salon\/[^/]+/.test(pathname);
+    !!pathname && /^\/(fr|en)\/(salon|service)\/[^/]+/.test(pathname);
 
   if (isLandingPage || isInscriptionPage || isAuthPage) {
     return <>{children}</>;
