@@ -24,7 +24,7 @@ type SalonPublicNavbarProps = {
 };
 
 /**
- * Barre des pages salon : sans logo korí, elle se fond dans le thème du salon
+ * Barre du parcours client d'un salon (page, réservation, boutique) : sans logo korí, elle se fond dans le thème du salon
  * (variables `--site-*` posées sur <html> par SalonThemeProvider).
  */
 export function SalonPublicNavbar({

@@ -51,8 +51,8 @@ export function BookingProductsRecap({ salonId, bookingId }: { salonId: string; 
   const date = booking?.appointmentStartDateTime ? new Date(booking.appointmentStartDateTime) : null;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 text-left">
-      <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+    <div className="rounded-2xl border border-site-border bg-site-bg p-4 text-left">
+      <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-site-fg">
         <Store className="size-4" aria-hidden />
         {date
           ? t("success.pickupOn", {
@@ -62,11 +62,11 @@ export function BookingProductsRecap({ salonId, bookingId }: { salonId: string; 
       </p>
       <ul className="flex flex-col gap-1.5">
         {items.map((item) => (
-          <li key={item.id} className="flex items-center justify-between gap-3 text-sm text-slate-700">
+          <li key={item.id} className="flex items-center justify-between gap-3 text-sm text-site-fg-2">
             <span className="min-w-0 truncate">
               {item.productName} × {item.quantity}
             </span>
-            <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold">{t("success.paidBadge")}</span>
+            <span className="shrink-0 rounded-full bg-site-surface-2 px-2.5 py-0.5 text-xs font-semibold">{t("success.paidBadge")}</span>
           </li>
         ))}
       </ul>
