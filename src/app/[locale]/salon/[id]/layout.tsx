@@ -1,7 +1,6 @@
 import { JsonLd } from "@/components/JsonLd";
 import { hreflang, localizedAlternates, localizedPath, ogLocale } from "@/i18n/seo";
 import { cityPath, citySlug } from "@/lib/directory";
-import Link from "next/link";
 import {
   absoluteUrl,
   buildOpenGraph,
@@ -373,13 +372,6 @@ export default async function SalonLayout({
   return (
     <>
       <JsonLd data={[structuredData, breadcrumb]} />
-      {cityHref && (
-        <p className="mb-4 text-sm">
-          <Link href={cityHref} className="text-gray-600 underline decoration-gray-300 underline-offset-4 hover:text-gray-900">
-            {t("metadata.salonsInCity", { city: cityName })}
-          </Link>
-        </p>
-      )}
       {children}
     </>
   );
