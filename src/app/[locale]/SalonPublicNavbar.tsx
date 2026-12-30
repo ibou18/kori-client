@@ -11,9 +11,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { CLIENT } from "@/shared/constantes";
-import logo from "@/assets/logo-black.png";
 import { Calendar, LayoutDashboard, LifeBuoy, LogIn, Menu } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
@@ -24,6 +22,10 @@ type SalonPublicNavbarProps = {
   locale: string;
 };
 
+/**
+ * Barre des pages salon : sans logo korí, elle se fond dans le thème du salon
+ * (variables `--site-*` posées sur <html> par SalonThemeProvider).
+ */
 export function SalonPublicNavbar({
   locale,
 }: SalonPublicNavbarProps) {
@@ -38,30 +40,19 @@ export function SalonPublicNavbar({
   const [signInOpen, setSignInOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-[#53745D]/20">
+    <header
+      // Ombre vers le haut : recouvre la bande crème (py-2 de [locale]/layout.tsx) au-dessus de la barre.
+      className="sticky top-0 z-40 w-full bg-site-bg text-site-fg shadow-[0_-0.5rem_0_var(--site-bg)]"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-14 items-center justify-between gap-3">
-          <Link
-            href={`/${locale}`}
-            className="flex shrink-0 items-center"
-            aria-label={t("homeAria")}
-          >
-            <Image
-              src={logo}
-              alt="Korí"
-              className="h-9 w-auto"
-              width={1000}
-              height={1000}
-            />
-          </Link>
-
+        <div className="flex h-14 items-center justify-end gap-3">
           <nav
             className="hidden md:flex flex-1 items-center justify-end gap-6"
             aria-label={t("navAria")}
           >
             <Link
               href={`/${locale}/support`}
-              className="text-sm font-medium text-slate-600 hover:text-[#53745D] transition-colors inline-flex items-center gap-1.5"
+              className="text-sm font-medium text-site-fg-2 hover:text-site-fg transition-colors inline-flex items-center gap-1.5"
             >
               <LifeBuoy className="size-4" aria-hidden />
               {t("support")}
@@ -69,7 +60,7 @@ export function SalonPublicNavbar({
             {isAuthenticated && isClient && (
               <Link
                 href={`/${locale}/mes-rendez-vous`}
-                className="text-sm font-semibold text-[#53745D] hover:text-[#3a5a47] transition-colors inline-flex items-center gap-1.5"
+                className="text-sm font-semibold text-site-accent hover:text-site-fg transition-colors inline-flex items-center gap-1.5"
               >
                 <Calendar className="size-4" aria-hidden />
                 {t("myAppointments")}
@@ -78,7 +69,7 @@ export function SalonPublicNavbar({
             {isAuthenticated && !isClient && (
               <Link
                 href={`/${locale}/admin/dashboard`}
-                className="text-sm font-medium text-slate-600 hover:text-[#53745D] transition-colors inline-flex items-center gap-1.5"
+                className="text-sm font-medium text-site-fg-2 hover:text-site-fg transition-colors inline-flex items-center gap-1.5"
               >
                 <LayoutDashboard className="size-4" aria-hidden />
                 {t("mySpace")}
@@ -89,18 +80,18 @@ export function SalonPublicNavbar({
                 type="button"
                 size="sm"
                 onClick={() => setSignInOpen(true)}
-                className="inline-flex items-center gap-2 bg-[#53745D] hover:bg-[#4A6854] text-white"
+                className="inline-flex items-center gap-2 bg-site-accent text-site-on-accent hover:bg-site-accent hover:opacity-90"
               >
                 <LogIn className="size-4" />
                 {t("signIn")}
               </Button>
             )}
             {isAuthenticated && (
-              <div className="flex items-center gap-3 pl-2 border-l border-slate-200">
-                <span className="text-sm text-slate-600 max-w-[10rem] truncate">
+              <div className="flex items-center gap-3 pl-2 border-l border-site-border">
+                <span className="text-sm text-site-fg-2 max-w-[10rem] truncate">
                   {user?.firstName || user?.email}
                 </span>
-                <LogoutButton className="mt-0 py-1 px-2 text-sm font-medium text-muted-foreground hover:text-foreground" />
+                <LogoutButton className="mt-0 py-1 px-2 text-sm font-medium text-site-fg-2 hover:bg-site-surface hover:text-site-fg" />
               </div>
             )}
           </nav>
@@ -108,19 +99,24 @@ export function SalonPublicNavbar({
           <div className="md:hidden">
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label={t("openMenu")}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t("openMenu")}
+                  className="text-site-fg hover:bg-site-surface hover:text-site-fg"
+                >
                   <Menu className="size-6" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="flex flex-col">
+              <SheetContent side="right" className="flex flex-col border-site-border bg-site-bg text-site-fg">
                 <SheetHeader>
-                  <SheetTitle>{t("menu")}</SheetTitle>
+                  <SheetTitle className="text-site-fg">{t("menu")}</SheetTitle>
                 </SheetHeader>
                 <div className="mt-6 flex flex-col gap-2">
                   <SheetClose asChild>
                     <Link
                       href={`/${locale}/support`}
-                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-slate-700 hover:bg-[#F0F4F1]"
+                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-site-fg hover:bg-site-surface"
                     >
                       <LifeBuoy className="size-4" />
                       {t("support")}
@@ -130,7 +126,7 @@ export function SalonPublicNavbar({
                     <SheetClose asChild>
                       <Link
                         href={`/${locale}/mes-rendez-vous`}
-                        className="flex items-center gap-2 rounded-lg px-3 py-2 font-semibold text-[#53745D] hover:bg-[#F0F4F1]"
+                        className="flex items-center gap-2 rounded-lg px-3 py-2 font-semibold text-site-accent hover:bg-site-surface"
                       >
                         <Calendar className="size-4" />
                         {t("myAppointments")}
@@ -141,7 +137,7 @@ export function SalonPublicNavbar({
                     <SheetClose asChild>
                       <Link
                         href={`/${locale}/admin/dashboard`}
-                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-slate-700 hover:bg-[#F0F4F1]"
+                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-site-fg hover:bg-site-surface"
                       >
                         <LayoutDashboard className="size-4" />
                         {t("mySpace")}
@@ -149,19 +145,19 @@ export function SalonPublicNavbar({
                     </SheetClose>
                   )}
                 </div>
-                <div className="mt-auto pt-6 border-t space-y-3">
+                <div className="mt-auto pt-6 border-t border-site-border space-y-3">
                   {!isAuthenticated ? (
                     <SheetClose asChild>
                       <Button
                         type="button"
                         onClick={() => setSignInOpen(true)}
-                        className="w-full bg-[#53745D] hover:bg-[#4A6854]"
+                        className="w-full bg-site-accent text-site-on-accent hover:bg-site-accent hover:opacity-90"
                       >
                         {t("signIn")}
                       </Button>
                     </SheetClose>
                   ) : (
-                    <LogoutButton className="mt-0 py-1 px-2 text-sm font-medium text-muted-foreground hover:text-foreground" />
+                    <LogoutButton className="mt-0 py-1 px-2 text-sm font-medium text-site-fg-2 hover:bg-site-surface hover:text-site-fg" />
                   )}
                 </div>
               </SheetContent>
