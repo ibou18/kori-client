@@ -25,6 +25,13 @@ describe("shouldAttemptAppDeepLink", () => {
     expect(shouldAttemptAppDeepLink(GOOGLEBOT_MOBILE)).toBe(false);
   });
 
+  it.each([
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari/604.1 musical_ly_48.2.0",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 27_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari/604.1 musical_ly_48.3.0 BytedanceWebview/d8a21c6",
+  ])("laisse le navigateur intégré de TikTok sur la page web", (userAgent) => {
+    expect(shouldAttemptAppDeepLink(userAgent)).toBe(false);
+  });
+
   it("laisse un navigateur de bureau sur la page web", () => {
     expect(
       shouldAttemptAppDeepLink(
