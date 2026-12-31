@@ -3,7 +3,9 @@
 import { AlertCircle, Loader2 } from "lucide-react";
 import { getSession, signIn } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+import { cn } from "@/lib/utils";
 
 import {
   CompleteOAuthProfile,
@@ -90,6 +92,24 @@ function loadScript(src: string): Promise<void> {
   return promise;
 }
 
+function subscribeSalonMode(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributeFilter: ["data-salon-mode"] });
+  return () => observer.disconnect();
+}
+
+/**
+ * Thème sombre du salon, lu sur <html> (posé par SalonThemeProvider) : la fenêtre
+ * de connexion de la barre du salon est rendue hors du fournisseur de thème.
+ */
+function useSalonDarkMode(): boolean {
+  return useSyncExternalStore(
+    subscribeSalonMode,
+    () => document.documentElement.dataset.salonMode === "dark",
+    () => false,
+  );
+}
+
 export function hasSocialSignIn(): boolean {
   return Boolean(GOOGLE_CLIENT_ID || (APPLE_SERVICES_ID && APPLE_REDIRECT_URI));
 }
@@ -102,7 +122,7 @@ interface SocialSignInProps {
   onSuccess: () => void;
   /** Séparateur « ou » au-dessus des boutons. */
   divider?: boolean;
-  /** Couleurs du formulaire de profil : korí, ou celles du salon (page salon, parcours). */
+  /** Couleurs des boutons et du formulaire de profil : korí, ou celles du salon (page salon, parcours). */
   tone?: "kori" | "site";
   /** Prévient le parent quand le formulaire de profil s'affiche, pour masquer le reste. */
   onCompletionChange?: (active: boolean) => void;
@@ -118,6 +138,8 @@ export function SocialSignIn({
 }: SocialSignInProps) {
   const t = useTranslations("auth.social");
   const locale = useLocale();
+  const salonDark = useSalonDarkMode();
+  const dark = tone === "site" && salonDark;
   const googleButtonRef = useRef<HTMLDivElement>(null);
   const [pending, setPending] = useState<Provider | null>(null);
   const [error, setError] = useState("");
@@ -183,7 +205,7 @@ export function SocialSignIn({
         container.innerHTML = "";
         window.google.accounts.id.renderButton(container, {
           type: "standard",
-          theme: "outline",
+          theme: dark ? "filled_black" : "outline",
           size: "large",
           shape: "pill",
           text: "continue_with",
@@ -196,7 +218,7 @@ export function SocialSignIn({
     return () => {
       cancelled = true;
     };
-  }, [completeSignIn, locale, t]);
+  }, [completeSignIn, dark, locale, t]);
 
   const handleApple = async () => {
     if (!APPLE_SERVICES_ID || !APPLE_REDIRECT_URI) return;
@@ -242,10 +264,15 @@ export function SocialSignIn({
   return (
     <div className="space-y-3">
       {divider && (
-        <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-gray-400">
-          <span className="h-px flex-1 bg-gray-200" />
+        <div
+          className={cn(
+            "flex items-center gap-3 text-xs uppercase tracking-wide",
+            tone === "site" ? "text-site-muted" : "text-gray-400",
+          )}
+        >
+          <span className={cn("h-px flex-1", tone === "site" ? "bg-site-border" : "bg-gray-200")} />
           {t("divider")}
-          <span className="h-px flex-1 bg-gray-200" />
+          <span className={cn("h-px flex-1", tone === "site" ? "bg-site-border" : "bg-gray-200")} />
         </div>
       )}
 
@@ -254,7 +281,14 @@ export function SocialSignIn({
           className={busy ? "pointer-events-none opacity-60" : undefined}
           aria-busy={pending === "google"}
         >
-          <div ref={googleButtonRef} className="flex min-h-10 w-full justify-center" />
+          {/* L'iframe de Google déborde du bouton : son fond doit rester transparent.
+              On annule le fond blanc des iframes (globals.css), et `color-scheme: light`
+              évite celui que le navigateur ajoute à une iframe claire en page sombre. */}
+          <div
+            ref={googleButtonRef}
+            className="flex min-h-10 w-full justify-center [&_iframe]:bg-transparent"
+            style={{ colorScheme: "light" }}
+          />
         </div>
       )}
 
@@ -263,7 +297,11 @@ export function SocialSignIn({
           type="button"
           onClick={handleApple}
           disabled={busy}
-          className="flex h-10 w-full items-center justify-center gap-2 rounded-full bg-black px-4 text-[15px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+          className={cn(
+            "flex h-10 w-full items-center justify-center gap-2 rounded-full bg-black px-4 text-[15px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60",
+            // Noir sur fond sombre : un filet le détache de la page.
+            dark && "border border-site-border-strong",
+          )}
         >
           {pending === "apple" ? (
             <Loader2 className="size-4 animate-spin" />
