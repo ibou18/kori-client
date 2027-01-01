@@ -205,7 +205,8 @@ export function SocialSignIn({
         container.innerHTML = "";
         window.google.accounts.id.renderButton(container, {
           type: "standard",
-          theme: dark ? "filled_black" : "outline",
+          // Aussi en thème sombre : « filled_black » affiche le logo Google sans ses couleurs.
+          theme: "outline",
           size: "large",
           shape: "pill",
           text: "continue_with",
@@ -218,7 +219,7 @@ export function SocialSignIn({
     return () => {
       cancelled = true;
     };
-  }, [completeSignIn, dark, locale, t]);
+  }, [completeSignIn, locale, t]);
 
   const handleApple = async () => {
     if (!APPLE_SERVICES_ID || !APPLE_REDIRECT_URI) return;
